@@ -36,6 +36,64 @@
       />
       <span class="menu-texto">Estudos de caso</span>
     </a>
-  </nav>
+  
+        <a href="/relatorios-atendimento" th:href="@{/relatorios-atendimento}">
+            <img
+                src="../../static/icons/file-chart.svg"
+                th:src="@{/icons/file-chart.svg}"
+                alt="Relatórios de atendimento"
+                width="24"
+                height="24"
+            />
+            <span class="menu-texto">Relatórios de atendimento</span>
+        </a>
+    <a href="/peis" th:href="@{/peis}">
+      <img
+        src="../../static/icons/clipboard-list.svg"
+        th:src="@{/icons/clipboard-list.svg}"
+        alt="clipboard-list icon"
+        width="24"
+        height="24"
+      />
+      <span class="menu-texto">PEIs</span>
+    </a>
+    <a href="/planos-acao" th:href="@{/planos-acao}">
+      <img
+        src="../../static/icons/clipboard-list.svg"
+        th:src="@{/icons/clipboard-list.svg}"
+        alt="clipboard-list icon"
+        width="24"
+        height="24"
+      />
+      <span class="menu-texto">Planos de Ação</span>
+    </a>
+    <a href="/relatorios-observacao" th:href="@{/relatorios-observacao}">
+      <img
+        src="../../static/icons/clipboard-list.svg"
+        th:src="@{/icons/clipboard-list.svg}"
+        alt="clipboard-list icon"
+        width="24"
+        height="24"
+      />
+      <span class="menu-texto">Relatórios de observação</span>
+    </a>
+</nav>
   <script th:src="@{/js/sidebar.js}"></script>
+
+  <form class="sidebar-logout"
+        th:action="@{/logout}"
+        method="post">
+
+      <button type="submit"
+              class="sidebar-logout-botao"
+              aria-label="Sair da conta">
+
+          <span class="sidebar-logout-icone"
+                aria-hidden="true">↪</span>
+
+          <span class="menu-texto">Sair</span>
+
+      </button>
+  </form>
+
 </aside>
