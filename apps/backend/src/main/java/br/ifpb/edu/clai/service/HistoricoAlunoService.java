@@ -17,12 +17,14 @@ public class HistoricoAlunoService {
     private final EstudoDeCasoService estudoDeCasoService;
     private final RelatorioAtendimentoService relatorioAtendimentoService;
     private final AlunoService alunoService;
+    private final PeiService peiService;
 
     public HistoricoAlunoService(EstudoDeCasoService estudoDeCasoService,
-            RelatorioAtendimentoService relatorioAtendimentoService, AlunoService alunoService) {
+            RelatorioAtendimentoService relatorioAtendimentoService, AlunoService alunoService, PeiService peiService) {
         this.estudoDeCasoService = estudoDeCasoService;
         this.relatorioAtendimentoService = relatorioAtendimentoService;
         this.alunoService = alunoService;
+        this.peiService = peiService;
     }
 
     public List<EventoHistorico> buscarHistoricoAluno(String alunoId) {
@@ -39,7 +41,8 @@ public class HistoricoAlunoService {
                     evento.setData(data);
                     evento.setTipo("estudos-de-caso");
                     evento.setTitulo("Atendimento de Anamnese");
-                    evento.setDescricao(estudo.getEncaminhamento().getMotivoPrincipal() != null ? estudo.getEncaminhamento().getMotivoPrincipal()
+                    evento.setDescricao(estudo.getEncaminhamento().getMotivoPrincipal() != null
+                            ? estudo.getEncaminhamento().getMotivoPrincipal()
                             : "Atendimento de anamnese sem descrição definida.");
                     evento.setOrigemId(estudo.getId());
                     evento.setResponsavel(estudo.getProfissionalResponsavel());
@@ -61,6 +64,18 @@ public class HistoricoAlunoService {
                     : "Relatório de atendimento sem objetivo definido.");
             evento.setOrigemId(relatorio.getId());
             evento.setResponsavel(relatorio.getProfissionalResponsavel());
+            historico.add(evento);
+        }
+
+        var peis = peiService.listarPorAluno(alunoId);
+        for (var pei : peis) {
+            EventoHistorico evento = new EventoHistorico();
+            evento.setData(pei.getDadosAcademicos().getDataElaboracao());
+            evento.setTipo("peis");
+            evento.setTitulo("Plano Educacional Individualizado (PEI)");
+            evento.setDescricao("Plano Educacional Individualizado.");
+            evento.setOrigemId(pei.getId());
+            evento.setResponsavel(pei.getDadosAcademicos().getProfissionalResponsavel());
             historico.add(evento);
         }
         historico.sort(
