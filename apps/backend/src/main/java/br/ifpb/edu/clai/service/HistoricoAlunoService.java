@@ -58,7 +58,7 @@ public class HistoricoAlunoService {
             }
             EventoHistorico evento = new EventoHistorico();
             evento.setData(relatorio.getDataAtendimento());
-            evento.setTipo("Relatório de Atendimento");
+            evento.setTipo("relatorios-atendimento");
             evento.setTitulo("Relatório de Atendimento");
             evento.setDescricao(relatorio.getObjetivo() != null ? relatorio.getObjetivo()
                     : "Relatório de atendimento sem objetivo definido.");
