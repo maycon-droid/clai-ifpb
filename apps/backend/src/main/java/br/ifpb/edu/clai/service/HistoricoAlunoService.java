@@ -18,11 +18,16 @@ public class HistoricoAlunoService {
     private final RelatorioAtendimentoService relatorioAtendimentoService;
     private final AlunoService alunoService;
     private final PeiService peiService;
+    private final PlanoAcaoService planoAcaoService;
 
     public HistoricoAlunoService(EstudoDeCasoService estudoDeCasoService,
-            RelatorioAtendimentoService relatorioAtendimentoService, AlunoService alunoService, PeiService peiService) {
+            RelatorioAtendimentoService relatorioAtendimentoService,
+            AlunoService alunoService,
+            PeiService peiService,
+            PlanoAcaoService planoAcaoService) {
         this.estudoDeCasoService = estudoDeCasoService;
         this.relatorioAtendimentoService = relatorioAtendimentoService;
+        this.planoAcaoService = planoAcaoService;
         this.alunoService = alunoService;
         this.peiService = peiService;
     }
@@ -76,6 +81,18 @@ public class HistoricoAlunoService {
             evento.setDescricao("Plano Educacional Individualizado.");
             evento.setOrigemId(pei.getId());
             evento.setResponsavel(pei.getDadosAcademicos().getProfissionalResponsavel());
+            historico.add(evento);
+        }
+
+        var planosAcao = planoAcaoService.listarPorAluno(alunoId);
+        for (var planoAcao : planosAcao) {
+            EventoHistorico evento = new EventoHistorico();
+            evento.setData(planoAcao.getDataElaboracao());
+            evento.setTipo("planos-acao");
+            evento.setTitulo("Plano de Ação");
+            evento.setDescricao("Plano de Ação para acompanhamento do aluno.");
+            evento.setOrigemId(planoAcao.getId());
+            evento.setResponsavel(planoAcao.getProfissionalResponsavel());
             historico.add(evento);
         }
         historico.sort(
