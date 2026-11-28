@@ -19,17 +19,20 @@ public class HistoricoAlunoService {
     private final AlunoService alunoService;
     private final PeiService peiService;
     private final PlanoAcaoService planoAcaoService;
+    private final RelatorioObservacaoService relatorioObservacaoService;
 
     public HistoricoAlunoService(EstudoDeCasoService estudoDeCasoService,
             RelatorioAtendimentoService relatorioAtendimentoService,
             AlunoService alunoService,
             PeiService peiService,
-            PlanoAcaoService planoAcaoService) {
+            PlanoAcaoService planoAcaoService,
+            RelatorioObservacaoService relatorioObservacaoService) {
         this.estudoDeCasoService = estudoDeCasoService;
         this.relatorioAtendimentoService = relatorioAtendimentoService;
         this.planoAcaoService = planoAcaoService;
         this.alunoService = alunoService;
         this.peiService = peiService;
+        this.relatorioObservacaoService = relatorioObservacaoService;
     }
 
     public List<EventoHistorico> buscarHistoricoAluno(String alunoId) {
@@ -95,6 +98,19 @@ public class HistoricoAlunoService {
             evento.setResponsavel(planoAcao.getProfissionalResponsavel());
             historico.add(evento);
         }
+
+        var relatoriosObservacao = relatorioObservacaoService.listarPorAluno(alunoId);
+        for (var relatorioObservacao : relatoriosObservacao) {
+            EventoHistorico evento = new EventoHistorico();
+            evento.setData(relatorioObservacao.getDataObservacao());
+            evento.setTipo("relatorios-observacao");
+            evento.setTitulo("Relatório de Observação");
+            evento.setDescricao("Relatório de observação do aluno.");
+            evento.setOrigemId(relatorioObservacao.getId());
+            evento.setResponsavel(relatorioObservacao.getAssistente());
+            historico.add(evento);
+        }
+
         historico.sort(
                 Comparator.comparing(
                         EventoHistorico::getData,
