@@ -1,5 +1,7 @@
 package br.ifpb.edu.clai.model;
 
+import java.time.LocalDate;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -22,6 +24,10 @@ public class PlanoAcao {
     @NotBlank(message = "O aluno vinculado é obrigatório")
     private String alunoId;
 
+    private String profissionalResponsavel;
+
+    private LocalDate dataElaboracao;
+
     @NotBlank(message = "As necessidades específicas são obrigatórias")
     @Size(max = 5000, message = "As necessidades específicas devem ter no máximo 5000 caracteres")
     private String necessidadesEspecificas;
@@ -37,4 +43,5 @@ public class PlanoAcao {
     @NotBlank(message = "As propostas iniciais de intervenção são obrigatórias")
     @Size(max = 5000, message = "As propostas de intervenção devem ter no máximo 5000 caracteres")
     private String propostasIntervencao;
+
 }

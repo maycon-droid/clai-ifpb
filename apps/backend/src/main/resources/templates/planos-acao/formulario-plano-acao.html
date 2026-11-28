@@ -104,6 +104,20 @@
 
             </section>
 
+            <section class="form-section">
+            <div class="section-header">
+                <h2>4. Informações Adicionais</h2>
+            </div>
+            <div class="campo">
+                <label for="profissionalResponsavel">Profissional responsável *</label>
+                <input type="text" id="profissionalResponsavel" th:field="*{profissionalResponsavel}" maxlength="255">
+            </div>
+            <div class="campo">
+                <label for="dataElaboracao">Data de elaboração</label>
+                <input type="date" id="dataElaboracao" th:field="*{dataElaboracao}">
+            </div>
+            </section>
+
             <div class="form-actions">
                 <a th:href="@{/planos-acao}" class="btn-cancelar">Cancelar</a>
 
