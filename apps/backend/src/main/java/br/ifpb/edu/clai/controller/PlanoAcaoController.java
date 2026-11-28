@@ -40,7 +40,8 @@ public class PlanoAcaoController {
         this.alunoService = alunoService;
     }
 
-    // campos de texto em branco chegam como null (assim o "Não informado" aparece nas telas)
+    // campos de texto em branco chegam como null (assim o "Não informado" aparece
+    // nas telas)
     @InitBinder
     public void configurarBinder(WebDataBinder binder) {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
@@ -59,11 +60,13 @@ public class PlanoAcaoController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         PlanoAcao plano = planoAcaoService.buscarPorId(id);
 
         model.addAttribute("plano", plano);
         model.addAttribute("aluno", buscarAluno(plano.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
         return VIEW_DETALHES;
     }
 

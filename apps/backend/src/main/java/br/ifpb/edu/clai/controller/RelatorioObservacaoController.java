@@ -39,7 +39,8 @@ public class RelatorioObservacaoController {
         this.alunoService = alunoService;
     }
 
-    // campos de texto em branco chegam como null (assim o "Não informado" aparece nas telas)
+    // campos de texto em branco chegam como null (assim o "Não informado" aparece
+    // nas telas)
     @InitBinder
     public void configurarBinder(WebDataBinder binder) {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
@@ -58,11 +59,13 @@ public class RelatorioObservacaoController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         RelatorioObservacao relatorio = relatorioService.buscarPorId(id);
 
         model.addAttribute("relatorio", relatorio);
         model.addAttribute("aluno", buscarAluno(relatorio.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
         return VIEW_DETALHES;
     }
 
