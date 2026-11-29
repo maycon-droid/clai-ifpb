@@ -20,7 +20,10 @@ public interface AgendamentoRepository extends MongoRepository<Agendamento, Stri
             String alunoId,
             StatusAgendamento status);
 
-    List<Agendamento> findByDataBetweenOrderByDataAscHoraInicioAsc(
+    @org.springframework.data.mongodb.repository.Query(
+            value = "{ 'data': { '$gte': ?0, '$lte': ?1 } }",
+            sort = "{ 'data': 1, 'horaInicio': 1 }")
+    List<Agendamento> findByDataGreaterThanEqualAndDataLessThanEqualOrderByDataAscHoraInicioAsc(
             LocalDate inicio,
             LocalDate fim);
 

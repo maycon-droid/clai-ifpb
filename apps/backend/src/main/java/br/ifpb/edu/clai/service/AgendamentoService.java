@@ -69,7 +69,7 @@ public class AgendamentoService {
         }
 
         return agendamentoRepository
-                .findByDataBetweenOrderByDataAscHoraInicioAsc(inicio, fim);
+                .findByDataGreaterThanEqualAndDataLessThanEqualOrderByDataAscHoraInicioAsc(inicio, fim);
     }
 
     public Agendamento atualizar(String id, Agendamento dados) {

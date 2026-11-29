@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import br.ifpb.edu.clai.exception.PeaNaoEncontradoException;
 import br.ifpb.edu.clai.model.Pea;
+import br.ifpb.edu.clai.model.Pei;
 import br.ifpb.edu.clai.repository.PeaRepository;
 
 @Service
@@ -51,6 +52,23 @@ public class PeaService {
         return peaRepository.findByPeiId(peiId);
     }
 
+    public List<Pea> listarPorAluno(String alunoId) {
+        if (alunoId == null || alunoId.isBlank()) {
+            throw new IllegalArgumentException("O aluno vinculado é obrigatório.");
+        }
+
+        List<String> peiIds = peiService.listarPorAluno(alunoId)
+                .stream()
+                .map(Pei::getId)
+                .toList();
+
+        if (peiIds.isEmpty()) {
+            return List.of();
+        }
+
+        return peaRepository.findByPeiIdIn(peiIds);
+    }
+
     public Pea atualizar(String id, Pea dados) {
         if (dados == null) {
             throw new IllegalArgumentException(
@@ -58,6 +76,10 @@ public class PeaService {
         }
 
         Pea existente = buscarPorId(id);
+
+        if (dados.getDataElaboracao() != null) {
+            existente.setDataElaboracao(dados.getDataElaboracao());
+        }
 
         atualizarSeEnviado(dados.getComponenteCurricular(),
                 existente::setComponenteCurricular);

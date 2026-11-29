@@ -295,6 +295,7 @@
                 </div>
             </section>
 
+
             <section class="relatorio-form-secao">
                 <h2>Informações complementares</h2>
 
@@ -348,6 +349,44 @@
                         />
                     </div>
                 </div>
+            </section>
+
+            <section class="relatorio-form-secao" th:if="${relatorio.id == null}">
+                <h2>Agendar próximo atendimento</h2>
+
+                <div class="relatorio-form-campo">
+                    <label>
+                        <input type="checkbox" id="adicionarAAgenda"
+                               name="adicionarAAgenda" value="true"
+                               th:checked="${adicionarAAgenda == true}" />
+                        Adicionar o próximo acompanhamento à agenda
+                    </label>
+                </div>
+
+                <div id="camposProximoAgendamento" hidden>
+                    <div class="relatorio-form-grade">
+                        <div class="relatorio-form-campo">
+                            <label for="horaInicio">Horário inicial *</label>
+                            <input type="time" id="horaInicio" name="horaInicio"
+                                   th:value="${horaInicio}" />
+                        </div>
+
+                        <div class="relatorio-form-campo">
+                            <label for="horaFim">Horário final *</label>
+                            <input type="time" id="horaFim" name="horaFim"
+                                   th:value="${horaFim}" />
+                        </div>
+
+                        <div class="relatorio-form-campo">
+                            <label for="cor">Cor na agenda *</label>
+                            <input type="color" id="cor" name="cor"
+                                   th:value="${cor != null ? cor : '#3498DB'}" />
+                        </div>
+                    </div>
+                </div>
+
+                <p class="relatorio-form-erro" th:if="${mensagemErro}"
+                   th:text="${mensagemErro}" role="alert"></p>
             </section>
 
             <div class="relatorio-form-acoes">

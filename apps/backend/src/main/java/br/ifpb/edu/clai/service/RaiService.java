@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import br.ifpb.edu.clai.exception.RaiNaoEncontradoException;
 import br.ifpb.edu.clai.model.Rai;
+import br.ifpb.edu.clai.model.Pea;
 import br.ifpb.edu.clai.repository.RaiRepository;
 
 @Service
@@ -51,6 +52,23 @@ public class RaiService {
         return raiRepository.findByPeaId(peaId);
     }
 
+    public List<Rai> listarPorAluno(String alunoId) {
+        if (alunoId == null || alunoId.isBlank()) {
+            throw new IllegalArgumentException("O aluno vinculado é obrigatório.");
+        }
+
+        List<String> peaIds = peaService.listarPorAluno(alunoId)
+                .stream()
+                .map(Pea::getId)
+                .toList();
+
+        if (peaIds.isEmpty()) {
+            return List.of();
+        }
+
+        return raiRepository.findByPeaIdIn(peaIds);
+    }
+
     public Rai atualizar(String id, Rai dados) {
         if (dados == null) {
             throw new IllegalArgumentException(
@@ -77,7 +95,9 @@ public class RaiService {
         existente.setHabilidadesDesenvolvidas(dados.getHabilidadesDesenvolvidas());
 
         existente.setParecer(dados.getParecer());
-        existente.setDataRelatorio(dados.getDataRelatorio());
+        if (dados.getDataElaboracao() != null) {
+            existente.setDataElaboracao(dados.getDataElaboracao());
+        }
         existente.setAssinaturaDocente(dados.getAssinaturaDocente());
 
         return raiRepository.save(existente);

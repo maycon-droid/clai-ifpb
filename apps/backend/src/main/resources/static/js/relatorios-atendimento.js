@@ -27,6 +27,26 @@ if (campoBuscaRelatorios && mensagemSemResultados) {
 
 /* Vínculo e cadastro integrado de aluno */
 document.addEventListener("DOMContentLoaded", function () {
+    const adicionarAAgenda = document.getElementById("adicionarAAgenda");
+    const camposProximoAgendamento = document.getElementById("camposProximoAgendamento");
+
+    if (adicionarAAgenda && camposProximoAgendamento) {
+        const horaInicio = document.getElementById("horaInicio");
+        const horaFim = document.getElementById("horaFim");
+        const dataProximo = document.getElementById("dataProximoAcompanhamento");
+
+        function atualizarCamposProximoAgendamento() {
+            const ativo = adicionarAAgenda.checked;
+            camposProximoAgendamento.hidden = !ativo;
+            horaInicio.required = ativo;
+            horaFim.required = ativo;
+            dataProximo.required = ativo;
+        }
+
+        adicionarAAgenda.addEventListener("change", atualizarCamposProximoAgendamento);
+        atualizarCamposProximoAgendamento();
+    }
+
     const area = document.getElementById("area-vinculo-aluno");
     if (!area) return;
 

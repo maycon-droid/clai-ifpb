@@ -79,10 +79,11 @@ public class Rai {
     @Size(max = 10000)
     private String parecer;
 
-    @NotNull(message = "A data do relatório é obrigatória")
-    @PastOrPresent(message = "A data do relatório não pode ser futura")
+    @NotNull(message = "A data de elaboração é obrigatória")
+    @PastOrPresent(message = "A data de elaboração não pode ser futura")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-    private LocalDate dataRelatorio;
+    private LocalDate dataElaboracao;
+
 
     @Size(max = 255)
     private String assinaturaDocente;

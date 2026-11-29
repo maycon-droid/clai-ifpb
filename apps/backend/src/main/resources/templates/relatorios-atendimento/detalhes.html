@@ -21,6 +21,18 @@
           <p>Consulte as informações completas do atendimento registrado.</p>
         </section>
 
+            <div class="relatorio-detalhes-acoes">
+                <a th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
+                   class="relatorios-btn-cadastrar">
+                    Editar relatório
+                </a>
+
+                <a th:href="@{/relatorios-atendimento}"
+                   class="relatorio-btn-voltar">
+                    Voltar à listagem
+                </a>
+            </div>
+
         <section class="relatorio-detalhes">
           <div class="relatorio-detalhes-cabecalho">
             <div>
@@ -83,14 +95,53 @@
           <section class="relatorio-detalhes-secao">
             <h2>Descrição do atendimento</h2>
 
-            <div class="relatorio-detalhes-campo">
-              <span>Objetivo</span>
-              <p
-                th:text="${#strings.isEmpty(relatorio.objetivo) ? 'Não informado' : relatorio.objetivo}"
-              >
-                Objetivo do atendimento
-              </p>
-            </div>
+                <div class="relatorio-detalhes-campo">
+                    <span>Atividades realizadas</span>
+                    <p th:text="${relatorio.atividadesRealizadas}">
+                        Atividades realizadas durante o atendimento
+                    </p>
+                </div>
+            </section>
+
+            <section class="relatorio-detalhes-secao">
+                <h2>Informações complementares</h2>
+
+                <div class="relatorio-detalhes-campo">
+                    <span>Observações</span>
+                    <p th:text="${#strings.isEmpty(relatorio.observacoes) ? 'Não informado' : relatorio.observacoes}">
+                        Observações
+                    </p>
+                </div>
+
+                <div class="relatorio-detalhes-campo">
+                    <span>Encaminhamentos</span>
+                    <p th:text="${#strings.isEmpty(relatorio.encaminhamentos) ? 'Não informado' : relatorio.encaminhamentos}">
+                        Encaminhamentos
+                    </p>
+                </div>
+            </section>
+
+            <section class="relatorio-detalhes-secao">
+                <h2>Acompanhamento</h2>
+
+                <div class="relatorio-detalhes-grade">
+                    <div>
+                        <span>Necessita de acompanhamento?</span>
+                        <strong th:text="${relatorio.necessitaAcompanhamento == null ? '-' : (relatorio.necessitaAcompanhamento ? 'Sim' : 'Não')}">
+                            Sim
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Data do próximo acompanhamento</span>
+                        <strong th:text="${relatorio.dataProximoAcompanhamento != null ? #temporals.format(relatorio.dataProximoAcompanhamento, 'dd/MM/yyyy') : 'Não definida'}">
+                            Não definida
+                        </strong>
+                    </div>
+                </div>
+            </section>
+
+
 
             <div class="relatorio-detalhes-campo">
               <span>Atividades realizadas</span>

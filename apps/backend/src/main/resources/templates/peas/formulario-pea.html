@@ -156,6 +156,12 @@
                 </div>
 
                 <div class="campo">
+                    <label for="data-elaboracao">Data de elaboração *</label>
+                    <input type="date" id="data-elaboracao"
+                           th:field="*{dataElaboracao}" required>
+                </div>
+
+                <div class="campo">
                     <label for="bibliografia-basica">Bibliografia Básica</label>
                     <textarea id="bibliografia-basica" th:field="*{bibliografiaBasica}"
                               maxlength="5000"></textarea>

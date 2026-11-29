@@ -66,6 +66,10 @@
 
             <div class="detalhe-conteudo">
                 <div class="detalhe-campo">
+                    <span>Data de elaboração</span>
+                    <strong th:text="${pea.dataElaboracao != null ? #temporals.format(pea.dataElaboracao, 'dd/MM/yyyy') : 'Não informada'}">Data</strong>
+                </div>
+                <div class="detalhe-campo">
                     <span>Componente curricular</span>
                     <strong th:text="${pea.componenteCurricular}">Disciplina</strong>
                 </div>
