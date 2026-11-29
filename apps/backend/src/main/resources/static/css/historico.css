@@ -109,3 +109,48 @@
 .btn-ver-detalhes:hover {
   text-decoration: underline;
 }
+.indicadores-historico {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.indicadores-historico > p {
+  margin: 0;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: #475569;
+}
+
+.indicadores-historico strong,
+.indicadores-historico span {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px) {
+  .indicadores-historico {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .indicadores-historico > p {
+    padding: 12px;
+  }
+
+  .indicadores-historico strong,
+  .indicadores-historico span {
+    font-size: 1.15rem;
+  }
+}

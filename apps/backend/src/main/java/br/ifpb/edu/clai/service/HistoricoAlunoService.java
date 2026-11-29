@@ -1,12 +1,15 @@
 package br.ifpb.edu.clai.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 import br.ifpb.edu.clai.dto.EventoHistorico;
+import br.ifpb.edu.clai.dto.IndicadoresHistorico;
 import br.ifpb.edu.clai.model.Aluno;
 import br.ifpb.edu.clai.model.EstudoDeCaso;
 import br.ifpb.edu.clai.exception.AlunoNaoEncontradoException;
@@ -130,5 +133,48 @@ public class HistoricoAlunoService {
                 .orElseThrow(() -> new RuntimeException("Aluno não encontrado: " + alunoId));
 
         return aluno.getMatricula().getNumeroMatricula();
+    }
+
+    public IndicadoresHistorico calcularIndicadores(String alunoId) {
+        List<EventoHistorico> eventos = buscarHistoricoAluno(alunoId);
+
+        Map<String, Long> contagemPorTipo = eventos.stream()
+                .filter(e -> e.getTipo() != null)
+                .collect(java.util.stream.Collectors.groupingBy(
+                        EventoHistorico::getTipo,
+                        java.util.stream.Collectors.counting()));
+
+        long responsaveisUnicos = eventos.stream()
+                .map(EventoHistorico::getResponsavel)
+                .filter(r -> r != null && !r.isBlank())
+                .distinct()
+                .count();
+
+        List<LocalDate> datasOrdenadas = eventos.stream()
+                .map(EventoHistorico::getData)
+                .filter(java.util.Objects::nonNull)
+                .sorted()
+                .toList();
+
+        LocalDate primeiroRegistro = datasOrdenadas.isEmpty() ? null : datasOrdenadas.get(0);
+        LocalDate ultimoRegistro = datasOrdenadas.isEmpty()
+                ? null
+                : datasOrdenadas.get(datasOrdenadas.size() - 1);
+
+        long diasDeAcompanhamento = (primeiroRegistro != null && ultimoRegistro != null)
+                ? java.time.temporal.ChronoUnit.DAYS.between(primeiroRegistro, ultimoRegistro)
+                : 0L;
+
+        return new IndicadoresHistorico(
+                eventos.size(),
+                contagemPorTipo,
+                responsaveisUnicos,
+                primeiroRegistro,
+                ultimoRegistro,
+                diasDeAcompanhamento,
+                contagemPorTipo.getOrDefault("peis", 0L) > 0,
+                contagemPorTipo.getOrDefault("planos-acao", 0L) > 0,
+                contagemPorTipo.getOrDefault("relatorios-atendimento", 0L) > 0,
+                contagemPorTipo.getOrDefault("relatorios-observacao", 0L) > 0);
     }
 }

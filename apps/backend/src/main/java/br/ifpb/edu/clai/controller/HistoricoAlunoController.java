@@ -26,6 +26,7 @@ public class HistoricoAlunoController {
         model.addAttribute("matriculaAluno", matriculaAluno);
         model.addAttribute("historico", historico);
         model.addAttribute("nomeAluno", nomeAluno);
+        model.addAttribute("indicadores", historicoAlunoService.calcularIndicadores(alunoId));
         return "historico";
     }
 }
