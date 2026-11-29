@@ -14,6 +14,7 @@ import br.ifpb.edu.clai.dto.EventoHistorico;
 import br.ifpb.edu.clai.exception.AlunoNaoEncontradoException;
 import br.ifpb.edu.clai.model.Aluno;
 import br.ifpb.edu.clai.model.EstudoDeCaso;
+import br.ifpb.edu.clai.model.Rai;
 import br.ifpb.edu.clai.model.RelatorioAtendimento;
 
 class HistoricoAlunoServiceTest {
@@ -25,6 +26,8 @@ class HistoricoAlunoServiceTest {
         private PeiService peiService;
         private PlanoAcaoService planoAcaoService;
         private RelatorioObservacaoService relatorioObservacaoService;
+        private PeaService peaService;
+        private RaiService raiService;
 
         @BeforeEach
         void preparar() {
@@ -34,6 +37,8 @@ class HistoricoAlunoServiceTest {
                 peiService = mock(PeiService.class);
                 planoAcaoService = mock(PlanoAcaoService.class);
                 relatorioObservacaoService = mock(RelatorioObservacaoService.class);
+                peaService = mock(PeaService.class);
+                raiService = mock(RaiService.class);
 
                 service = new HistoricoAlunoService(
                                 estudoDeCasoService,
@@ -41,7 +46,9 @@ class HistoricoAlunoServiceTest {
                                 alunoService,
                                 peiService,
                                 planoAcaoService,
-                                relatorioObservacaoService);
+                                relatorioObservacaoService,
+                                peaService,
+                                raiService);
         }
 
         @Test
