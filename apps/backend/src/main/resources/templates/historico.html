@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Histórico do Aluno | CLAI</title>
+
+  <link rel="stylesheet" th:href="@{/css/alunos.css}" />
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
+  <link rel="stylesheet" th:href="@{/css/historico.css}" />
+</head>
+
+<body>
+  <div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="container">
+      <div class="historico-header">
+        <div>
+          <h1>Histórico do Aluno</h1>
+          <p>Acompanhamentos e registros do aluno.</p>
+        </div>
+
+        <a th:href="@{/alunos}" class="btn-voltar"> Voltar para alunos </a>
+      </div>
+
+      <section class="aluno-info">
+        <h2>Informações do aluno</h2>
+
+        <p>
+          <strong>Nome:</strong>
+          <span th:text="${nomeAluno}">Nome do aluno</span>
+        </p>
+
+        <p>
+          <strong>Matrícula:</strong>
+          <span th:text="${matriculaAluno}">000000</span>
+        </p>
+      </section>
+      <div class="indicadores-historico">
+        <p>Total de registros: <strong th:text="${indicadores.totalEventos}">0</strong></p>
+        <p>Dias de acompanhamento: <strong th:text="${indicadores.diasDeAcompanhamento}">0</strong></p>
+        <p>Profissionais envolvidos: <strong th:text="${indicadores.responsaveisUnicos}">0</strong></p>
+        <p>Primeiro registro: <span
+            th:text="${indicadores.primeiroRegistro != null ? #temporals.format(indicadores.primeiroRegistro, 'dd/MM/yyyy') : '-'}">-</span>
+        </p>
+        <p>Último registro: <span
+            th:text="${indicadores.ultimoRegistro != null ? #temporals.format(indicadores.ultimoRegistro, 'dd/MM/yyyy') : '-'}">-</span>
+        </p>
+      </div>
+      <section class="timeline">
+        <h2>Registros de acompanhamento</h2>
+
+        <div th:if="${historico != null and !historico.isEmpty()}" th:each="registro : ${historico}"
+          class="timeline-item">
+          <div class="registro-card">
+            <div class="registro-data" th:text="${#temporals.format(registro.data, 'dd/MM/yyyy')}">
+              27/11/2026
+            </div>
+            <h3 th:text="${registro.titulo}">Atendimento inicial</h3>
+
+            <p th:text="${registro.descricao}">Descrição do acompanhamento.</p>
+
+            <div class="registro-responsavel">
+              Responsável:
+              <strong th:text="${registro.responsavel}"> Responsável </strong>
+            </div>
+
+            <small th:if="${registro.origemId != null and !#strings.isEmpty(registro.tipo)}">
+              <a th:href="@{/{tipo}/{id}(tipo=${#strings.toLowerCase(registro.tipo)}, id=${registro.origemId}, origem='historico')}"
+                class="btn-ver-detalhes">
+                Ver detalhes
+              </a>
+            </small>
+          </div>
+        </div>
+
+        <div th:if="${historico == null or historico.isEmpty()}" class="historico-vazio">
+          <h3>Nenhum registro encontrado</h3>
+          <p>Este aluno ainda não possui registros de acompanhamento.</p>
+        </div>
+      </section>
+    </main>
+</body>
+
+</html>

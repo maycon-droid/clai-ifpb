@@ -50,8 +50,7 @@ public class RelatorioAtendimentoController {
             nomesAlunos.put(aluno.getId(), aluno.getNome());
         }
 
-        List<RelatorioAtendimento> relatorios =
-                relatorioService.listarTodos();
+        List<RelatorioAtendimento> relatorios = relatorioService.listarTodos();
 
         model.addAttribute("relatorios", relatorios);
         model.addAttribute("nomesAlunos", nomesAlunos);
@@ -60,11 +59,14 @@ public class RelatorioAtendimentoController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id,
+            @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         RelatorioAtendimento relatorio = relatorioService.buscarPorId(id);
 
         model.addAttribute("relatorio", relatorio);
         model.addAttribute("aluno", buscarAluno(relatorio.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
 
         return "relatorios-atendimento/detalhes";
     }
@@ -148,8 +150,7 @@ public class RelatorioAtendimentoController {
         relatorio.setId(id);
 
         if (resultado.hasErrors()) {
-            String alunoIdOriginal =
-                    relatorioService.buscarPorId(id).getAlunoId();
+            String alunoIdOriginal = relatorioService.buscarPorId(id).getAlunoId();
 
             relatorio.setAlunoId(alunoIdOriginal);
             model.addAttribute("aluno", buscarAluno(alunoIdOriginal));

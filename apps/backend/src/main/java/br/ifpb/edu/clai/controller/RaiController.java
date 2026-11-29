@@ -83,7 +83,9 @@ public class RaiController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id,
+            @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         Rai rai = raiService.buscarPorId(id);
         Pea pea = peaService.buscarPorId(rai.getPeaId());
         Pei pei = peiService.buscarPorId(pea.getPeiId());
@@ -92,6 +94,7 @@ public class RaiController {
         model.addAttribute("pea", pea);
         model.addAttribute("pei", pei);
         model.addAttribute("aluno", buscarAluno(pei.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
 
         return VIEW_DETALHES;
     }

@@ -41,7 +41,8 @@ public class PeiController {
         this.alunoService = alunoService;
     }
 
-    // remove espaços das pontas, mas mantém "" (o PeiService só atualiza campos != null,
+    // remove espaços das pontas, mas mantém "" (o PeiService só atualiza campos !=
+    // null,
     // então enviar "" é o que permite apagar um campo na edição)
     @InitBinder
     public void configurarBinder(WebDataBinder binder) {
@@ -61,11 +62,13 @@ public class PeiController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         Pei pei = peiService.buscarPorId(id);
 
         model.addAttribute("pei", pei);
         model.addAttribute("aluno", buscarAluno(pei.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
         return VIEW_DETALHES;
     }
 
@@ -139,7 +142,8 @@ public class PeiController {
                         "Aluno não encontrado para o ID: " + alunoId));
     }
 
-    // Os objetos aninhados vêm nulos; sem isso o Thymeleaf quebra em *{dadosAcademicos.curso}
+    // Os objetos aninhados vêm nulos; sem isso o Thymeleaf quebra em
+    // *{dadosAcademicos.curso}
     private void inicializarAninhados(Pei pei) {
         if (pei.getDadosAcademicos() == null)
             pei.setDadosAcademicos(new Pei.DadosAcademicos());

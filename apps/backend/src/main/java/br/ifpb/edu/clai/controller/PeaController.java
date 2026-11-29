@@ -69,13 +69,16 @@ public class PeaController {
     }
 
     @GetMapping("/{id}")
-    public String visualizar(@PathVariable String id, Model model) {
+    public String visualizar(@PathVariable String id,
+            @RequestParam(name = "origem", required = false) String origem,
+            Model model) {
         Pea pea = peaService.buscarPorId(id);
         Pei pei = peiService.buscarPorId(pea.getPeiId());
 
         model.addAttribute("pea", pea);
         model.addAttribute("pei", pei);
         model.addAttribute("aluno", buscarAluno(pei.getAlunoId()));
+        model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
 
         return VIEW_DETALHES;
     }

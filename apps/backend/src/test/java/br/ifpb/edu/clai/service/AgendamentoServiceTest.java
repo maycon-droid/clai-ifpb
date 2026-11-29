@@ -2,6 +2,7 @@ package br.ifpb.edu.clai.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.time.LocalDate;
@@ -303,7 +304,7 @@ public class AgendamentoServiceTest {
         LocalDate inicio = LocalDate.of(2026, 12, 1);
         LocalDate fim = LocalDate.of(2026, 12, 31);
 
-        when(repository.findByDataBetweenOrderByDataAscHoraInicioAsc(
+        when(repository.findByDataGreaterThanEqualAndDataLessThanEqualOrderByDataAscHoraInicioAsc(
                 inicio, fim))
                 .thenReturn(List.of(novoAgendamento()));
 
@@ -312,7 +313,7 @@ public class AgendamentoServiceTest {
 
         assertEquals(1, resultado.size());
         verify(repository)
-                .findByDataBetweenOrderByDataAscHoraInicioAsc(inicio, fim);
+                .findByDataGreaterThanEqualAndDataLessThanEqualOrderByDataAscHoraInicioAsc(inicio, fim);
     }
 
     @Test
@@ -325,7 +326,7 @@ public class AgendamentoServiceTest {
                 () -> service.listarPorPeriodo(inicio, fim));
 
         verify(repository, never())
-                .findByDataBetweenOrderByDataAscHoraInicioAsc(any(), any());
+                .findByDataGreaterThanEqualAndDataLessThanEqualOrderByDataAscHoraInicioAsc(any(), any());
     }
 
     @Test
