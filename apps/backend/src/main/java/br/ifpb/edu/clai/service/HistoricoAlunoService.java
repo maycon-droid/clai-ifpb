@@ -23,19 +23,22 @@ public class HistoricoAlunoService {
     private final PeiService peiService;
     private final PlanoAcaoService planoAcaoService;
     private final RelatorioObservacaoService relatorioObservacaoService;
+    private final PeaService peaService;
 
     public HistoricoAlunoService(EstudoDeCasoService estudoDeCasoService,
             RelatorioAtendimentoService relatorioAtendimentoService,
             AlunoService alunoService,
             PeiService peiService,
             PlanoAcaoService planoAcaoService,
-            RelatorioObservacaoService relatorioObservacaoService) {
+            RelatorioObservacaoService relatorioObservacaoService,
+            PeaService peaService) {
         this.estudoDeCasoService = estudoDeCasoService;
         this.relatorioAtendimentoService = relatorioAtendimentoService;
         this.planoAcaoService = planoAcaoService;
         this.alunoService = alunoService;
         this.peiService = peiService;
         this.relatorioObservacaoService = relatorioObservacaoService;
+        this.peaService = peaService;
     }
 
     public List<EventoHistorico> buscarHistoricoAluno(String alunoId) {
@@ -111,6 +114,19 @@ public class HistoricoAlunoService {
             evento.setDescricao("Relatório de observação do aluno.");
             evento.setOrigemId(relatorioObservacao.getId());
             evento.setResponsavel(relatorioObservacao.getAssistente());
+            historico.add(evento);
+        }
+
+        var peas = peaService.listarPorAluno(alunoId);
+        for (var pea : peas) {
+            EventoHistorico evento = new EventoHistorico();
+            evento.setData(pea.getDataElaboracao());
+            evento.setTipo("peas");
+            evento.setTitulo("Plano Educacional Adaptado (PEA)");
+            evento.setDescricao(pea.getObjetivoGeral() != null ? pea.getObjetivoGeral()
+                    : "Plano Educacional Adaptado sem objetivo geral definido.");
+            evento.setOrigemId(pea.getId());
+            evento.setResponsavel(pea.getDocente());
             historico.add(evento);
         }
 
