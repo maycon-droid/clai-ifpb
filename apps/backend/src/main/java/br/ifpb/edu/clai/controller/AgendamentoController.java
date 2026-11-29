@@ -52,9 +52,16 @@ public class AgendamentoController {
             return "agendamentos/formulario";
         }
 
-        agendamentoService.salvar(agendamento);
+        try {
+            agendamentoService.salvar(agendamento);
+        } catch (AgendamentoInvalidoException exception) {
+            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("mensagemErro", exception.getMessage());
+            return "agendamentos/formulario";
+        }
 
-        return "redirect:/atendimentos";
+        String mes = java.time.YearMonth.from(agendamento.getData()).toString();
+        return "redirect:/atendimentos?mes=" + mes;
     }
 
     @GetMapping("/{id}")
@@ -98,7 +105,13 @@ public class AgendamentoController {
             return "agendamentos/formulario";
         }
 
-        agendamentoService.atualizar(id, agendamento);
+        try {
+            agendamentoService.atualizar(id, agendamento);
+        } catch (AgendamentoInvalidoException exception) {
+            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("mensagemErro", exception.getMessage());
+            return "agendamentos/formulario";
+        }
 
         return "redirect:/atendimentos";
     }
@@ -149,6 +162,7 @@ public class AgendamentoController {
         model.addAttribute("horaFim", horaFim);
         model.addAttribute("cor", cor);
 
+
         if (resultado.hasErrors()) {
             model.addAttribute("agendamento", agendamento);
             model.addAttribute("aluno",
@@ -159,6 +173,12 @@ public class AgendamentoController {
         try {
             agendamentoService.finalizar(
                     id, relatorio, adicionarAAgenda, horaInicio, horaFim, cor);
+            if (adicionarAAgenda && relatorio.getDataProximoAcompanhamento() != null) {
+                String mes = java.time.YearMonth
+                        .from(relatorio.getDataProximoAcompanhamento()).toString();
+                return "redirect:/atendimentos?mes=" + mes;
+            }
+
             return "redirect:/atendimentos";
 
         } catch (AgendamentoInvalidoException exception) {

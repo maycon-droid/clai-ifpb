@@ -24,6 +24,18 @@
             <p>Consulte as informações completas do atendimento registrado.</p>
         </section>
 
+            <div class="relatorio-detalhes-acoes">
+                <a th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
+                   class="relatorios-btn-cadastrar">
+                    Editar relatório
+                </a>
+
+                <a th:href="@{/relatorios-atendimento}"
+                   class="relatorio-btn-voltar">
+                    Voltar à listagem
+                </a>
+            </div>
+
         <section class="relatorio-detalhes">
 
             <div class="relatorio-detalhes-cabecalho">
@@ -131,17 +143,7 @@
                 </div>
             </section>
 
-            <div class="relatorio-detalhes-acoes">
-                <a th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
-                   class="relatorios-btn-cadastrar">
-                    Editar relatório
-                </a>
 
-                <a th:href="@{/relatorios-atendimento}"
-                   class="relatorio-btn-voltar">
-                    Voltar à listagem
-                </a>
-            </div>
 
         </section>
 
