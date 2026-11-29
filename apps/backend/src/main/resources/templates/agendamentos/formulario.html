@@ -21,6 +21,9 @@
             <p>Preencha os dados para organizar o atendimento.</p>
         </section>
 
+        <div th:if="${mensagemErro}" class="agendamento-mensagem-erro" role="alert"
+             th:text="${mensagemErro}"></div>
+
         <form class="relatorio-formulario"
               th:object="${agendamento}"
               th:action="${agendamento.id == null} ? @{/agendamentos/salvar} : @{/agendamentos/{id}/editar(id=${agendamento.id})}"

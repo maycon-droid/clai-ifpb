@@ -309,8 +309,9 @@
 .relatorio-detalhes-acoes {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 12px;
-    margin-top: 24px;
+    margin: 0 0 20px;
 }
 
 .relatorio-btn-voltar {

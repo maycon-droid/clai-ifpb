@@ -1,5 +1,6 @@
 package br.ifpb.edu.clai.controller;
 
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,10 +13,14 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import br.ifpb.edu.clai.exception.AgendamentoInvalidoException;
 import br.ifpb.edu.clai.exception.AlunoNaoEncontradoException;
+import br.ifpb.edu.clai.model.Agendamento;
 import br.ifpb.edu.clai.model.Aluno;
 import br.ifpb.edu.clai.model.RelatorioAtendimento;
+import br.ifpb.edu.clai.service.AgendamentoService;
 import br.ifpb.edu.clai.service.AlunoService;
 import br.ifpb.edu.clai.service.RelatorioAtendimentoService;
 import jakarta.validation.Valid;
@@ -26,12 +31,15 @@ public class RelatorioAtendimentoController {
 
     private final RelatorioAtendimentoService relatorioService;
     private final AlunoService alunoService;
+    private final AgendamentoService agendamentoService;
 
     public RelatorioAtendimentoController(
             RelatorioAtendimentoService relatorioService,
-            AlunoService alunoService) {
+            AlunoService alunoService,
+            AgendamentoService agendamentoService) {
         this.relatorioService = relatorioService;
         this.alunoService = alunoService;
+        this.agendamentoService = agendamentoService;
     }
 
     @GetMapping
@@ -73,17 +81,49 @@ public class RelatorioAtendimentoController {
     public String salvar(
             @Valid @ModelAttribute("relatorio") RelatorioAtendimento relatorio,
             BindingResult resultado,
+            @RequestParam(defaultValue = "false") boolean adicionarAAgenda,
+            @RequestParam(required = false) LocalTime horaInicio,
+            @RequestParam(required = false) LocalTime horaFim,
+            @RequestParam(required = false) String cor,
             Model model) {
+
+        model.addAttribute("adicionarAAgenda", adicionarAAgenda);
+        model.addAttribute("horaInicio", horaInicio);
+        model.addAttribute("horaFim", horaFim);
+        model.addAttribute("cor", cor);
 
         if (resultado.hasErrors()) {
             model.addAttribute("alunos", alunoService.listarTodos());
             return "relatorios-atendimento/formulario";
         }
 
-        relatorioService.registrar(relatorio.getAlunoId(), relatorio);
+        try {
+            if (adicionarAAgenda) {
+                Agendamento agendamento = new Agendamento();
+                agendamento.setAlunoId(relatorio.getAlunoId());
+                agendamento.setProfissionalResponsavel(
+                        relatorio.getProfissionalResponsavel());
+                agendamento.setData(
+                        relatorio.getDataProximoAcompanhamento());
+                agendamento.setHoraInicio(horaInicio);
+                agendamento.setHoraFim(horaFim);
+                agendamento.setModalidade(relatorio.getModalidade());
+                agendamento.setCor(cor);
 
-        return "redirect:/relatorios-atendimento";
+                agendamentoService.salvar(agendamento);
+            }
+
+            relatorioService.registrar(relatorio.getAlunoId(), relatorio);
+            return "redirect:/relatorios-atendimento";
+
+        } catch (AgendamentoInvalidoException exception) {
+            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("mensagemErro", exception.getMessage());
+            return "relatorios-atendimento/formulario";
+        }
     }
+
+
 
     @GetMapping("/{id}/editar")
     public String exibirFormularioEdicao(
