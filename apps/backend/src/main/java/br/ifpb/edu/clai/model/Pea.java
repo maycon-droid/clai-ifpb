@@ -1,9 +1,14 @@
 package br.ifpb.edu.clai.model;
 
+import java.time.LocalDate;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -58,6 +63,11 @@ public class Pea {
 
     @Size(max = 5000, message = "A bibliografia complementar deve ter no máximo 5000 caracteres")
     private String bibliografiaComplementar;
+
+    @NotNull(message = "A data de elaboração é obrigatória")
+    @PastOrPresent(message = "A data de elaboração não pode ser futura")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dataElaboracao;
 
     @Size(max = 255, message = "A assinatura do docente deve ter no máximo 255 caracteres")
     private String assinaturaDocente;
