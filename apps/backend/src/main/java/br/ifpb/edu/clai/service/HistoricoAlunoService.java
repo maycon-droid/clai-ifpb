@@ -24,6 +24,7 @@ public class HistoricoAlunoService {
     private final PlanoAcaoService planoAcaoService;
     private final RelatorioObservacaoService relatorioObservacaoService;
     private final PeaService peaService;
+    private final RaiService raiService;
 
     public HistoricoAlunoService(EstudoDeCasoService estudoDeCasoService,
             RelatorioAtendimentoService relatorioAtendimentoService,
@@ -31,7 +32,8 @@ public class HistoricoAlunoService {
             PeiService peiService,
             PlanoAcaoService planoAcaoService,
             RelatorioObservacaoService relatorioObservacaoService,
-            PeaService peaService) {
+            PeaService peaService,
+            RaiService raiService) {
         this.estudoDeCasoService = estudoDeCasoService;
         this.relatorioAtendimentoService = relatorioAtendimentoService;
         this.planoAcaoService = planoAcaoService;
@@ -39,6 +41,7 @@ public class HistoricoAlunoService {
         this.peiService = peiService;
         this.relatorioObservacaoService = relatorioObservacaoService;
         this.peaService = peaService;
+        this.raiService = raiService;
     }
 
     public List<EventoHistorico> buscarHistoricoAluno(String alunoId) {
@@ -127,6 +130,18 @@ public class HistoricoAlunoService {
                     : "Plano Educacional Adaptado sem objetivo geral definido.");
             evento.setOrigemId(pea.getId());
             evento.setResponsavel(pea.getDocente());
+            historico.add(evento);
+        }
+
+        var rais = raiService.listarPorAluno(alunoId);
+        for (var rai : rais) {
+            EventoHistorico evento = new EventoHistorico();
+            evento.setData(rai.getDataElaboracao());
+            evento.setTipo("rais");
+            evento.setTitulo("Relatório de Acompanhamento Individual (RAI)");
+            evento.setDescricao("Relatório de Acompanhamento Individual sem resumo definido.");
+            evento.setOrigemId(rai.getId());
+            evento.setResponsavel(rai.getAssinaturaDocente());
             historico.add(evento);
         }
 
