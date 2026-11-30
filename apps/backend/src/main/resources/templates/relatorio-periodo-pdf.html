@@ -342,16 +342,10 @@
         </td>
       </tr>
     </table>
-    <div class="nota-analitica">
-      <strong>Leitura Técnica dos Indicadores:</strong> <span th:text="${notaInterpretativaKpis}">Nota analítica dos KPIs.</span>
-    </div>
-  </div>
-
-  <!-- 3. PERFIL DISCENTE E DISTRIBUIÇÃO POR CURSO -->
-  <div class="secao">
+    <div class="secao">
     <div class="secao-header">3. PERFIL DISCENTE E DISTRIBUIÇÃO ACADÊMICA POR CURSO</div>
     <p class="texto-tecnico">
-      O mapeamento da distribuição dos discentes pelos cursos técnicos e superiores do Campus Cajazeiras permite à coordenação dimensionar o suporte pedagógico junto aos colegiados e identificar quais ofertas formativas demandam maior articulação docente para eliminação de barreiras atitudinais, metodológicas e comunicacionais.
+      O mapeamento da distribuição dos discentes pelos cursos técnicos e superiores do IFPB Campus Cajazeiras permite à coordenação dimensionar o suporte pedagógico junto aos colegiados e identificar quais ofertas formativas demandam maior articulação docente para eliminação de barreiras atitudinais, metodológicas e comunicacionais.
     </p>
 
     <div class="subtitulo-tecnico">3.1. Estratificação por Curso e Cobertura de PEI</div>
@@ -402,9 +396,42 @@
     <p th:if="${#lists.isEmpty(listaEstudantes)}" class="vazio">Nenhum discente cadastrado na base institucional.</p>
   </div>
 
-  <!-- 4. PRODUÇÃO DOCUMENTAL PEDAGÓGICA -->
   <div class="secao">
-    <div class="secao-header">4. PRODUÇÃO DOCUMENTAL PEDAGÓGICA E MULTIPROFISSIONAL</div>
+    <div class="secao-header">4. MOTIVOS DE PROCURA E CARACTERIZAÇÃO DA DEMANDA DISCENTE</div>
+    <p class="texto-tecnico">
+      A sistematização e a análise dos fatores que levam os estudantes a procurar a Coordenação Local de Acessibilidade e Inclusão (CLAI) — seja por iniciativa espontânea no ato do auto-cadastro institucional ou durante a acolhida inicial realizada pela equipe multiprofissional — constituem eixo diagnóstico indispensável para compreender a natureza das barreiras vivenciadas nos processos de ensino, aprendizagem e convivência acadêmica no IFPB Campus Cajazeiras.
+    </p>
+    <p class="texto-tecnico">
+      Diferentemente dos indicadores meramente quantitativos de matrícula, a categorização das motivações iniciais permite à gestão pedagógica distinguir demandas de acolhimento psicossocial e escuta qualificada, solicitações de adequação curricular e avaliativa (formalizadas por meio do PEI e do PEA), requisições de recursos de acessibilidade e tecnologia assistiva, necessidades de orientação educacional e organização de estudos, bem como o acompanhamento longitudinal de condições específicas de saúde ou neurodivergência. Tal estratificação subsidia o planejamento preventivo das intervenções, fortalece a atuação intersetorial junto às coordenações de curso e orienta políticas institucionais de permanência e êxito discente.
+    </p>
+
+    <div class="subtitulo-tecnico">4.1. Estratificação dos Fatores que Levam os Estudantes a Buscar a CLAI</div>
+    <table class="tabela" th:if="${!#lists.isEmpty(distribuicaoMotivos)}">
+      <thead>
+        <tr>
+          <th>Motivo de Procura / Demanda Inicial Declarada</th>
+          <th style="width: 18%;">Discentes</th>
+          <th style="width: 18%;">Participação</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="m : ${distribuicaoMotivos}">
+          <td th:text="${m.motivo}">Motivo</td>
+          <td th:text="${m.quantidade}">0</td>
+          <td th:text="${m.percentual + '%'}">0%</td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(distribuicaoMotivos)}" class="vazio">Ainda não há registros classificados quanto ao motivo de procura na base discente.</p>
+
+    <div class="nota-analitica">
+      <strong>Parecer Técnico-Pedagógico sobre os Motivos de Procura:</strong>
+      <span th:text="${analiseMotivosTexto}">Análise detalhada dos motivos de busca pela CLAI.</span>
+    </div>
+  </div>
+
+  <div class="secao">
+    <div class="secao-header">5. PRODUÇÃO DOCUMENTAL PEDAGÓGICA E MULTIPROFISSIONAL</div>
     <p class="texto-tecnico">
       O fluxo metodológico da CLAI estrutura-se em sete instrumentos técnico-pedagógicos interdependentes: inicia-se com a escuta e diagnóstico contextual no <strong>Estudo de Caso</strong>; desdobra-se no planejamento estratégico do percurso formativo por meio do <strong>Plano Educacional Individualizado (PEI)</strong> e do <strong>Plano de Ação Institucional</strong>; materializa-se em sala de aula pelo <strong>Plano de Ensino Adaptado (PEA)</strong> elaborado pelos docentes; e consolida-se no acompanhamento longitudinal via <strong>Relatório de Acompanhamento Individual (RAI)</strong>, <strong>Relatório de Observação em Sala</strong> e <strong>Relatório Técnico de Atendimento</strong>.
     </p>
@@ -431,9 +458,8 @@
     </div>
   </div>
 
-  <!-- 5. REGISTRO ANALÍTICO DOS ATENDIMENTOS E INTERVENÇÕES -->
   <div class="secao">
-    <div class="secao-header">5. REGISTRO ANALÍTICO DOS ATENDIMENTOS E INTERVENÇÕES ESPECIALIZADAS</div>
+    <div class="secao-header">6. REGISTRO ANALÍTICO DOS ATENDIMENTOS E INTERVENÇÕES ESPECIALIZADAS</div>
     <p class="texto-tecnico">
       Os atendimentos especializados compreendem ações de acolhimento psicopedagógico, orientação de estudos, mediação de conflitos acadêmicos, articulação com familiares e assessoramento direto aos docentes. <span th:text="${analiseAtendimentosTexto}">Síntese dos atendimentos.</span>
     </p>
@@ -491,9 +517,8 @@
     </p>
   </div>
 
-  <!-- 6. PENDÊNCIAS PRIORITÁRIAS, CONSIDERAÇÕES FINAIS E VALIDAÇÃO -->
   <div class="secao">
-    <div class="secao-header">6. AGENDA DE CONTINUIDADE, PENDÊNCIAS PRIORITÁRIAS E CONSIDERAÇÕES FINAIS</div>
+    <div class="secao-header">7. AGENDA DE CONTINUIDADE, PENDÊNCIAS PRIORITÁRIAS E CONSIDERAÇÕES FINAIS</div>
     <p class="texto-tecnico">
       Com base no cruzamento entre a base discente ativa e os registros de atendimento do período, relacionam-se a seguir as demandas prioritárias que requerem providência documental ou acompanhamento programado pela equipe técnica da CLAI:
     </p>
@@ -518,7 +543,7 @@
       Nenhuma pendência documental ou retorno em atraso identificado até a presente data.
     </p>
 
-    <div class="subtitulo-tecnico">6.1. Considerações Finais e Recomendações Institucionais</div>
+    <div class="subtitulo-tecnico">7.1. Considerações Finais e Recomendações Institucionais</div>
     <p class="texto-tecnico" th:text="${consideracoesFinaisTexto}">
       Considerações finais.
     </p>
@@ -534,5 +559,6 @@
     </div>
   </div>
 
+  </div>
 </body>
 </html>

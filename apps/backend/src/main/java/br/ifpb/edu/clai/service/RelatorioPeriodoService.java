@@ -122,6 +122,7 @@ public class RelatorioPeriodoService {
         ctx.setVariable("parecerAnalitico2", d.parecerAnalitico2());
         ctx.setVariable("notaInterpretativaKpis", d.notaInterpretativaKpis());
         ctx.setVariable("analiseCursosTexto", d.analiseCursosTexto());
+        ctx.setVariable("analiseMotivosTexto", d.analiseMotivosTexto());
         ctx.setVariable("analiseDocumentosTexto", d.analiseDocumentosTexto());
         ctx.setVariable("analiseAtendimentosTexto", d.analiseAtendimentosTexto());
         ctx.setVariable("consideracoesFinaisTexto", d.consideracoesFinaisTexto());
@@ -140,6 +141,7 @@ public class RelatorioPeriodoService {
         ctx.setVariable("totalDocumentosGeral", d.totalDocumentosGeral());
         ctx.setVariable("totalPendencias", d.listaPendencias().size());
         ctx.setVariable("distribuicaoCursos", d.distribuicaoCursos());
+        ctx.setVariable("distribuicaoMotivos", d.distribuicaoMotivos());
         ctx.setVariable("listaEstudantes", d.listaEstudantes());
         ctx.setVariable("listaAtendimentos", d.listaAtendimentos());
         ctx.setVariable("fichasAtendimentos", d.fichasAtendimentos());
@@ -224,10 +226,28 @@ public class RelatorioPeriodoService {
             }
             adicionarTexto(s3, docsTxt.toString(), 500, 95, 412, 395, 13, false, escuro);
 
-            // SLIDE 4: PENDÊNCIAS PRIORITÁRIAS E PLANO DE AÇÃO
+                        // SLIDE 4: MOTIVOS DE PROCURA E CARACTERIZAÇÃO DA DEMANDA DISCENTE
+            XSLFSlide sMot = ppt.createSlide();
+            adicionarFundo(sMot, fundoClaro);
+            adicionarCabecalhoSlide(sMot, "3. Motivos de Procura e Caracterização da Demanda", d.intervaloFormatado(), verdeIfpb);
+            adicionarTexto(sMot, d.analiseMotivosTexto(), 48, 86, 864, 92, 12, false, escuro);
+
+            StringBuilder motTxt = new StringBuilder("Distribuição dos Motivos Declarados pelos Estudantes:\n\n");
+            if (d.distribuicaoMotivos().isEmpty()) {
+                motTxt.append("Nenhum motivo registrado na base até o momento.\n");
+            } else {
+                for (MotivoBuscaResumo m : d.distribuicaoMotivos()) {
+                    motTxt.append("• ").append(m.motivo()).append(": ")
+                          .append(m.quantidade()).append(" discente(s) (")
+                          .append(m.percentual()).append("%)\n");
+                }
+            }
+            adicionarTexto(sMot, motTxt.toString(), 48, 190, 864, 305, 13, false, escuro);
+
+            // SLIDE 5: PENDÊNCIAS PRIORITÁRIAS E PLANO DE AÇÃO
             XSLFSlide s4 = ppt.createSlide();
             adicionarFundo(s4, fundoClaro);
-            adicionarCabecalhoSlide(s4, "3. Pendências Prioritárias e Agenda de Continuidade", d.intervaloFormatado(), verdeIfpb);
+            adicionarCabecalhoSlide(s4, "4. Pendências Prioritárias e Agenda de Continuidade", d.intervaloFormatado(), verdeIfpb);
             adicionarTexto(s4, d.parecerAnalitico2(), 48, 88, 864, 65, 12, false, cinza);
             StringBuilder pendTxt = new StringBuilder();
             if (d.listaPendencias().isEmpty()) {
@@ -321,7 +341,8 @@ public class RelatorioPeriodoService {
 
         int novosNoPeriodo = 0;
         List<EstudanteLinha> listaEstudantes = new ArrayList<>();
-        Map<String, int[]> mapaCursos = new HashMap<>(); // [total, comPei]
+        Map<String, int[]> mapaCursos = new HashMap<>();
+        Map<String, Integer> mapaMotivos = new HashMap<>(); // [total, comPei]
 
         for (Aluno a : todosAlunos) {
             String nomeExibicao = anonimizado ? aliasAlunos.getOrDefault(a.getId(), "Discente") : valorOu(a.getNome(), "Sem nome");
@@ -336,6 +357,10 @@ public class RelatorioPeriodoService {
             int[] cont = mapaCursos.computeIfAbsent(curso, k -> new int[]{0, 0});
             cont[0]++;
             if (possuiPei) cont[1]++;
+            String mot = (a.getMotivoBuscaClai() != null && !a.getMotivoBuscaClai().isBlank())
+                    ? a.getMotivoBuscaClai().trim()
+                    : "Não informado / Cadastro anterior";
+            mapaMotivos.merge(mot, 1, Integer::sum);
         }
 
         int totalAlunos = todosAlunos.size();
@@ -351,6 +376,15 @@ public class RelatorioPeriodoService {
                     int pctPei = qtd == 0 ? 0 : (int) Math.round((comPei * 100.0) / qtd);
                     return new CursoResumo(e.getKey(), qtd, pct, comPei, pctPei);
                 })
+                .toList();
+
+        List<MotivoBuscaResumo> distribuicaoMotivos = mapaMotivos.entrySet().stream()
+                .sorted((e1, e2) -> Integer.compare(e2.getValue(), e1.getValue()))
+                .map(e -> new MotivoBuscaResumo(
+                        e.getKey(),
+                        e.getValue(),
+                        totalAlunos == 0 ? 0 : (int) Math.round((e.getValue() * 100.0) / totalAlunos)
+                ))
                 .toList();
 
         List<Agendamento> todosAgendamentos = agendamentoRepository.findAll();
@@ -503,6 +537,15 @@ public class RelatorioPeriodoService {
                 taxaCoberturaPei, comPeiCount, totalAlunos, avaliacaoPei, taxaComparecimento, realizados, cancelados, taxaRetorno
         );
 
+        String analiseMotivos = distribuicaoMotivos.isEmpty()
+                ? "Até o fechamento deste recorte temporal, não há registros classificados quanto ao fator motivador inicial da procura pela Coordenação Local de Acessibilidade e Inclusão (CLAI) na base discente ativa. Recomenda-se que a equipe multiprofissional realize a atualização progressiva desse indicador durante os próximos atendimentos de acolhimento, entrevistas de anamnese e revisões de Estudo de Caso, consolidando uma série histórica fidedigna sobre as demandas de ingresso."
+                : String.format(
+                "A análise técnico-pedagógica dos fatores que conduzem os discentes a buscar a Coordenação Local de Acessibilidade e Inclusão (CLAI) evidencia que a demanda predominante concentra-se em '%s', abrangendo %d estudante(s), o que corresponde a %d%% do universo discente acompanhado no IFPB Campus Cajazeiras. Esse mapeamento etiológico da procura — captado tanto por meio da iniciativa espontânea do próprio estudante no ato do auto-cadastro institucional quanto durante a triagem realizada pela equipe técnica — permite compreender com precisão a natureza das barreiras enfrentadas no cotidiano formativo. Sob a ótica da Política Nacional de Educação Especial na Perspectiva da Educação Inclusiva e das diretrizes institucionais de assistência estudantil, identificar precocemente se a busca decorre de necessidades de acolhimento psicossocial, adequação curricular e avaliativa (PEI/PEA), disponibilização de recursos de tecnologia assistiva, organização da rotina de estudos ou acompanhamento de condições específicas de saúde e neurodivergência possibilita à equipe interdisciplinar agir de modo preventivo, articulando os colegiados de curso, os docentes das componentes curriculares e as famílias antes que as dificuldades acadêmicas evoluam para retenção disciplinar, sofrimento psíquico ou evasão escolar.",
+                distribuicaoMotivos.get(0).motivo(),
+                distribuicaoMotivos.get(0).quantidade(),
+                distribuicaoMotivos.get(0).percentual()
+        );
+
         String analiseCursos = distribuicaoCursos.isEmpty()
                 ? "Ainda não há registros de vinculação por curso na base discente."
                 : String.format(
@@ -554,6 +597,7 @@ public class RelatorioPeriodoService {
                 parecer2,
                 notaKpis,
                 analiseCursos,
+                analiseMotivos,
                 analiseDocumentos,
                 analiseAtendimentos,
                 consideracoesFinais,
@@ -571,6 +615,7 @@ public class RelatorioPeriodoService {
                 totalDocsPeriodo,
                 totalDocsGeral,
                 distribuicaoCursos,
+                distribuicaoMotivos,
                 listaEstudantes,
                 listaAtendimentos,
                 fichasAtendimentos,
@@ -648,6 +693,7 @@ public class RelatorioPeriodoService {
     }
 
     public record CursoResumo(String rotulo, int quantidade, int percentual, int comPei, int percentualPei) {}
+    public record MotivoBuscaResumo(String motivo, int quantidade, int percentual) {}
     public record EstudanteLinha(String nome, String matricula, String curso, String periodoLetivo, boolean possuiPei) {}
     public record AtendimentoLinha(String data, String estudante, String profissional, String modalidade, String status) {}
     public record FichaAtendimentoItem(String codigo, String titulo, String data, String estudante, String profissional,
@@ -667,6 +713,7 @@ public class RelatorioPeriodoService {
             String parecerAnalitico2,
             String notaInterpretativaKpis,
             String analiseCursosTexto,
+            String analiseMotivosTexto,
             String analiseDocumentosTexto,
             String analiseAtendimentosTexto,
             String consideracoesFinaisTexto,
@@ -684,6 +731,7 @@ public class RelatorioPeriodoService {
             int totalDocumentosPeriodo,
             int totalDocumentosGeral,
             List<CursoResumo> distribuicaoCursos,
+            List<MotivoBuscaResumo> distribuicaoMotivos,
             List<EstudanteLinha> listaEstudantes,
             List<AtendimentoLinha> listaAtendimentos,
             List<FichaAtendimentoItem> fichasAtendimentos,
