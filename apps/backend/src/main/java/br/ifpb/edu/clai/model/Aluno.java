@@ -51,6 +51,8 @@ public class Aluno {
     @NotNull
     private DadosResponsavel dadosResponsavel;
 
+    private String motivoBuscaClai;
+
     //classes auxiliares
     @Getter
     @Setter
