@@ -82,7 +82,11 @@ class AgendamentoControllerTest {
     void salvarValidoDeveCriarERedirecionar() throws Exception {
         mvc.perform(comDadosValidos(post("/agendamentos/salvar")))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/atendimentos"));
+                .andExpect(redirectedUrl(
+                    "/atendimentos?mes=" + java.time.YearMonth.from(
+                        LocalDate.now().plusDays(1)
+                    )
+                ));
 
         verify(agendamentoService).salvar(any(Agendamento.class));
     }

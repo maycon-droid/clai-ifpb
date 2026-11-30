@@ -27,6 +27,7 @@ import br.ifpb.edu.clai.repository.RaiRepository;
 import br.ifpb.edu.clai.repository.RelatorioAtendimentoRepository;
 import br.ifpb.edu.clai.repository.RelatorioObservacaoRepository;
 import br.ifpb.edu.clai.repository.RelatorioPeriodoRepository;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -34,6 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class HomeControllerTest {
+    private UsuarioRepository usuarioRepository;
 
     private AlunoRepository alunoRepository;
     private AgendamentoRepository agendamentoRepository;
@@ -51,6 +53,7 @@ class HomeControllerTest {
 
     @BeforeEach
     void setUp() {
+        usuarioRepository = mock(UsuarioRepository.class);
         alunoRepository = mock(AlunoRepository.class);
         agendamentoRepository = mock(AgendamentoRepository.class);
         relatorioAtendimentoRepository = mock(RelatorioAtendimentoRepository.class);
@@ -65,6 +68,7 @@ class HomeControllerTest {
         model = mock(Model.class);
 
         controller = new HomeController(
+                                    usuarioRepository,
                 alunoRepository,
                 agendamentoRepository,
                 relatorioAtendimentoRepository,

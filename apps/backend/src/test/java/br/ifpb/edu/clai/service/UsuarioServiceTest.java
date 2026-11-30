@@ -3,6 +3,7 @@ package br.ifpb.edu.clai.service;
 import br.ifpb.edu.clai.model.PerfilUsuario;
 import br.ifpb.edu.clai.model.Usuario;
 import br.ifpb.edu.clai.repository.UsuarioRepository;
+import br.ifpb.edu.clai.repository.AlunoRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,17 +22,19 @@ import java.util.Optional;
 public class UsuarioServiceTest {
 
     private UsuarioRepository repository;
+    private AlunoRepository alunoRepository;
     private UsuarioService service;
     private PasswordEncoder passwordEncoder;
 
     @BeforeEach
     void preparar() {
         repository = mock(UsuarioRepository.class);
+        alunoRepository = mock(AlunoRepository.class);
 
         passwordEncoder =
                 PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-        service = new UsuarioService(repository, passwordEncoder);
+        service = new UsuarioService(repository, passwordEncoder, alunoRepository);
 
         when(repository.save(any(Usuario.class)))
                 .thenAnswer(inv -> inv.getArgument(0));

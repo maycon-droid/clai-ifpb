@@ -3,6 +3,8 @@ package br.ifpb.edu.clai.controller;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
@@ -18,6 +20,9 @@ class LoginControllerMvcTest {
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private UsuarioRepository usuarioRepository;
+
 
     @Test
     void deveExibirPaginaDeLogin() throws Exception {
@@ -25,7 +30,7 @@ class LoginControllerMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("login"))
                 .andExpect(content().string(
-                        containsString("Entre com suas credenciais")))
+                        containsString("Entre com seu e-mail e senha para acessar o sistema.")))
                 .andExpect(content().string(
                         containsString("name=\"username\"")));
     }

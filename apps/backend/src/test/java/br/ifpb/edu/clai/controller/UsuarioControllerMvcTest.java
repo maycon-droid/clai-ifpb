@@ -3,6 +3,7 @@ package br.ifpb.edu.clai.controller;
 import br.ifpb.edu.clai.model.PerfilUsuario;
 import br.ifpb.edu.clai.model.Usuario;
 import br.ifpb.edu.clai.service.UsuarioService;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
 
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +37,9 @@ class UsuarioControllerMvcTest {
 
     @MockitoBean
     private UsuarioService usuarioService;
+
+    @MockitoBean
+    private UsuarioRepository usuarioRepository;
 
     @Test
     void deveRenderizarListagemDeUsuarios() throws Exception {
