@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${tituloRelatorio}">Relatório Técnico Institucional CLAI</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 22mm 16mm 20mm 16mm;
+      @top-left {
+        content: "MINISTÉRIO DA EDUCAÇÃO · IFPB CAMPUS CAJAZEIRAS · CLAI";
+        font-family: sans-serif;
+        font-size: 7.5pt;
+        font-weight: bold;
+        color: #475569;
+      }
+      @top-right {
+        content: "RELATÓRIO TÉCNICO INSTITUCIONAL";
+        font-family: sans-serif;
+        font-size: 7.5pt;
+        font-weight: bold;
+        color: #14532d;
+      }
+      @bottom-left {
+        content: "Coordenação Local de Acessibilidade e Inclusão (CLAI) · Sistema Institucional";
+        font-family: sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: sans-serif;
+        font-size: 7.5pt;
+        font-weight: bold;
+        color: #1e293b;
+      }
+    }
+
+    body {
+      font-family: sans-serif;
+      color: #0f172a;
+      font-size: 9.3pt;
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .timbre {
+      border: 1pt solid #cbd5e1;
+      border-top: 4pt solid #15803d;
+      border-radius: 6px;
+      padding: 14px 18px;
+      background-color: #f8fafc;
+      margin-bottom: 14px;
+    }
+
+    .timbre-orgao {
+      font-size: 7.8pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #15803d;
+      margin-bottom: 3px;
+    }
+
+    .timbre h1 {
+      margin: 0 0 6px 0;
+      font-size: 15.5pt;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 8.2pt;
+      color: #334155;
+    }
+
+    .meta-grid td {
+      padding: 3px 6px 3px 0;
+    }
+
+    .aviso-lgpd {
+      background-color: #fffbeb;
+      border-left: 3pt solid #d97706;
+      border-top: 0.5pt solid #fde68a;
+      border-right: 0.5pt solid #fde68a;
+      border-bottom: 0.5pt solid #fde68a;
+      color: #92400e;
+      padding: 7px 10px;
+      font-size: 8pt;
+      margin-bottom: 14px;
+    }
+
+    .secao {
+      margin-bottom: 18px;
+    }
+
+    .secao-header {
+      background-color: #14532d;
+      color: #ffffff;
+      padding: 5.5px 10px;
+      font-size: 9.8pt;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      border-radius: 4px;
+      margin-bottom: 9px;
+      page-break-after: avoid;
+    }
+
+    .subtitulo-tecnico {
+      font-size: 9.2pt;
+      font-weight: bold;
+      color: #14532d;
+      margin: 10px 0 4px 0;
+      page-break-after: avoid;
+    }
+
+    .texto-tecnico {
+      text-align: justify;
+      margin: 0 0 8px 0;
+      color: #1e293b;
+      font-size: 9.1pt;
+    }
+
+    .nota-analitica {
+      background-color: #f8fafc;
+      border-left: 3pt solid #15803d;
+      border-top: 0.6pt solid #e2e8f0;
+      border-right: 0.6pt solid #e2e8f0;
+      border-bottom: 0.6pt solid #e2e8f0;
+      padding: 8px 11px;
+      margin: 8px 0 10px 0;
+      font-size: 8.8pt;
+      color: #1e293b;
+      text-align: justify;
+      page-break-inside: avoid;
+    }
+
+    .nota-analitica strong {
+      color: #14532d;
+    }
+
+    .kpi-grid {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 5px;
+      margin: 4px -5px 6px -5px;
+    }
+
+    .kpi-card {
+      width: 33.33%;
+      background-color: #ffffff;
+      border: 0.8pt solid #cbd5e1;
+      border-left: 3pt solid #15803d;
+      border-radius: 5px;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+
+    .kpi-card.azul { border-left-color: #1d4ed8; }
+    .kpi-card.ambar { border-left-color: #d97706; }
+
+    .kpi-titulo {
+      font-size: 7.6pt;
+      font-weight: bold;
+      text-transform: uppercase;
+      color: #475569;
+    }
+
+    .kpi-numero {
+      font-size: 14.5pt;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 2px 0;
+    }
+
+    .kpi-detalhe {
+      font-size: 7.5pt;
+      color: #64748b;
+    }
+
+    table.tabela {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+      margin-top: 6px;
+      margin-bottom: 9px;
+    }
+
+    table.tabela th {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-weight: bold;
+      text-align: left;
+      padding: 6px 7px;
+      border: 0.7pt solid #cbd5e1;
+    }
+
+    table.tabela td {
+      padding: 5.5px 7px;
+      border: 0.7pt solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    table.tabela tr:nth-child(even) td {
+      background-color: #f8fafc;
+    }
+
+    .ficha-atendimento {
+      border: 0.8pt solid #cbd5e1;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      background-color: #ffffff;
+    }
+
+    .ficha-topo {
+      background-color: #f1f5f9;
+      padding: 6px 10px;
+      border-bottom: 0.7pt solid #cbd5e1;
+      font-size: 8.4pt;
+    }
+
+    .ficha-corpo {
+      padding: 8px 10px;
+      font-size: 8.5pt;
+    }
+
+    .ficha-campo {
+      margin-bottom: 5px;
+      text-align: justify;
+    }
+
+    .ficha-campo strong {
+      color: #14532d;
+    }
+
+    .assinatura-box {
+      margin-top: 22px;
+      border-top: 0.8pt solid #cbd5e1;
+      padding-top: 14px;
+      page-break-inside: avoid;
+      text-align: center;
+      font-size: 8.4pt;
+      color: #334155;
+    }
+
+    .linha-assinatura {
+      width: 260px;
+      border-top: 0.8pt solid #0f172a;
+      margin: 26px auto 4px auto;
+    }
+
+    .vazio {
+      color: #64748b;
+      font-style: italic;
+      font-size: 8.5pt;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO INSTITUCIONAL -->
+  <div class="timbre">
+    <div class="timbre-orgao">Ministério da Educação · Instituto Federal da Paraíba (IFPB) · Campus Cajazeiras</div>
+    <h1 th:text="${tituloRelatorio}">Relatório Técnico Institucional — CLAI</h1>
+    <table class="meta-grid">
+      <tr>
+        <td><strong>Unidade Emitente:</strong> Coordenação Local de Acessibilidade e Inclusão (CLAI)</td>
+        <td><strong>Período Apurado:</strong> <span th:text="${intervaloFormatado}">01/11/2026 a 30/11/2026</span></td>
+      </tr>
+      <tr>
+        <td><strong>Responsável Técnico:</strong> <span th:text="${geradoPor}">Equipe CLAI</span></td>
+        <td><strong>Data/Hora de Emissão:</strong> <span th:text="${dataEmissao}">30/11/2026 · 08:00</span></td>
+      </tr>
+      <tr>
+        <td><strong>Base Normativa:</strong> Lei nº 13.146/2015 (LBI), Decreto nº 7.611/2011 e Política IFPB</td>
+        <td><strong>Sigilo / Tratamento:</strong> <span th:text="${anonimizado ? 'Anonimizado (LGPD)' : 'Identificado (Uso Interno)'}">Identificado</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <div th:if="${anonimizado}" class="aviso-lgpd">
+    <strong>Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018):</strong> Os nomes civis e registros de matrícula foram substituídos por códigos alfanuméricos para apresentação institucional segura.
+  </div>
+
+  <!-- 1. APRESENTAÇÃO INSTITUCIONAL, FUNDAMENTAÇÃO E METODOLOGIA -->
+  <div class="secao">
+    <div class="secao-header">1. APRESENTAÇÃO INSTITUCIONAL, FUNDAMENTAÇÃO NORMATIVA E METODOLOGIA</div>
+    <p class="texto-tecnico">
+      A Coordenação Local de Acessibilidade e Inclusão (CLAI) do Instituto Federal de Educação, Ciência e Tecnologia da Paraíba (IFPB) — Campus Cajazeiras atua como instância técnico-pedagógica responsável por articular, implementar e monitorar as políticas de educação inclusiva, acessibilidade curricular e atendimento educacional especializado (AEE). Suas ações fundamentam-se na Lei Brasileira de Inclusão da Pessoa com Deficiência (Lei nº 13.146/2015), no Decreto nº 7.611/2011 e nas diretrizes institucionais de permanência e êxito discente.
+    </p>
+    <p class="texto-tecnico">
+      Do ponto de vista metodológico, este relatório consolida os registros primários extraídos da base institucional da CLAI no intervalo de <strong th:text="${intervaloFormatado}">período</strong>, cruzando o cadastro discente ativo, o histórico de agendamentos e atendimentos técnicos e o acervo de instrumentos pedagógicos formalizados pela equipe multiprofissional e pelo corpo docente.
+    </p>
+    <div class="nota-analitica">
+      <strong>Parecer Executivo do Período:</strong> <span th:text="${parecerAnalitico1}">Síntese quantitativa.</span> <span th:text="${parecerAnalitico2}">Síntese documental.</span>
+    </div>
+  </div>
+
+  <!-- 2. INDICADORES-CHAVE DE DESEMPENHO (KPIs) -->
+  <div class="secao">
+    <div class="secao-header">2. INDICADORES-CHAVE DE DESEMPENHO (KPIs) E CAPACIDADE OPERACIONAL</div>
+    <p class="texto-tecnico">
+      Os indicadores abaixo mensuram a abrangência do acompanhamento discente, a regularidade dos atendimentos especializados e o grau de formalização das adaptações curriculares no âmbito do Campus Cajazeiras.
+    </p>
+    <table class="kpi-grid">
+      <tr>
+        <td class="kpi-card">
+          <div class="kpi-titulo">Discentes Acompanhados</div>
+          <div class="kpi-numero" th:text="${totalEstudantesAtivos}">0</div>
+          <div class="kpi-detalhe" th:text="${novosEstudantesPeriodo + ' novo(s) estudo(s)/ingresso(s) no período'}">0 novos</div>
+        </td>
+        <td class="kpi-card">
+          <div class="kpi-titulo">Cobertura de PEI Ativo</div>
+          <div class="kpi-numero" th:text="${taxaCoberturaPei + '%'}">0%</div>
+          <div class="kpi-detalhe" th:text="${estudantesComPeiCount + ' de ' + totalEstudantesAtivos + ' discente(s) com PEI'}">0 de 0</div>
+        </td>
+        <td class="kpi-card azul">
+          <div class="kpi-titulo">Atendimentos no Recorte</div>
+          <div class="kpi-numero" th:text="${totalAtendimentosPeriodo}">0</div>
+          <div class="kpi-detalhe" th:text="${'Média de ' + mediaAtendimentosPorAluno + ' atendimento(s)/discente atendido'}">Média</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="kpi-card azul">
+          <div class="kpi-titulo">Taxa de Comparecimento</div>
+          <div class="kpi-numero" th:text="${taxaComparecimento + '%'}">100%</div>
+          <div class="kpi-detalhe" th:text="${atendimentosRealizados + ' realizados · ' + atendimentosAgendados + ' previstos · ' + atendimentosCancelados + ' cancelados'}">Status</div>
+        </td>
+        <td class="kpi-card">
+          <div class="kpi-titulo">Produção Documental</div>
+          <div class="kpi-numero" th:text="${totalDocumentosPeriodo}">0</div>
+          <div class="kpi-detalhe" th:text="${'Acervo acumulado: ' + totalDocumentosGeral + ' instrumento(s)'}">Acumulado</div>
+        </td>
+        <td class="kpi-card ambar">
+          <div class="kpi-titulo">Continuidade / Retornos</div>
+          <div class="kpi-numero" th:text="${taxaRetorno + '%'}">0%</div>
+          <div class="kpi-detalhe" th:text="${totalPendencias + ' pendência(s) / retorno(s) mapeado(s)'}">Pendências</div>
+        </td>
+      </tr>
+    </table>
+    <div class="nota-analitica">
+      <strong>Leitura Técnica dos Indicadores:</strong> <span th:text="${notaInterpretativaKpis}">Nota analítica dos KPIs.</span>
+    </div>
+  </div>
+
+  <!-- 3. PERFIL DISCENTE E DISTRIBUIÇÃO POR CURSO -->
+  <div class="secao">
+    <div class="secao-header">3. PERFIL DISCENTE E DISTRIBUIÇÃO ACADÊMICA POR CURSO</div>
+    <p class="texto-tecnico">
+      O mapeamento da distribuição dos discentes pelos cursos técnicos e superiores do Campus Cajazeiras permite à coordenação dimensionar o suporte pedagógico junto aos colegiados e identificar quais ofertas formativas demandam maior articulação docente para eliminação de barreiras atitudinais, metodológicas e comunicacionais.
+    </p>
+
+    <div class="subtitulo-tecnico">3.1. Estratificação por Curso e Cobertura de PEI</div>
+    <table class="tabela" th:if="${!#lists.isEmpty(distribuicaoCursos)}">
+      <thead>
+        <tr>
+          <th>Curso / Oferta Formativa</th>
+          <th style="width: 16%;">Discentes</th>
+          <th style="width: 18%;">Participação</th>
+          <th style="width: 24%;">Com PEI Elaborado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${distribuicaoCursos}">
+          <td th:text="${c.rotulo}">Curso</td>
+          <td th:text="${c.quantidade}">0</td>
+          <td th:text="${c.percentual + '%'}">0%</td>
+          <td th:text="${c.comPei + ' (' + c.percentualPei + '%)'}">0</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="nota-analitica" th:if="${!#lists.isEmpty(distribuicaoCursos)}">
+      <strong>Análise da Demanda por Curso:</strong> <span th:text="${analiseCursosTexto}">Análise por curso.</span>
+    </div>
+
+    <div class="subtitulo-tecnico">3.2. Relação Nominal e Situação Documental dos Discentes Acompanhados</div>
+    <table class="tabela" th:if="${!#lists.isEmpty(listaEstudantes)}">
+      <thead>
+        <tr>
+          <th>Estudante</th>
+          <th style="width: 18%;">Matrícula</th>
+          <th>Curso</th>
+          <th style="width: 16%;">Período Letivo</th>
+          <th style="width: 16%;">Situação PEI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="al : ${listaEstudantes}">
+          <td th:text="${al.nome}">Estudante</td>
+          <td th:text="${al.matricula}">0000</td>
+          <td th:text="${al.curso}">Curso</td>
+          <td th:text="${al.periodoLetivo}">2026.2</td>
+          <td th:text="${al.possuiPei ? 'PEI Ativo' : 'Pendente'}">Status</td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(listaEstudantes)}" class="vazio">Nenhum discente cadastrado na base institucional.</p>
+  </div>
+
+  <!-- 4. PRODUÇÃO DOCUMENTAL PEDAGÓGICA -->
+  <div class="secao">
+    <div class="secao-header">4. PRODUÇÃO DOCUMENTAL PEDAGÓGICA E MULTIPROFISSIONAL</div>
+    <p class="texto-tecnico">
+      O fluxo metodológico da CLAI estrutura-se em sete instrumentos técnico-pedagógicos interdependentes: inicia-se com a escuta e diagnóstico contextual no <strong>Estudo de Caso</strong>; desdobra-se no planejamento estratégico do percurso formativo por meio do <strong>Plano Educacional Individualizado (PEI)</strong> e do <strong>Plano de Ação Institucional</strong>; materializa-se em sala de aula pelo <strong>Plano de Ensino Adaptado (PEA)</strong> elaborado pelos docentes; e consolida-se no acompanhamento longitudinal via <strong>Relatório de Acompanhamento Individual (RAI)</strong>, <strong>Relatório de Observação em Sala</strong> e <strong>Relatório Técnico de Atendimento</strong>.
+    </p>
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th>Instrumento Técnico-Pedagógico</th>
+          <th style="width: 18%;">Emitidos no Período</th>
+          <th style="width: 18%;">Total Acumulado</th>
+          <th style="width: 20%;">Participação no Período</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="doc : ${resumoDocumentos}">
+          <td th:text="${doc.tipo}">PEI</td>
+          <td th:text="${doc.noPeriodo}">0</td>
+          <td th:text="${doc.totalGeral}">0</td>
+          <td th:text="${doc.percentualPeriodo + '%'}">0%</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="nota-analitica">
+      <strong>Avaliação do Acervo e Fluxo Documental:</strong> <span th:text="${analiseDocumentosTexto}">Análise documental.</span>
+    </div>
+  </div>
+
+  <!-- 5. REGISTRO ANALÍTICO DOS ATENDIMENTOS E INTERVENÇÕES -->
+  <div class="secao">
+    <div class="secao-header">5. REGISTRO ANALÍTICO DOS ATENDIMENTOS E INTERVENÇÕES ESPECIALIZADAS</div>
+    <p class="texto-tecnico">
+      Os atendimentos especializados compreendem ações de acolhimento psicopedagógico, orientação de estudos, mediação de conflitos acadêmicos, articulação com familiares e assessoramento direto aos docentes. <span th:text="${analiseAtendimentosTexto}">Síntese dos atendimentos.</span>
+    </p>
+
+    <div th:if="${!#lists.isEmpty(fichasAtendimentos)}">
+      <div class="ficha-atendimento" th:each="f : ${fichasAtendimentos}">
+        <div class="ficha-topo">
+          <strong th:text="${f.codigo + ' · ' + f.titulo}">ATD-001 · Atendimento</strong> —
+          <span><strong>Data:</strong> <span th:text="${f.data}">30/11/2026</span></span> |
+          <span><strong>Discente:</strong> <span th:text="${f.estudante}">Estudante</span></span> |
+          <span><strong>Modalidade:</strong> <span th:text="${f.modalidade}">Presencial</span> (<span th:text="${f.tipo}">Pedagógico</span>)</span> |
+          <span><strong>Profissional:</strong> <span th:text="${f.profissional}">Servidor</span></span>
+        </div>
+        <div class="ficha-corpo">
+          <div class="ficha-campo" th:if="${f.objetivo != null and !f.objetivo.isBlank()}">
+            <strong>Objetivo da Intervenção:</strong> <span th:text="${f.objetivo}">Objetivo</span>
+          </div>
+          <div class="ficha-campo" th:if="${f.atividades != null and !f.atividades.isBlank()}">
+            <strong>Atividades Realizadas:</strong> <span th:text="${f.atividades}">Atividades</span>
+          </div>
+          <div class="ficha-campo" th:if="${f.observacoes != null and !f.observacoes.isBlank()}">
+            <strong>Observações Técnicas:</strong> <span th:text="${f.observacoes}">Observações</span>
+          </div>
+          <div class="ficha-campo" th:if="${f.encaminhamentos != null and !f.encaminhamentos.isBlank()}">
+            <strong>Encaminhamentos e Continuidade:</strong> <span th:text="${f.encaminhamentos}">Encaminhamentos</span>
+            <span th:if="${f.proximoRetorno != null}"> (<em>Retorno previsto: <span th:text="${f.proximoRetorno}">data</span></em>)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table class="tabela" th:if="${#lists.isEmpty(fichasAtendimentos) and !#lists.isEmpty(listaAtendimentos)}">
+      <thead>
+        <tr>
+          <th style="width: 14%;">Data</th>
+          <th>Estudante</th>
+          <th>Profissional</th>
+          <th style="width: 16%;">Modalidade</th>
+          <th style="width: 16%;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="ag : ${listaAtendimentos}">
+          <td th:text="${ag.data}">30/11/2026</td>
+          <td th:text="${ag.estudante}">Estudante</td>
+          <td th:text="${ag.profissional}">Servidor CLAI</td>
+          <td th:text="${ag.modalidade}">Presencial</td>
+          <td th:text="${ag.status}">REALIZADO</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p th:if="${#lists.isEmpty(fichasAtendimentos) and #lists.isEmpty(listaAtendimentos)}" class="vazio">
+      Nenhum atendimento formalizado no intervalo selecionado.
+    </p>
+  </div>
+
+  <!-- 6. PENDÊNCIAS PRIORITÁRIAS, CONSIDERAÇÕES FINAIS E VALIDAÇÃO -->
+  <div class="secao">
+    <div class="secao-header">6. AGENDA DE CONTINUIDADE, PENDÊNCIAS PRIORITÁRIAS E CONSIDERAÇÕES FINAIS</div>
+    <p class="texto-tecnico">
+      Com base no cruzamento entre a base discente ativa e os registros de atendimento do período, relacionam-se a seguir as demandas prioritárias que requerem providência documental ou acompanhamento programado pela equipe técnica da CLAI:
+    </p>
+
+    <table class="tabela" th:if="${!#lists.isEmpty(listaPendencias)}">
+      <thead>
+        <tr>
+          <th style="width: 26%;">Classificação</th>
+          <th style="width: 28%;">Estudante</th>
+          <th>Providência / Prazo Previsto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${listaPendencias}">
+          <td th:text="${p.categoria}">Pendência</td>
+          <td th:text="${p.estudante}">Estudante</td>
+          <td th:text="${p.detalhe}">Detalhe</td>
+        </tr>
+      </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(listaPendencias)}" class="vazio">
+      Nenhuma pendência documental ou retorno em atraso identificado até a presente data.
+    </p>
+
+    <div class="subtitulo-tecnico">6.1. Considerações Finais e Recomendações Institucionais</div>
+    <p class="texto-tecnico" th:text="${consideracoesFinaisTexto}">
+      Considerações finais.
+    </p>
+    <p class="texto-tecnico">
+      Diante do exposto, submete-se o presente Relatório Técnico à apreciação da Direção de Ensino, das Coordenações de Curso e das demais instâncias pedagógicas do IFPB Campus Cajazeiras, reafirmando o compromisso institucional com a garantia do direito à educação inclusiva, equitativa e de qualidade.
+    </p>
+
+    <div class="assinatura-box">
+      <div>Cajazeiras — PB, <span th:text="${dataExtenso}">30 de novembro de 2026</span>.</div>
+      <div class="linha-assinatura"></div>
+      <div><strong th:text="${geradoPor}">Equipe Técnica CLAI</strong></div>
+      <div>Coordenação Local de Acessibilidade e Inclusão (CLAI) · IFPB Campus Cajazeiras</div>
+    </div>
+  </div>
+
+</body>
+</html>
