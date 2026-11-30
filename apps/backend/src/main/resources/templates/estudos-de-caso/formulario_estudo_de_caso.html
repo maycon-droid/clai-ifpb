@@ -648,5 +648,16 @@
 
 <script th:src="@{/js/formulario_estudo_de_caso.js}"></script>
 
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var inputResp = document.querySelector('[name="profissionalResponsavel"]');
+    var nomeLogado = /*[[${usuarioLogadoNome}]]*/ "";
+    if (inputResp && nomeLogado && !inputResp.value.trim()) {
+      inputResp.value = nomeLogado;
+    }
+  });
+</script>
+
 </body>
 </html>

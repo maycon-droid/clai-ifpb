@@ -36,6 +36,11 @@ import br.ifpb.edu.clai.repository.PlanoAcaoRepository;
 import br.ifpb.edu.clai.repository.RaiRepository;
 import br.ifpb.edu.clai.repository.RelatorioAtendimentoRepository;
 import br.ifpb.edu.clai.repository.RelatorioObservacaoRepository;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
+import java.util.Locale;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Component
 public class AtividadeSistemaListener extends AbstractMongoEventListener<Object> {
@@ -50,6 +55,7 @@ public class AtividadeSistemaListener extends AbstractMongoEventListener<Object>
     private final RaiRepository raiRepository;
     private final PlanoAcaoRepository planoAcaoRepository;
     private final RelatorioObservacaoRepository relatorioObservacaoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public AtividadeSistemaListener(
             @Lazy AtividadeRecenteRepository atividadeRepository,
@@ -61,7 +67,8 @@ public class AtividadeSistemaListener extends AbstractMongoEventListener<Object>
             @Lazy PeaRepository peaRepository,
             @Lazy RaiRepository raiRepository,
             @Lazy PlanoAcaoRepository planoAcaoRepository,
-            @Lazy RelatorioObservacaoRepository relatorioObservacaoRepository) {
+            @Lazy RelatorioObservacaoRepository relatorioObservacaoRepository,
+            @Lazy UsuarioRepository usuarioRepository) {
         this.atividadeRepository = atividadeRepository;
         this.alunoRepository = alunoRepository;
         this.agendamentoRepository = agendamentoRepository;
@@ -72,6 +79,7 @@ public class AtividadeSistemaListener extends AbstractMongoEventListener<Object>
         this.raiRepository = raiRepository;
         this.planoAcaoRepository = planoAcaoRepository;
         this.relatorioObservacaoRepository = relatorioObservacaoRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -324,8 +332,23 @@ public class AtividadeSistemaListener extends AbstractMongoEventListener<Object>
     }
 
     private void registrar(String titulo, String descricao, String tipo, String icone, String link, LocalDateTime momento) {
-        AtividadeRecente item = new AtividadeRecente(null, titulo, descricao, tipo, icone, link, momento);
+        String autor = obterNomeUsuarioAutenticado();
+        String descricaoFinal = (autor != null && !autor.isBlank() && (descricao == null || !descricao.contains(" · por ")))
+                ? (descricao != null && !descricao.isBlank() ? descricao + " · por " + autor : "Registrado por " + autor)
+                : descricao;
+        AtividadeRecente item = new AtividadeRecente(null, titulo, descricaoFinal, tipo, icone, link, momento);
         atividadeRepository.save(item);
+    }
+
+    private String obterNomeUsuarioAutenticado() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return null;
+        }
+        String login = auth.getName().trim().toLowerCase(Locale.ROOT);
+        return usuarioRepository.findByLogin(login)
+                .map(u -> u.getNome())
+                .orElse(auth.getName());
     }
 
     private String buscarNomeAluno(String alunoId) {

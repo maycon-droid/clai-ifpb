@@ -216,5 +216,16 @@
 
 <script th:src="@{/js/pei-form.js}"></script>
 
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var inputResp = document.getElementById("profissional");
+    var nomeLogado = /*[[${usuarioLogadoNome}]]*/ "";
+    if (inputResp && nomeLogado && !inputResp.value.trim()) {
+      inputResp.value = nomeLogado;
+    }
+  });
+</script>
+
 </body>
 </html>

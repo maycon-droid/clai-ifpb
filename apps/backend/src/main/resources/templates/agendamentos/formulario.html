@@ -145,5 +145,16 @@
         </form>
     </main>
 </div>
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var inputResp = document.getElementById("profissionalResponsavel");
+    var nomeLogado = /*[[${usuarioLogadoNome}]]*/ "";
+    if (inputResp && nomeLogado && !inputResp.value.trim()) {
+      inputResp.value = nomeLogado;
+    }
+  });
+</script>
+
 </body>
 </html>
