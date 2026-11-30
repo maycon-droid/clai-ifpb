@@ -14,6 +14,9 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import br.ifpb.edu.clai.model.Agendamento;
 import br.ifpb.edu.clai.model.Aluno;
@@ -26,6 +29,7 @@ import br.ifpb.edu.clai.model.Rai;
 import br.ifpb.edu.clai.model.RelatorioAtendimento;
 import br.ifpb.edu.clai.model.RelatorioObservacao;
 import br.ifpb.edu.clai.model.StatusAgendamento;
+import br.ifpb.edu.clai.model.Usuario;
 import br.ifpb.edu.clai.repository.AgendamentoRepository;
 import br.ifpb.edu.clai.repository.AlunoRepository;
 import br.ifpb.edu.clai.repository.AtividadeRecenteRepository;
@@ -37,10 +41,14 @@ import br.ifpb.edu.clai.repository.RaiRepository;
 import br.ifpb.edu.clai.repository.RelatorioAtendimentoRepository;
 import br.ifpb.edu.clai.repository.RelatorioObservacaoRepository;
 import br.ifpb.edu.clai.repository.RelatorioPeriodoRepository;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
+import br.ifpb.edu.clai.service.UsuarioService;
 
 @Controller
 public class HomeController {
 
+    private final UsuarioRepository usuarioRepository;
+    private final UsuarioService usuarioService;
     private final AlunoRepository alunoRepository;
     private final AgendamentoRepository agendamentoRepository;
     private final RelatorioAtendimentoRepository relatorioAtendimentoRepository;
@@ -54,6 +62,8 @@ public class HomeController {
     private final AtividadeRecenteRepository atividadeRecenteRepository;
 
     public HomeController(
+            UsuarioRepository usuarioRepository,
+            UsuarioService usuarioService,
             AlunoRepository alunoRepository,
             AgendamentoRepository agendamentoRepository,
             RelatorioAtendimentoRepository relatorioAtendimentoRepository,
@@ -65,6 +75,8 @@ public class HomeController {
             RelatorioObservacaoRepository relatorioObservacaoRepository,
             AtividadeRecenteRepository atividadeRecenteRepository,
             RelatorioPeriodoRepository relatorioPeriodoRepository) {
+        this.usuarioRepository = usuarioRepository;
+        this.usuarioService = usuarioService;
         this.alunoRepository = alunoRepository;
         this.agendamentoRepository = agendamentoRepository;
         this.relatorioAtendimentoRepository = relatorioAtendimentoRepository;
@@ -78,7 +90,7 @@ public class HomeController {
         this.relatorioPeriodoRepository = relatorioPeriodoRepository;
     }
 
-    @GetMapping("/")
+    @GetMapping("/visao-geral")
     public String inicio(Model model) {
         ZoneId zona = ZoneId.systemDefault();
         LocalDate hoje = LocalDate.now(zona);
@@ -106,7 +118,6 @@ public class HomeController {
                         a -> a.getNome() != null ? a.getNome() : "Estudante sem nome",
                         (existente, novo) -> existente));
 
-        // Lista resumida de alunos para subtela modal com busca
         List<AlunoModalItem> listaAlunosModal = alunos.stream()
                 .filter(a -> a.getId() != null)
                 .sorted(Comparator.comparing(
@@ -127,7 +138,6 @@ public class HomeController {
                 })
                 .toList();
 
-        // Card 2: Panorama de Atendimentos + lista para subtela modal
         long atendimentosAgendados = agendamentos.stream()
                 .filter(a -> a.getStatus() == StatusAgendamento.AGENDADO)
                 .count();
@@ -174,7 +184,6 @@ public class HomeController {
                 })
                 .toList();
 
-        // Card 3: Todos os 6 Documentos Pedagógicos
         long totalEstudosCaso = estudosCaso.size();
         long totalPeis = peis.size();
         long totalPeas = peas.size();
@@ -184,7 +193,6 @@ public class HomeController {
         long totalDocumentosPedagogicos = totalEstudosCaso + totalPeis + totalPeas
                 + totalRais + totalPlanosAcao + totalRelatoriosObs;
 
-        // Card 4: Listas detalhadas para a subtela de Atenção Prioritária
         Set<String> alunosComPei = peis.stream()
                 .map(Pei::getAlunoId)
                 .filter(id -> id != null && !id.isBlank())
@@ -232,7 +240,6 @@ public class HomeController {
         long retornosProximosOuVencidos = listaRetornosProximos.size();
         long totalPendenciasUrgentes = alunosSemPei + retornosProximosOuVencidos;
 
-        // Histórico completo de atividades (todas as ações efetivas do sistema)
         List<AtividadeRecente> historicoBruto = atividadeRecenteRepository.findTop50ByOrderByDataHoraDesc();
         List<AtividadeRecenteItem> historicoCompleto = historicoBruto.stream()
                 .map(a -> new AtividadeRecenteItem(
@@ -248,8 +255,8 @@ public class HomeController {
                 .limit(6)
                 .toList();
 
-        // Dados para Gráficos
         Map<String, Long> alunosPorCurso = new LinkedHashMap<>();
+        Map<String, Long> motivosBuscaClai = new LinkedHashMap<>();
         for (Aluno a : alunos) {
             String curso = (a.getMatricula() != null
                     && a.getMatricula().getCurso() != null
@@ -257,6 +264,11 @@ public class HomeController {
                     ? a.getMatricula().getCurso().trim()
                     : "Não informado";
             alunosPorCurso.merge(curso, 1L, Long::sum);
+
+            String mot = (a.getMotivoBuscaClai() != null && !a.getMotivoBuscaClai().isBlank())
+                    ? a.getMotivoBuscaClai().trim()
+                    : "Não informado / Cadastro anterior";
+            motivosBuscaClai.merge(mot, 1L, Long::sum);
         }
 
         Map<String, Long> documentosPorTipo = new LinkedHashMap<>();
@@ -312,12 +324,75 @@ public class HomeController {
         model.addAttribute("historicoCompleto", historicoCompleto);
 
         model.addAttribute("chartAlunosPorCurso", alunosPorCurso);
+        model.addAttribute("chartMotivosBusca", motivosBuscaClai);
         model.addAttribute("chartDocumentosPorTipo", documentosPorTipo);
         model.addAttribute("chartAtendimentosModalidade", atendimentosPorModalidade);
         model.addAttribute("chartAtendimentosTipo", atendimentosPorTipo);
 
         model.addAttribute("relatoriosPeriodoGerados", relatorioPeriodoRepository.findTop20ByOrderByDataGeracaoDesc());
+
+        DateTimeFormatter fmtAcesso = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
+        List<Usuario> todosUsuarios = usuarioRepository.findAll();
+
+        var equipeClai = todosUsuarios.stream()
+                .filter(u -> u.isAtivo() && (u.getTipoVinculo() == null || "SERVIDOR_CLAI".equalsIgnoreCase(u.getTipoVinculo())))
+                .map(u -> {
+                    Map<String, String> item = new LinkedHashMap<>();
+                    item.put("nome", u.getNome() != null ? u.getNome() : "Servidor CLAI");
+                    item.put("cargo", u.getCargo() != null && !u.getCargo().isBlank() ? u.getCargo() : "Equipe Técnica · CLAI");
+                    item.put("email", u.getLogin() != null ? u.getLogin() : "");
+                    String status = u.getStatusPresenca() != null && !u.getStatusPresenca().isBlank()
+                            ? u.getStatusPresenca()
+                            : "ONLINE";
+                    item.put("status", status);
+                    item.put("ativo", "Ativo");
+                    item.put("ultimoAcesso", u.getUltimoAcesso() != null ? u.getUltimoAcesso().format(fmtAcesso) : "Sem registro ainda");
+                    return item;
+                })
+                .toList();
+
+        List<Usuario> coordenadoresCurso = todosUsuarios.stream()
+                .filter(u -> u.isAtivo() && "COORDENADOR_CURSO".equalsIgnoreCase(u.getTipoVinculo()))
+                .toList();
+        List<Usuario> docentesRede = todosUsuarios.stream()
+                .filter(u -> u.isAtivo() && "DOCENTE".equalsIgnoreCase(u.getTipoVinculo()))
+                .toList();
+        List<Usuario> especialistasRede = todosUsuarios.stream()
+                .filter(u -> u.isAtivo() && "MEDICO_ESPECIALISTA".equalsIgnoreCase(u.getTipoVinculo()))
+                .toList();
+
+        List<Usuario> solicitacoesPendentes = todosUsuarios.stream()
+                .filter(u -> "PENDENTE".equalsIgnoreCase(u.getStatusAprovacao())
+                        || (!u.isAtivo() && !"INDEFERIDO".equalsIgnoreCase(u.getStatusAprovacao())))
+                .toList();
+
+        model.addAttribute("equipeClai", equipeClai);
+        model.addAttribute("coordenadoresCurso", coordenadoresCurso);
+        model.addAttribute("docentesRede", docentesRede);
+        model.addAttribute("especialistasRede", especialistasRede);
+        model.addAttribute("solicitacoesPendentes", solicitacoesPendentes);
         return "home";
+    }
+
+    @PostMapping("/visao-geral/acessos/{id}/deferir")
+    public String deferirAcessoModal(
+            @PathVariable String id,
+            @RequestParam(defaultValue = "false") boolean definirCoordenador,
+            @RequestParam(required = false) String cursoCoordenado) {
+        usuarioService.aceitarSolicitacaoComCoordenacao(id, definirCoordenador, cursoCoordenado);
+        return "redirect:/visao-geral";
+    }
+
+    @PostMapping("/visao-geral/acessos/{id}/indeferir")
+    public String indeferirAcessoModal(@PathVariable String id, @RequestParam String motivo) {
+        usuarioService.recusarComMotivo(id, motivo);
+        return "redirect:/visao-geral";
+    }
+
+    @PostMapping("/visao-geral/equipe/{id}/remover-coordenador")
+    public String removerCoordenadorEquipe(@PathVariable String id) {
+        usuarioService.removerCoordenacao(id);
+        return "redirect:/visao-geral";
     }
 
     public record AtividadeRecenteItem(
