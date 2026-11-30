@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Acesso — CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+    <style>
+      .login-card { max-width: 560px; }
+      .grupo-dinamico { border-top: 1px solid #e2e8f0; margin-top: 0.9rem; padding-top: 0.9rem; }
+      .grupo-dinamico h3 { margin: 0 0 0.65rem 0; font-size: 0.95rem; color: #14532d; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+      @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+      select { width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 0.92rem; }
+    </style>
+</head>
+<body>
+    <main class="login-container">
+        <section class="login-card">
+            <header class="login-header">
+                <h1>Solicitar Acesso · CLAI</h1>
+                <p>Preencha seus dados conforme seu vínculo institucional para validação pela equipe da CLAI.</p>
+            </header>
+
+            <div class="mensagem erro" th:if="${erro}" th:text="${erro}">Erro de validação</div>
+
+            <form th:action="@{/solicitar-acesso}" method="post">
+                <div class="campo">
+                    <label for="tipoVinculo">Tipo de Cadastro *</label>
+                    <select id="tipoVinculo" name="tipoVinculo" required>
+                        <option value="ALUNO" th:selected="${tipoVinculo == null or tipoVinculo == 'ALUNO'}">Aluno / Estudante</option>
+                        <option value="DOCENTE" th:selected="${tipoVinculo == 'DOCENTE'}">Docente / Professor</option>
+                                                <option value="MEDICO_ESPECIALISTA" th:selected="${tipoVinculo == 'MEDICO_ESPECIALISTA'}">Médico / Especialista</option>
+                        <option value="RESPONSAVEL_ALUNO" th:selected="${tipoVinculo == 'RESPONSAVEL_ALUNO'}">Responsável do Aluno</option>
+                        <option value="SERVIDOR_CLAI" th:selected="${tipoVinculo == 'SERVIDOR_CLAI'}">Servidor CLAI</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="nome">Nome Completo *</label>
+                    <input type="text" id="nome" name="nome" th:value="${nome}" placeholder="Nome completo" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="campo">
+                        <label for="email">E-mail *</label>
+                        <input type="email" id="email" name="email" th:value="${email}" placeholder="seuemail@email.com" required>
+                    </div>
+                    <div class="campo">
+                        <label for="telefone">Telefone (com DDD) *</label>
+                        <input type="tel" id="telefone" name="telefone" th:value="${telefone}" placeholder="83999999999" required>
+                    </div>
+                </div>
+
+                <!-- CAMPOS ESPECÍFICOS: ALUNO -->
+                <div id="secao-aluno" class="grupo-dinamico">
+                    <h3>Dados do Estudante</h3>
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="cpfAluno">CPF (11 dígitos) *</label>
+                            <input type="text" id="cpfAluno" name="cpfAluno" th:value="${cpfAluno}" maxlength="11" inputmode="numeric" placeholder="Somente números">
+                        </div>
+                        <div class="campo">
+                            <label for="dataNascimentoAluno">Data de Nascimento</label>
+                            <input type="date" id="dataNascimentoAluno" name="dataNascimentoAluno" th:value="${dataNascimentoAluno}">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="identificacaoVinculoAluno">Matrícula *</label>
+                            <input type="text" id="identificacaoVinculoAluno" th:value="${identificacaoVinculo}" placeholder="Número de matrícula">
+                        </div>
+                        <div class="campo">
+                            <label for="cursoAluno">Curso *</label>
+                            <select id="cursoAluno" name="cursoAluno">
+                <option value="">Selecione o curso...</option>
+                <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+                <option value="Engenharia Civil">Engenharia Civil</option>
+                <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+                <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado ao Ensino Médio</option>
+                <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+                <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado ao Ensino Médio</option>
+                <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+                <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado ao Ensino Médio</option>
+                <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+                <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="periodoIngressoAluno">Período de Ingresso *</label>
+                            <input type="text" id="periodoIngressoAluno" name="periodoIngressoAluno" th:value="${periodoIngressoAluno}" placeholder="Ex.: 2026.1">
+                        </div>
+                        <div class="campo">
+                            <label for="periodoLetivoAluno">Período Letivo Atual *</label>
+                            <input type="text" id="periodoLetivoAluno" name="periodoLetivoAluno" th:value="${periodoLetivoAluno}" placeholder="Ex.: 2026.2">
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="motivoBuscaClai">O que te faz buscar a CLAI? *</label>
+                        <select id="motivoBuscaClai" name="motivoBuscaClai">
+                            <option value="">Selecione o motivo principal...</option>
+                            <option value="Acolhimento psicossocial e escuta" th:selected="${motivoBuscaClai == 'Acolhimento psicossocial e escuta'}">Acolhimento psicossocial e escuta</option>
+                            <option value="Adaptação pedagógica ou curricular (PEI / PEA)" th:selected="${motivoBuscaClai == 'Adaptação pedagógica ou curricular (PEI / PEA)'}">Adaptação pedagógica ou curricular (PEI / PEA)</option>
+                            <option value="Recursos de acessibilidade ou tecnologia assistiva" th:selected="${motivoBuscaClai == 'Recursos de acessibilidade ou tecnologia assistiva'}">Recursos de acessibilidade ou tecnologia assistiva</option>
+                            <option value="Orientação educacional e organização de estudos" th:selected="${motivoBuscaClai == 'Orientação educacional e organização de estudos'}">Orientação educacional e organização de estudos</option>
+                            <option value="Acompanhamento de condição de saúde ou neurodivergência" th:selected="${motivoBuscaClai == 'Acompanhamento de condição de saúde ou neurodivergência'}">Acompanhamento de condição de saúde ou neurodivergência</option>
+                            <option value="Outro motivo" th:selected="${motivoBuscaClai == 'Outro motivo'}">Outro motivo</option>
+                        </select>
+                    </div>
+
+                    <h3>Dados do Responsável</h3>
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="nomeResponsavelAluno">Nome do Responsável *</label>
+                            <input type="text" id="nomeResponsavelAluno" name="nomeResponsavelAluno" th:value="${nomeResponsavelAluno}" placeholder="Nome do responsável">
+                        </div>
+                        <div class="campo">
+                            <label for="parentescoResponsavelAluno">Parentesco *</label>
+                            <input type="text" id="parentescoResponsavelAluno" name="parentescoResponsavelAluno" th:value="${parentescoResponsavelAluno}" placeholder="Ex.: Mãe, Pai, Próprio">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label for="telefoneResponsavelAluno">Telefone do Responsável *</label>
+                            <input type="tel" id="telefoneResponsavelAluno" name="telefoneResponsavelAluno" th:value="${telefoneResponsavelAluno}" placeholder="83999999999">
+                        </div>
+                        <div class="campo">
+                            <label for="emailResponsavelAluno">E-mail do Responsável</label>
+                            <input type="email" id="emailResponsavelAluno" name="emailResponsavelAluno" th:value="${emailResponsavelAluno}" placeholder="responsavel@email.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CAMPOS ESPECÍFICOS: DOCENTE, COORDENADOR, ESPECIALISTA, RESPONSÁVEL, SERVIDOR -->
+                <div id="secao-profissional" class="grupo-dinamico" hidden>
+                    <h3 id="titulo-secao-profissional">Dados Institucionais / Profissionais</h3>
+                    <div class="grid-2">
+                        <div class="campo">
+                            <label id="label-cargo" for="cargo">Área / Especialidade / Curso</label>
+                            <input type="text" id="cargo" name="cargo" th:value="${cargo}" placeholder="Ex.: Computação, Psiquiatria, Coordenação ADS">
+                        </div>
+                        <div class="campo">
+                            <label id="label-identificacao" for="identificacaoVinculoProf">Matrícula SUAP / Registro Profissional (CRM, CRP...)</label>
+                            <input type="text" id="identificacaoVinculoProf" th:value="${identificacaoVinculo}" placeholder="Matrícula SUAP ou Registro">
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="identificacaoVinculo" name="identificacaoVinculo" th:value="${identificacaoVinculo}">
+
+                <div class="grid-2" style="margin-top:0.8rem;">
+                    <div class="campo">
+                        <label for="senha">Senha (mínimo 8 caracteres) *</label>
+                        <input type="password" id="senha" name="senha" minlength="8" placeholder="Crie uma senha" required>
+                    </div>
+                    <div class="campo">
+                        <label for="confirmarSenha">Confirmar Senha *</label>
+                        <input type="password" id="confirmarSenha" name="confirmarSenha" minlength="8" placeholder="Repita a senha" required>
+                    </div>
+                </div>
+
+                <button type="submit">Enviar Solicitação</button>
+            </form>
+
+            <div style="margin-top: 1rem; text-align: center; font-size: 0.85rem;">
+                <a th:href="@{/login}" style="color: #15803d; font-weight: 600; text-decoration: none;">← Voltar para o Login</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+      (function () {
+        const sel = document.getElementById('tipoVinculo');
+        const secAluno = document.getElementById('secao-aluno');
+        const secProf = document.getElementById('secao-profissional');
+        const inpMatAluno = document.getElementById('identificacaoVinculoAluno');
+        const inpMatProf = document.getElementById('identificacaoVinculoProf');
+        const inpHidden = document.getElementById('identificacaoVinculo');
+        const lblCargo = document.getElementById('label-cargo');
+        const lblId = document.getElementById('label-identificacao');
+
+        function atualizarCampos() {
+          const v = sel.value;
+          const isAluno = v === 'ALUNO';
+          secAluno.hidden = !isAluno;
+          secProf.hidden = isAluno;
+
+          document.getElementById('cpfAluno').required = isAluno;
+          document.getElementById('cursoAluno').required = isAluno;
+          document.getElementById('periodoIngressoAluno').required = isAluno;
+          document.getElementById('periodoLetivoAluno').required = isAluno;
+          document.getElementById('motivoBuscaClai').required = isAluno;
+          document.getElementById('nomeResponsavelAluno').required = isAluno;
+          document.getElementById('parentescoResponsavelAluno').required = isAluno;
+          document.getElementById('telefoneResponsavelAluno').required = isAluno;
+
+          if (v === 'DOCENTE') {
+            lblCargo.textContent = 'Área de Atuação / Disciplina';
+            lblId.textContent = 'Matrícula SUAP';
+          } else if (v === 'COORDENADOR_CURSO') {
+            lblCargo.textContent = 'Curso Coordenado *';
+            lblId.textContent = 'Matrícula SUAP';
+          } else if (v === 'MEDICO_ESPECIALISTA') {
+            lblCargo.textContent = 'Especialidade Clínica *';
+            lblId.textContent = 'Registro Profissional (CRM, CRP, CRFa...) *';
+          } else if (v === 'RESPONSAVEL_ALUNO') {
+            lblCargo.textContent = 'Nome do Estudante Acompanhado *';
+            lblId.textContent = 'Parentesco (Mãe, Pai, Tutor...) *';
+          } else {
+            lblCargo.textContent = 'Cargo / Função na CLAI';
+            lblId.textContent = 'Matrícula SUAP';
+          }
+          inpHidden.value = isAluno ? inpMatAluno.value : inpMatProf.value;
+        }
+
+        inpMatAluno.addEventListener('input', () => inpHidden.value = inpMatAluno.value);
+        inpMatProf.addEventListener('input', () => inpHidden.value = inpMatProf.value);
+        sel.addEventListener('change', atualizarCampos);
+        atualizarCampos();
+      })();
+    </script>
+</body>
+</html>

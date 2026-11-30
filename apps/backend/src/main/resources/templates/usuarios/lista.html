@@ -1,125 +1,138 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Usuários — CLAI</title>
-
-    <link rel="stylesheet" th:href="@{/css/global.css}">
-    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
-    <link rel="stylesheet" th:href="@{/css/usuarios.css}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerenciar Acessos — CLAI</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <style>
+    .wrap-acessos { max-width: 1120px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem 1.25rem; }
+    .bloco-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.2rem 1.4rem; margin-bottom: 1.4rem; }
+    .bloco-card h2 { margin: 0 0 0.75rem 0; font-size: 1.1rem; color: #0f172a; }
+    .item-pendente { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 0.9rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; margin-bottom: 0.75rem; }
+    .acoes-pendente { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .btn-aceitar { background: #15803d; color: #fff; border: none; border-radius: 7px; padding: 0.45rem 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-indeferir { background: #b91c1c; color: #fff; border: none; border-radius: 7px; padding: 0.45rem 0.85rem; font-weight: 600; cursor: pointer; }
+    .input-motivo { padding: 0.4rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.85rem; min-width: 210px; }
+    .lista-simples { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+    .lista-simples li { padding: 0.65rem 0.85rem; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; }
+  </style>
 </head>
 <body>
-
-<div class="app-layout">
-
+  <div class="layout-principal">
     <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-    <main class="container usuarios-pagina">
+    <main class="conteudo-principal">
+      <div class="wrap-acessos">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.25rem;">
+          <div>
+            <h1 style="margin:0;">Gerenciar Acessos e Cadastros</h1>
+            <p style="margin:0.25rem 0 0 0;color:#475569;font-size:0.9rem;">Solicitações pendentes para aceitação ou indeferimento com motivo, e vínculos separados por categoria.</p>
+          </div>
+          <a th:href="@{/visao-geral}" style="padding:0.5rem 0.9rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff;text-decoration:none;color:#0f172a;font-weight:600;">← Voltar para Visão Geral</a>
+        </div>
 
-        <header class="usuarios-cabecalho">
+        <!-- SOLICITAÇÕES PENDENTES -->
+        <section class="bloco-card">
+          <h2>Solicitações Pendentes (<span th:text="${#lists.size(pendentes)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(pendentes)}" style="color:#64748b;font-size:0.9rem;">
+            Não há solicitações pendentes no momento.
+          </div>
+
+          <div class="item-pendente" th:each="p : ${pendentes}">
             <div>
-                <h1>Gerenciamento de usuários</h1>
-                <p>Consulte as contas cadastradas no CLAI.</p>
+              <strong th:text="${p.nome}">Nome</strong>
+              <span style="font-size:0.8rem;padding:0.15rem 0.5rem;border-radius:999px;background:#e0f2fe;color:#0369a1;font-weight:700;margin-left:0.4rem;"
+                    th:text="${p.tipoVinculo}">VINCULO</span>
+              <div style="font-size:0.84rem;color:#475569;margin-top:0.2rem;">
+                <span th:text="${p.login}">email</span>
+                <span th:if="${p.cargo != null and !#strings.isEmpty(p.cargo)}"> · <span th:text="${p.cargo}">cargo</span></span>
+                <span th:if="${p.matriculaSiape != null and !#strings.isEmpty(p.matriculaSiape)}"> · Matrícula/Ref.: <span th:text="${p.matriculaSiape}">mat</span></span>
+              </div>
             </div>
 
-            <a th:href="@{/usuarios/novo}" class="botao-novo">
-                + Cadastrar usuário
-            </a>
-        </header>
+            <div class="acoes-pendente">
+              <form th:action="@{/usuarios/{id}/aceitar(id=${p.id})}" method="post" style="margin:0;">
+                <button type="submit" class="btn-aceitar">Aceitar</button>
+              </form>
 
-        <section class="usuarios-card">
-
-            <h2>Usuários cadastrados</h2>
-
-            <p th:if="${#lists.isEmpty(usuarios)}"
-               class="mensagem-vazia">
-                Nenhum usuário cadastrado.
-            </p>
-
-            <div class="tabela-container"
-                 th:unless="${#lists.isEmpty(usuarios)}">
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Nome</th>
-                            <th>Login</th>
-                            <th>Perfil</th>
-                            <th>Situação</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr th:each="usuario : ${usuarios}">
-
-                            <td th:text="${usuario.nome}">
-                                Nome do usuário
-                            </td>
-
-                            <td th:text="${usuario.login}">
-                                login
-                            </td>
-
-                            <td th:text="${usuario.perfil}">
-                                EDICAO
-                            </td>
-
-                            <td>
-                                <span
-                                    class="situacao"
-                                    th:classappend="${usuario.ativo}
-                                        ? 'status-ativo'
-                                        : 'status-inativo'"
-                                    th:text="${usuario.ativo}
-                                        ? 'Ativo'
-                                        : 'Inativo'">
-                                    Ativo
-                                </span>
-                            </td>
-
-                            <td>
-                                <div class="acoes-usuario">
-                                    <a class="acao-editar"
-                                    th:href="@{/usuarios/{id}/editar(id=${usuario.id})}">
-                                        Editar
-                                    </a>
-                                    
-                                    <a class="acao-editar"
-                                    th:href="@{/usuarios/{id}/senha(id=${usuario.id})}">
-                                    Redefinir senha
-                                    </a>
-
-                                    <form th:if="${usuario.ativo}"
-                                        th:action="@{/usuarios/{id}/desativar(id=${usuario.id})}"
-                                        method="post"
-                                        onsubmit="return confirm('Deseja desativar este usuário?');">
-
-                                        <button type="submit" class="acao-desativar">
-                                            Desativar
-                                        </button>
-
-                                    </form>
-
-                                    <form th:unless="${usuario.ativo}"
-                                        th:action="@{/usuarios/{id}/reativar(id=${usuario.id})}"
-                                        method="post">
-                                        <button type="submit" class="acao-reativar">
-                                            Reativar
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+              <form th:action="@{/usuarios/{id}/recusar(id=${p.id})}" method="post" style="display:flex;gap:0.4rem;align-items:center;margin:0;">
+                <input type="text" name="motivo" class="input-motivo" placeholder="Motivo do indeferimento..." required />
+                <button type="submit" class="btn-indeferir">Indeferir</button>
+              </form>
             </div>
+          </div>
         </section>
-    </main>
-</div>
 
+        <!-- EQUIPE CLAI -->
+        <section class="bloco-card">
+          <h2>Equipe CLAI (<span th:text="${#lists.size(equipeClai)}">0</span>)</h2>
+          <ul class="lista-simples">
+            <li th:each="m : ${equipeClai}">
+              <strong th:text="${m.nome}">Nome</strong> · <span th:text="${m.cargo}">Cargo</span> · <span th:text="${m.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- DOCENTES / PROFESSORES -->
+        <section class="bloco-card">
+          <h2>Docentes / Professores (<span th:text="${#lists.size(docentes)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(docentes)}" style="color:#64748b;font-size:0.85rem;">Nenhum docente aprovado.</div>
+          <ul class="lista-simples" th:if="${!#lists.isEmpty(docentes)}">
+            <li th:each="d : ${docentes}">
+              <strong th:text="${d.nome}">Nome</strong> · <span th:text="${d.cargo}">Cargo</span> · <span th:text="${d.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- COORDENADORES DE CURSO -->
+        <section class="bloco-card">
+          <h2>Coordenadores de Curso (<span th:text="${#lists.size(coordenadores)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(coordenadores)}" style="color:#64748b;font-size:0.85rem;">Nenhum coordenador aprovado.</div>
+          <ul class="lista-simples" th:if="${!#lists.isEmpty(coordenadores)}">
+            <li th:each="c : ${coordenadores}">
+              <strong th:text="${c.nome}">Nome</strong> · <span th:text="${c.cargo}">Cargo</span> · <span th:text="${c.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- PROFISSIONAIS EXTERNOS / LAUDOS -->
+        <section class="bloco-card">
+          <h2>Profissionais Externos / Laudos (<span th:text="${#lists.size(profissionaisExternos)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(profissionaisExternos)}" style="color:#64748b;font-size:0.85rem;">Nenhum profissional externo aprovado.</div>
+          <ul class="lista-simples" th:if="${!#lists.isEmpty(profissionaisExternos)}">
+            <li th:each="pe : ${profissionaisExternos}">
+              <strong th:text="${pe.nome}">Nome</strong> · <span th:text="${pe.cargo}">Cargo</span> · <span th:text="${pe.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- RESPONSÁVEIS DE ALUNO -->
+        <section class="bloco-card">
+          <h2>Responsáveis de Aluno (<span th:text="${#lists.size(responsaveis)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(responsaveis)}" style="color:#64748b;font-size:0.85rem;">Nenhum responsável aprovado.</div>
+          <ul class="lista-simples" th:if="${!#lists.isEmpty(responsaveis)}">
+            <li th:each="r : ${responsaveis}">
+              <strong th:text="${r.nome}">Nome</strong> · <span th:text="${r.cargo}">Cargo</span> · <span th:text="${r.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- ALUNOS VINCULADOS -->
+        <section class="bloco-card">
+          <h2>Alunos (<span th:text="${#lists.size(alunosVinculados)}">0</span>)</h2>
+          <div th:if="${#lists.isEmpty(alunosVinculados)}" style="color:#64748b;font-size:0.85rem;">Nenhum aluno aprovado.</div>
+          <ul class="lista-simples" th:if="${!#lists.isEmpty(alunosVinculados)}">
+            <li th:each="al : ${alunosVinculados}">
+              <strong th:text="${al.nome}">Nome</strong> · <span th:text="${al.login}">Email</span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+    </main>
+  </div>
+  <script th:src="@{/js/sidebar.js}"></script>
 </body>
 </html>
