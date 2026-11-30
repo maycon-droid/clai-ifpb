@@ -2,50 +2,121 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — CLAI</title>
-
     <link rel="stylesheet" th:href="@{/css/login.css}">
+    <style>
+        .credenciais-teste-box {
+            margin-top: 1.25rem;
+            padding: 0.95rem 1rem;
+            border-radius: 10px;
+            background: #f0fdf4;
+            border: 1px dashed #16a34a;
+            font-size: 0.84rem;
+            color: #14532d;
+        }
+        .credenciais-teste-titulo {
+            font-weight: 700;
+            font-size: 0.86rem;
+            margin: 0 0 0.25rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .credenciais-teste-sub {
+            margin: 0 0 0.65rem 0;
+            font-size: 0.78rem;
+            color: #166534;
+        }
+        .conta-teste-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: #ffffff;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 0.45rem 0.65rem;
+            margin-bottom: 0.45rem;
+        }
+        .conta-teste-item:last-child {
+            margin-bottom: 0;
+        }
+        .conta-teste-info strong {
+            display: block;
+            font-size: 0.82rem;
+            color: #0f172a;
+        }
+        .conta-teste-info span {
+            font-size: 0.75rem;
+            color: #475569;
+        }
+        .btn-usar-conta {
+            background: #15803d;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.35rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            width: auto;
+        }
+        .btn-usar-conta:hover {
+            background: #166534;
+        }
+        .rodape-cadastro {
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+        .rodape-cadastro a {
+            color: #15803d;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .rodape-cadastro a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
-
 <body>
     <main class="login-container">
         <section class="login-card">
 
             <header class="login-header">
                 <h1>CLAI</h1>
-                <p>Entre com suas credenciais para acessar o sistema.</p>
+                <p>Entre com seu e-mail e senha para acessar o sistema.</p>
             </header>
 
-            <div class="mensagem erro"
-                 th:if="${param.error}">
-                Usuário ou senha inválidos, ou conta desativada.
+            <div class="mensagem erro" th:if="${param.error}">
+                E-mail ou senha inválidos, ou cadastro aguardando validação da CLAI.
             </div>
 
-            <div class="mensagem sucesso"
-                 th:if="${param.logout}">
+            <div class="mensagem sucesso" th:if="${param.logout}">
                 Você saiu do sistema com sucesso.
             </div>
 
+            <div class="mensagem sucesso" th:if="${param.solicitado}">
+                Solicitação enviada! Aguarde a validação de um profissional da CLAI para acessar.
+            </div>
+
             <form th:action="@{/login}" method="post">
-
                 <div class="campo">
-                    <label for="username">Login</label>
-
+                    <label for="username">E-mail</label>
                     <input
-                        type="text"
+                        type="email"
                         id="username"
                         name="username"
                         autocomplete="username"
-                        placeholder="Digite seu login"
+                        placeholder="Digite seu e-mail"
                         required>
                 </div>
 
                 <div class="campo">
                     <label for="password">Senha</label>
-
                     <input
                         type="password"
                         id="password"
@@ -60,7 +131,35 @@
                 </button>
             </form>
 
+            <div class="rodape-cadastro">
+                Ainda não possui acesso? <a th:href="@{/solicitar-acesso}">Solicitar cadastro</a>
+            </div>
+
+            <div class="credenciais-teste-box" th:if="${contasTeste != null and !#lists.isEmpty(contasTeste)}">
+                <p class="credenciais-teste-titulo">Credenciais para testes</p>
+                <p class="credenciais-teste-sub">Contas fictícias de demonstração (senha padrão: <strong>Clai@2026</strong>):</p>
+                <div class="conta-teste-item" th:each="c : ${contasTeste}">
+                    <div class="conta-teste-info">
+                        <strong th:text="${c.nome}">Claiviane Pereira</strong>
+                        <span th:text="${c.email}">claiviane@email.com</span>
+                    </div>
+                    <button type="button"
+                            class="btn-usar-conta"
+                            th:attr="data-email=${c.email},data-senha=${c.senha}"
+                            onclick="preencherContaTeste(this)">
+                        Preencher
+                    </button>
+                </div>
+            </div>
+
         </section>
     </main>
+
+    <script>
+        function preencherContaTeste(btn) {
+            document.getElementById('username').value = btn.getAttribute('data-email');
+            document.getElementById('password').value = btn.getAttribute('data-senha');
+        }
+    </script>
 </body>
 </html>

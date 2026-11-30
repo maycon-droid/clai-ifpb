@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início — CLAI IFPB</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <link rel="stylesheet" th:href="@{/css/home.css?v=12}" />
+  <style>
+    .inicio-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 2.5rem 1.25rem;
+    }
+    .inicio-banner {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #15803d;
+      border-radius: 14px;
+      padding: 1.4rem 1.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .inicio-perfil {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .inicio-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #15803d;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .inicio-saudacao {
+      margin: 0 0 0.2rem 0;
+      font-size: 1.35rem;
+      color: #0f172a;
+    }
+    .inicio-cargo {
+      margin: 0 0 0.45rem 0;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    .inicio-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: #334155;
+    }
+    .badge-online {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+    .ponto-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+    .inicio-acoes-topo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .btn-topo-sec {
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-topo-sec:hover {
+      background: #f8fafc;
+    }
+    .secao-atalhos-titulo {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 0.85rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="container">
+      <div class="inicio-wrapper">
+
+        <!-- BANNER DE BOAS-VINDAS COM USUÁRIO LOGADO -->
+        <section class="inicio-banner">
+          <div class="inicio-perfil">
+            <div class="inicio-avatar"
+                 th:text="${#strings.substring(usuarioLogadoNome, 0, 1)}">C</div>
+            <div>
+              <h1 class="inicio-saudacao">
+                <span th:text="${saudacao}">Bom dia</span>,
+                <span th:text="${usuarioLogadoNome}">Profissional CLAI</span>!
+              </h1>
+              <p class="inicio-cargo" th:text="${usuarioLogadoCargo}">Profissional · CLAI</p>
+              <div class="inicio-meta">
+                <span class="badge-online"><span class="ponto-online"></span> Online</span>
+                <span th:text="${usuarioLogadoEmail}">email@email.com</span>
+                <span>· Último acesso: <strong th:text="${usuarioLogadoUltimoAcesso}">Agora</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inicio-acoes-topo">
+            <a class="btn-topo-sec" th:href="@{/visao-geral}">Visão Geral CLAI</a>
+            <a class="btn-topo-sec" th:if="${podeEditar}" th:href="@{/usuarios}">Gerenciar Acessos</a>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+              <button type="submit" class="btn-topo-sec" style="cursor:pointer;">Sair</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ACESSO RÁPIDO: 6 ATALHOS -->
+<section>
+    <h2 class="secao-atalhos-titulo">Acesso Rápido</h2>
+
+    <div class="acessos-grid">
+        <a class="acesso-card" th:href="@{/alunos/novo}">
+            <span class="acesso-icone icone-azul" aria-hidden="true">
+                <img th:src="@{/icons/users.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>Novo Aluno</strong>
+                <small>Cadastrar discente acompanhado</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+
+        <a class="acesso-card" th:href="@{/agendamentos/novo}">
+            <span class="acesso-icone icone-verde" aria-hidden="true">
+                <img th:src="@{/icons/calendar-clock.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>Novo Atendimento</strong>
+                <small>Agendar sessão ou acolhimento</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+
+        <a class="acesso-card" th:href="@{/relatorios-atendimento}">
+            <span class="acesso-icone icone-indigo" aria-hidden="true">
+                <img th:src="@{/icons/file-pen-line.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>Relatórios de Atendimento</strong>
+                <small>Registrar intervenção técnica</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+
+        <a class="acesso-card" th:href="@{/estudos-de-caso}">
+            <span class="acesso-icone icone-amber" aria-hidden="true">
+                <img th:src="@{/icons/clipboard-list.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>Estudo de Caso</strong>
+                <small>Anamnese e mapeamento</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+
+        <a class="acesso-card" th:href="@{/peis}">
+            <span class="acesso-icone icone-roxo" aria-hidden="true">
+                <img th:src="@{/icons/target.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>PEI</strong>
+                <small>Plano Educacional Individualizado</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+
+        <a class="acesso-card" th:href="@{/peas}">
+            <span class="acesso-icone icone-teal" aria-hidden="true">
+                <img th:src="@{/icons/list-checks.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+                <strong>PEA</strong>
+                <small>Plano de Ensino Adaptado</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+        </a>
+    </div>
+</section>
+
+      </div>
+    </main>
+  </div>
+
+  <script th:src="@{/js/sidebar.js}"></script>
+</body>
+</html>
