@@ -159,6 +159,7 @@ public class SegurancaConfig {
             )
             .logout(logout -> logout
                 .logoutUrl("/logout")
+                .addLogoutHandler((req, res, auth) -> { if (auth != null) { var ctx = org.springframework.web.context.support.WebApplicationContextUtils.getWebApplicationContext(req.getServletContext()); if (ctx != null) ctx.getBean(br.ifpb.edu.clai.service.PresencaEquipeService.class).registrarSaida(auth.getName()); } })
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")
