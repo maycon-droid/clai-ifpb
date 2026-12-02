@@ -28,6 +28,8 @@ import br.ifpb.edu.clai.repository.RelatorioAtendimentoRepository;
 import br.ifpb.edu.clai.repository.RelatorioObservacaoRepository;
 import br.ifpb.edu.clai.repository.RelatorioPeriodoRepository;
 import br.ifpb.edu.clai.repository.UsuarioRepository;
+import br.ifpb.edu.clai.service.UsuarioService;
+import br.ifpb.edu.clai.service.PresencaEquipeService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -50,6 +52,8 @@ class HomeControllerTest {
     private RelatorioPeriodoRepository relatorioPeriodoRepository;
     private Model model;
     private HomeController controller;
+    private UsuarioService usuarioService;
+    private PresencaEquipeService presencaEquipeService;
 
     @BeforeEach
     void setUp() {
@@ -66,20 +70,25 @@ class HomeControllerTest {
         atividadeRecenteRepository = mock(AtividadeRecenteRepository.class);
         relatorioPeriodoRepository = mock(RelatorioPeriodoRepository.class);
         model = mock(Model.class);
+        usuarioService = mock(UsuarioService.class);
+        presencaEquipeService = mock(PresencaEquipeService.class);
 
         controller = new HomeController(
-                                    usuarioRepository,
-                alunoRepository,
-                agendamentoRepository,
-                relatorioAtendimentoRepository,
-                estudoDeCasoRepository,
-                peiRepository,
-                peaRepository,
-                raiRepository,
-                planoAcaoRepository,
-                relatorioObservacaoRepository,
-                atividadeRecenteRepository,
-                relatorioPeriodoRepository);
+        usuarioRepository,
+        usuarioService,
+        alunoRepository,
+        agendamentoRepository,
+        relatorioAtendimentoRepository,
+        estudoDeCasoRepository,
+        peiRepository,
+        peaRepository,
+        raiRepository,
+        planoAcaoRepository,
+        relatorioObservacaoRepository,
+        atividadeRecenteRepository,
+        relatorioPeriodoRepository,
+        presencaEquipeService
+        );
     }
 
     @Test
