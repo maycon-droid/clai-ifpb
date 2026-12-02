@@ -3,269 +3,386 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title th:text="${rai.id == null ? 'Cadastrar RAI | CLAI' : 'Editar RAI | CLAI'}">RAI | CLAI</title>
-
+    <title th:text="${rai.id == null ? 'Abrir RAI Colaborativo | CLAI' : 'RAI Colaborativo | CLAI'}">RAI | CLAI</title>
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
     <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
     <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
+    <style>
+        .fluxo-rai-banner {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #1d4ed8;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .fluxo-etapas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+        }
+        .etapa-pill {
+            padding: 0.5rem 0.7rem;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 0.76rem;
+            color: #475569;
+        }
+        .etapa-pill.ativa {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1e40af;
+            font-weight: 700;
+        }
+        .etapa-pill.concluida {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #166534;
+        }
+        .secao-bloqueada {
+            opacity: 0.72;
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+        }
+        .secao-bloqueada input, .secao-bloqueada select, .secao-bloqueada textarea {
+            background: #f1f5f9 !important;
+            cursor: not-allowed;
+        }
+        .badge-autoria {
+            display: inline-block;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            margin-top: 0.35rem;
+        }
+        .badge-docente { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .badge-clai { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-leitura { background: #e2e8f0; color: #334155; }
+        .subbloco-autoria {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.95rem;
+            margin-top: 0.85rem;
+            background: #ffffff;
+        }
+        .subbloco-autoria.bloqueado-sub {
+            background: #f8fafc;
+            border-style: dashed;
+            opacity: 0.75;
+        }
+        .acoes-barra-rai {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: 1.25rem;
+        }
+        .btn-rascunho {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0.65rem 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-secundario-acao {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            border-radius: 9px;
+            padding: 0.65rem 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
 </head>
+<body th:with="
+    isDoc=${ehDocente != null and ehDocente},
+    estado=${rai.estadoColaboracao != null ? rai.estadoColaboracao : 'AGUARDANDO_DOCENTE'},
+    docPodeEditarPedagogico=${isDoc and (estado == 'AGUARDANDO_DOCENTE' or estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')},
+    claiPodeEditarIdentificacao=${!isDoc and (rai.id == null or estado == 'RASCUNHO' or estado == 'AGUARDANDO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')},
+    claiPodeEditarInstitucional=${!isDoc and rai.id != null and estado != 'CONCLUIDO'}">
 
-<body>
-<div class="app-layout">
-    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div th:if="${isDoc}" class="topbar-docente-exclusiva" style="background:linear-gradient(135deg,#0b1b3a,#1d4ed8);color:#fff;padding:0.85rem 1.4rem;display:flex;justify-content:space-between;align-items:center;">
+    <strong>IFPB Cajazeiras · Portal Docente CLAI — Edição de RAI</strong>
+    <a th:href="@{/inicio-docente}" style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.18);padding:0.4rem 0.85rem;border-radius:8px;">← Voltar ao Portal Docente</a>
+</div>
+<div class="app-layout" th:style="${isDoc ? 'display:block;grid-template-columns:1fr;' : ''}">
+    <th:block th:if="${isDoc == null or !isDoc}"><div th:replace="~{fragments/sidebar :: sidebar}"></div></th:block>
 
-    <main class="container">
-
+    <main class="container" th:style="${isDoc ? 'margin-left:auto;margin-right:auto;max-width:980px;width:100%;' : ''}">
         <header class="page-header">
             <div>
-                <h1 th:text="${rai.id == null ? 'Cadastrar Relatório de Acompanhamento Individualizado' : 'Editar Relatório de Acompanhamento Individualizado'}">
-                    Relatório de Acompanhamento Individualizado
+                <h1 th:text="${rai.id == null ? 'Abrir Relatório de Acompanhamento Individual (RAI)' : 'Relatório de Acompanhamento Individual (RAI)'}">
+                    Relatório de Acompanhamento Individual (RAI)
                 </h1>
-                <p>Registro dos avanços, habilidades e necessidades do estudante.</p>
+                <p>Avaliação pedagógica colaborativa vinculada aos objetivos e adaptações do PEA.</p>
             </div>
-
-            <a th:href="@{/rais}" class="btn-voltar">Voltar</a>
+            <a th:href="${isDoc ? '/inicio-docente' : '/rais'}" class="btn-voltar">Voltar</a>
         </header>
+
+        <!-- PAINEL DE FLUXO COLABORATIVO DO RAI -->
+        <section class="fluxo-rai-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;color:#0f172a;">Fluxo Colaborativo do RAI (CLAI ↔ Docente)</strong>
+                <span style="font-size:0.76rem;font-weight:700;padding:0.22rem 0.7rem;border-radius:999px;background:#dbeafe;color:#1e40af;"
+                      th:text="${'Estado atual: ' + rai.estadoRotulo}">Estado atual</span>
+            </div>
+            <div class="fluxo-etapas">
+                <div class="etapa-pill" th:classappend="${rai.id == null or estado == 'RASCUNHO' ? 'ativa' : 'concluida'}">
+                    <strong>1. Abertura (CLAI)</strong><br>Vincula ao PEA e aciona o docente
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_DOCENTE' ? 'ativa' : ((estado == 'AGUARDANDO_CLAI' or estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'CONCLUIDO') ? 'concluida' : '')}">
+                    <strong>2. Avaliação Pedagógica (Docente)</strong><br>Relacionamento, habilidades e avanços
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_CLAI' ? 'ativa' : ((estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'CONCLUIDO') ? 'concluida' : '')}">
+                    <strong>3. Complemento (CLAI)</strong><br>Fatores externos e análise institucional
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_REVISAO_DOCENTE' ? 'ativa' : (estado == 'CONCLUIDO' ? 'concluida' : '')}">
+                    <strong>4. Revisão e Conclusão</strong><br>Assinatura docente e fechamento CLAI
+                </div>
+            </div>
+        </section>
 
         <form id="formulario-estudo"
               th:object="${rai}"
-              th:action="${rai.id == null}
-                  ? @{/rais/salvar}
-                  : @{/rais/{id}/editar(id=${rai.id})}"
+              th:action="${formActionDocente != null} ? @{${formActionDocente}} : (${rai.id == null} ? @{/rais/salvar} : @{/rais/{id}/editar(id=${rai.id})})"
               method="post">
 
             <section class="form-section" th:if="${#fields.hasErrors('*')}">
-                <p class="mensagem-erro"
-                   th:each="erro : ${#fields.errors('*')}"
-                   th:text="${erro}">
-                </p>
+                <p class="mensagem-erro" th:each="erro : ${#fields.errors('*')}" th:text="${erro}"></p>
             </section>
 
-            <!-- 1. Identificação -->
-            <section class="form-section">
+            <!-- 1. IDENTIFICAÇÃO (CLAI) -->
+            <section class="form-section" th:classappend="${!claiPodeEditarIdentificacao ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
-                    <h2>1. Identificação do estudante e do PEA</h2>
-                    <p>Vincule o relatório ao Plano de Ensino Adaptado correspondente.</p>
+                    <h2>1. Identificação do estudante, PEA e período avaliado</h2>
+                    <p>Ao selecionar o PEA, o estudante, a disciplina e o docente responsável são vinculados automaticamente.</p>
+                    <span class="badge-autoria badge-clai" th:if="${claiPodeEditarIdentificacao}">Responsabilidade: Equipe CLAI</span>
+                    <span class="badge-autoria badge-leitura" th:unless="${claiPodeEditarIdentificacao}">Definido pela CLAI (somente leitura)</span>
                 </div>
 
                 <div class="campo" th:if="${rai.id == null}">
-                    <label for="pea-id">Plano de Ensino Adaptado *</label>
-
-                    <select th:field="*{peaId}" id="pea-id" required>
+                    <label for="pea-id">Plano de Ensino Adaptado (PEA) *</label>
+                    <select th:field="*{peaId}" id="pea-id" onchange="atualizarDocenteDoPea(this)" required>
                         <option value="">Selecione o PEA</option>
-
                         <option th:each="p : ${peas}"
                                 th:value="${p.id}"
-                                th:text="${alunosPorPea[p.id].nome
-                                    + ' — Matrícula: '
-                                    + (alunosPorPea[p.id].matricula != null
-                                        ? alunosPorPea[p.id].matricula.numeroMatricula
-                                        : 'Não informada')
-                                    + ' — '
-                                    + p.componenteCurricular
-                                    + ' — '
-                                    + p.semestreAno}">
-                            Estudante — Matrícula — Componente — Período
+                                th:attr="data-docente=${p.docente}, data-disciplina=${p.componenteCurricular}"
+                                th:text="${alunosPorPea[p.id].nome + ' — Mat.: ' + alunosPorPea[p.id].matricula.numeroMatricula + ' — ' + p.componenteCurricular + ' (' + p.semestreAno + ') — Prof. ' + p.docente}">
+                            Estudante — PEA
                         </option>
                     </select>
                 </div>
 
-                <input type="hidden"
-                       th:if="${rai.id != null}"
-                       th:field="*{peaId}">
+                <div class="campo" th:if="${rai.id == null}">
+                    <label for="docente-vinculado-preview">Docente responsável vinculado ao PEA</label>
+                    <input type="text" id="docente-vinculado-preview" readonly placeholder="Selecione o PEA acima para identificar o docente automaticamente...">
+                </div>
 
-                <div th:if="${pea != null}">
-                    <div class="campo">
-                        <label>Estudante</label>
-                        <input type="text" th:value="${aluno.nome}" readonly>
-                    </div>
+                <input type="hidden" th:if="${rai.id != null}" th:field="*{peaId}">
 
-                    <div class="campo">
-                        <label>Matrícula</label>
-                        <input type="text"
-                               th:value="${aluno.matricula != null
-                                   ? aluno.matricula.numeroMatricula
-                                   : 'Não informada'}"
-                               readonly>
-                    </div>
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Estudante</label>
+                    <input type="text" th:value="${aluno.nome}" readonly>
+                </div>
 
-                    <div class="campo">
-                        <label>Curso</label>
-                        <input type="text" th:value="${pei.dadosAcademicos.curso}" readonly>
-                    </div>
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Matrícula / Curso</label>
+                    <input type="text" th:value="${aluno.matricula.numeroMatricula + ' — ' + pei.dadosAcademicos.curso}" readonly>
+                </div>
 
-                    <div class="campo">
-                        <label>Componente curricular</label>
-                        <input type="text" th:value="${pea.componenteCurricular}" readonly>
-                    </div>
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Componente Curricular / Semestre</label>
+                    <input type="text" th:value="${pea.componenteCurricular + ' (' + pea.semestreAno + ')'}" readonly>
+                </div>
 
-                    <div class="campo">
-                        <label>Semestre/Ano</label>
-                        <input type="text" th:value="${pea.semestreAno}" readonly>
-                    </div>
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Docente responsável (PEA)</label>
+                    <input type="text" th:value="${pea.docente}" readonly>
+                </div>
 
-                    <div class="campo">
-                        <label>Docente responsável</label>
-                        <input type="text" th:value="${pea.docente}" readonly>
-                    </div>
+                <div class="campo">
+                    <label for="periodo-avaliado">Período de aprendizagem avaliado *</label>
+                    <input type="text" id="periodo-avaliado" th:field="*{periodoAvaliado}" maxlength="120"
+                           placeholder="Ex.: 1º Bimestre / 2026.2 ou Unidade I"
+                           th:readonly="${!claiPodeEditarIdentificacao}"
+                           th:required="${claiPodeEditarIdentificacao}">
                 </div>
             </section>
 
-            <!-- 2. Relacionamento -->
-            <section class="form-section">
+            <!-- 2. RELACIONAMENTO (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
-                    <h2>2. Aspectos observados — Relacionamento</h2>
-                    <p>Assinale as características observadas no período.</p>
+                    <h2>2. Relacionamento e participação em sala</h2>
+                    <p>Como o estudante se relaciona com colegas e docentes no contexto da disciplina?</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
                 </div>
 
                 <div class="campo">
-                    <label>Relacionamento</label>
-
-                    <div>
-                        <label><input type="checkbox" th:field="*{relacionamento}" value="Afetivo"> Afetivo</label>
-                        <label><input type="checkbox" th:field="*{relacionamento}" value="Agressivo"> Agressivo</label>
-                        <label><input type="checkbox" th:field="*{relacionamento}" value="Socializado"> Socializado</label>
-                        <label><input type="checkbox" th:field="*{relacionamento}" value="Antissocial"> Antissocial</label>
+                    <label>Aspectos observados</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Participativo"><span>Participativo</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Comunicativo"><span>Comunicativo</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Introvertido"><span>Introvertido</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Inseguro"><span>Inseguro</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Desafiador"><span>Desafiador</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Agressivo"><span>Agressivo</span></label>
                     </div>
                 </div>
 
                 <div class="campo">
-                    <label for="outros-relacionamento">Outros</label>
-                    <input type="text" id="outros-relacionamento"
-                           th:field="*{outrosRelacionamento}" maxlength="500">
+                    <label for="outros-relacionamento">Outros aspectos de relacionamento</label>
+                    <input type="text" id="outros-relacionamento" th:field="*{outrosRelacionamento}" maxlength="500">
                 </div>
 
                 <div class="campo">
-                    <label for="comentario-relacionamento">Comentários</label>
-                    <textarea id="comentario-relacionamento"
-                              th:field="*{comentarioRelacionamento}"
-                              maxlength="5000"></textarea>
+                    <label for="comentario-relacionamento">Observações pedagógicas sobre convivência e participação</label>
+                    <textarea id="comentario-relacionamento" th:field="*{comentarioRelacionamento}" maxlength="5000"></textarea>
                 </div>
             </section>
 
-            <!-- 3. Habilidades cognitivas e socioemocionais -->
-            <section class="form-section">
+            <!-- 3. HABILIDADES COGNITIVAS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
-                    <h2>3. Habilidades cognitivas</h2>
+                    <h2>3. Habilidades cognitivas observadas em aula</h2>
+                    <p>Marque os aspectos cognitivos observados durante as atividades da disciplina.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
                 </div>
 
                 <div class="campo">
-                    <label>Principais habilidades cognitivas observadas</label>
-
-                    <div>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Foco"> Foco</label>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Memória"> Memória</label>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Atenção"> Atenção</label>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Compreensão geral"> Compreensão geral</label>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Criatividade"> Criatividade</label>
-                        <label><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Responsabilidades sociais"> Responsabilidades sociais</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Atenção"><span>Atenção</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Compreensão"><span>Compreensão</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Memória"><span>Memória</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Foco"><span>Foco</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Concentração"><span>Concentração</span></label>
                     </div>
                 </div>
 
                 <div class="campo">
                     <label for="outras-cognitivas">Outras habilidades cognitivas</label>
-                    <input type="text" id="outras-cognitivas"
-                           th:field="*{outrasHabilidadesCognitivas}" maxlength="500">
+                    <input type="text" id="outras-cognitivas" th:field="*{outrasHabilidadesCognitivas}" maxlength="500">
                 </div>
 
                 <div class="campo">
-                    <label for="comentario-cognitivas">Comentários</label>
-                    <textarea id="comentario-cognitivas"
-                              th:field="*{comentarioHabilidadesCognitivas}"
-                              maxlength="5000"></textarea>
+                    <label for="comentario-cognitivas">Comentários e efetividade das estratégias utilizadas</label>
+                    <textarea id="comentario-cognitivas" th:field="*{comentarioHabilidadesCognitivas}" maxlength="5000"></textarea>
                 </div>
             </section>
 
-            <section class="form-section">
+            <!-- 4. HABILIDADES SOCIOEMOCIONAIS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>4. Habilidades socioemocionais</h2>
+                    <p>Aspectos socioemocionais observados no cotidiano acadêmico.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
                 </div>
 
                 <div class="campo">
-                    <label>Principais habilidades socioemocionais observadas</label>
-
-                    <div>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Empatia"> Empatia</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoestima"> Autoestima</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Ética"> Ética</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoconhecimento"> Autoconhecimento</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Confiança"> Confiança</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Compromisso"> Compromisso</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autonomia"> Autonomia</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Criatividade"> Criatividade</label>
-                        <label><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Paciência"> Paciência</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Empatia"><span>Empatia</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Responsabilidade"><span>Responsabilidade</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Compromisso"><span>Compromisso</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoconhecimento"><span>Autoconhecimento</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autocontrole"><span>Autocontrole</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoestima"><span>Autoestima</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autonomia"><span>Autonomia</span></label>
                     </div>
                 </div>
 
                 <div class="campo">
                     <label for="outras-socioemocionais">Outras habilidades socioemocionais</label>
-                    <input type="text" id="outras-socioemocionais"
-                           th:field="*{outrasHabilidadesSocioemocionais}" maxlength="500">
+                    <input type="text" id="outras-socioemocionais" th:field="*{outrasHabilidadesSocioemocionais}" maxlength="500">
                 </div>
 
                 <div class="campo">
-                    <label for="comentario-socioemocionais">Comentários</label>
-                    <textarea id="comentario-socioemocionais"
-                              th:field="*{comentarioHabilidadesSocioemocionais}"
-                              maxlength="5000"></textarea>
+                    <label for="comentario-socioemocionais">Comentários sobre aspectos socioemocionais</label>
+                    <textarea id="comentario-socioemocionais" th:field="*{comentarioHabilidadesSocioemocionais}" maxlength="5000"></textarea>
                 </div>
             </section>
 
-            <!-- 5. Acompanhamento geral -->
+            <!-- 5. ACOMPANHAMENTO GERAL (AUTORIA SEPARADA: DOCENTE + CLAI) -->
             <section class="form-section">
                 <div class="section-header">
-                    <h2>5. Acompanhamento geral</h2>
-                    <p>Registre os aspectos observados no processo de aprendizagem.</p>
+                    <h2>5. Acompanhamento geral: sala de aula e fatores institucionais</h2>
+                    <p>Cada participante registra apenas o que acompanha e tem competência para avaliar.</p>
                 </div>
 
-                <div class="campo">
-                    <label for="avancos-gerais">Avanços gerais no período</label>
-                    <textarea id="avancos-gerais"
-                              th:field="*{avancosGerais}"
-                              maxlength="5000"></textarea>
+                <!-- 5.1 DOCENTE -->
+                <div class="subbloco-autoria" th:classappend="${!docPodeEditarPedagogico ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-docente">5.1 Avaliação Pedagógica em Sala — Preenchimento do Docente</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="avancos-gerais">Avanços gerais alcançados pelo estudante em relação ao PEA</label>
+                        <textarea id="avancos-gerais" th:field="*{avancosGerais}" maxlength="5000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
+
+                    <div class="campo">
+                        <label for="dificuldades-aprendizagem">Dificuldades e barreiras de aprendizagem que permanecem</label>
+                        <textarea id="dificuldades-aprendizagem" th:field="*{dificuldadesAprendizagem}" maxlength="5000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
                 </div>
 
-                <div class="campo">
-                    <label for="dificuldades">Dificuldades de aprendizagem observadas</label>
-                    <textarea id="dificuldades"
-                              th:field="*{dificuldadesAprendizagem}"
-                              maxlength="5000"></textarea>
-                </div>
+                <!-- 5.2 CLAI -->
+                <div class="subbloco-autoria" th:classappend="${!claiPodeEditarInstitucional ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-clai">5.2 Complementação Institucional — Preenchimento Exclusivo da Equipe CLAI</span>
 
-                <div class="campo">
-                    <label for="fatores-externos">Fatores externos que influenciam o processo escolar</label>
-                    <textarea id="fatores-externos"
-                              th:field="*{fatoresExternos}"
-                              maxlength="5000"></textarea>
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="situacao-fatores">Situação dos fatores externos no acompanhamento institucional</label>
+                        <select id="situacao-fatores" th:field="*{situacaoFatoresExternos}" th:disabled="${!claiPodeEditarInstitucional}">
+                            <option value="INFORMACOES_REGISTRADAS">Informações registradas abaixo</option>
+                            <option value="NAO_IDENTIFICADOS">Não foram identificados fatores externos relevantes no período</option>
+                            <option value="INSUFICIENTES">Não há informações suficientes no período</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fatores-externos">Fatores externos fundamentados e articulação institucional (opcional quando não houver)</label>
+                        <textarea id="fatores-externos" th:field="*{fatoresExternos}" maxlength="5000"
+                                  placeholder="Registre apenas informações institucionais conhecidas e pertinentes ao acompanhamento..."
+                                  th:disabled="${!claiPodeEditarInstitucional}"></textarea>
+                    </div>
                 </div>
             </section>
 
-            <!-- 6. Habilidades desenvolvidas -->
-            <section class="form-section">
+            <!-- 6. HABILIDADES DESENVOLVIDAS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
-                    <h2>6. Habilidades e competências desenvolvidas</h2>
-                    <p>Adicione até sete habilidades, informando o nível de aprendizagem e as observações.</p>
+                    <h2>6. Habilidades e competências desenvolvidas no componente</h2>
+                    <p>Registre as competências trabalhadas no PEA, o nível de desenvolvimento e evidências.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
                 </div>
 
-                <div id="lista-habilidades">
+                <div id="habilidades-container">
                     <div class="habilidade-item"
-                         th:each="habilidade, iter : ${rai.habilidadesDesenvolvidas}">
-
-                        <div class="campo">
-                            <label>Habilidade desenvolvida</label>
-                            <input type="text"
-                                   th:field="*{habilidadesDesenvolvidas[__${iter.index}__].habilidade}"
-                                   maxlength="1000"
-                                   required>
+                         th:each="item, stat : *{habilidadesDesenvolvidas}"
+                         th:attr="data-index=${stat.index}">
+                        <div class="habilidade-header">
+                            <h3 th:text="'Habilidade ' + ${stat.count}">Habilidade 1</h3>
+                            <button type="button" class="btn-remover-habilidade" onclick="removerHabilidade(this)">Remover</button>
                         </div>
 
                         <div class="campo">
-                            <label>Nível de aprendizagem</label>
-                            <select th:field="*{habilidadesDesenvolvidas[__${iter.index}__].nivelAprendizado}"
-                                    required>
+                            <label>Habilidade / Competência trabalhada *</label>
+                            <input type="text" th:field="*{habilidadesDesenvolvidas[__${stat.index}__].habilidade}" maxlength="1000" required>
+                        </div>
+
+                        <div class="campo">
+                            <label>Nível de desenvolvimento *</label>
+                            <select th:field="*{habilidadesDesenvolvidas[__${stat.index}__].nivelAprendizado}" required>
                                 <option value="">Selecione</option>
+                                <option value="Não desenvolvido">Não desenvolvido</option>
+                                <option value="Em desenvolvimento">Em desenvolvimento</option>
+                                <option value="Desenvolvido">Desenvolvido</option>
                                 <option value="Satisfatório">Satisfatório</option>
                                 <option value="Bom">Bom</option>
                                 <option value="Ótimo">Ótimo</option>
@@ -273,142 +390,708 @@
                         </div>
 
                         <div class="campo">
-                            <label>Observações</label>
-                            <textarea th:field="*{habilidadesDesenvolvidas[__${iter.index}__].observacoes}"
-                                      maxlength="5000"></textarea>
+                            <label>Observações e evidências pedagógicas</label>
+                            <textarea th:field="*{habilidadesDesenvolvidas[__${stat.index}__].observacoes}" maxlength="5000"></textarea>
                         </div>
-
-                        <button type="button" class="btn-cancelar remover-habilidade">
-                            Remover habilidade
-                        </button>
                     </div>
                 </div>
 
-                <button type="button" id="adicionar-habilidade" class="btn-voltar">
-                    + Adicionar habilidade
-                </button>
-
-                <p id="limite-habilidades" class="mensagem-erro" hidden>
-                    O limite de sete habilidades foi atingido.
-                </p>
+                <div class="acoes-habilidades">
+                    <button type="button" id="btn-adicionar-habilidade" class="btn-secundario" onclick="adicionarHabilidade()">
+                        + Adicionar habilidade
+                    </button>
+                </div>
             </section>
 
-            <!-- 7. Parecer e finalização -->
+            <!-- 7. PARECER PEDAGÓGICO (DOCENTE) + CONSIDERAÇÕES INSTITUCIONAIS (CLAI) -->
             <section class="form-section">
                 <div class="section-header">
-                    <h2>7. Parecer e finalização</h2>
-                    <p>Registre a avaliação do desenvolvimento do estudante em relação ao PEA.</p>
+                    <h2>7. Parecer pedagógico, considerações institucionais e assinatura</h2>
+                    <p>Visão consolidada do desenvolvimento do estudante e encaminhamentos.</p>
                 </div>
 
-                <div class="campo">
-                    <label for="parecer">Parecer</label>
-                    <textarea id="parecer"
-                              th:field="*{parecer}"
-                              maxlength="10000"></textarea>
+                <!-- 7.1 PARECER DO DOCENTE -->
+                <div class="subbloco-autoria" th:classappend="${!docPodeEditarPedagogico ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-docente">7.1 Parecer Pedagógico e Assinatura do Docente</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="parecer">Parecer pedagógico do docente (síntese do desenvolvimento e sugestões de ajuste no PEA)</label>
+                        <textarea id="parecer" th:field="*{parecer}" maxlength="10000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
+
+                    <div class="campo">
+                        <label for="data-elaboracao">Data de elaboração / revisão docente</label>
+                        <input type="date" id="data-elaboracao" th:field="*{dataElaboracao}"
+                               th:disabled="${!docPodeEditarPedagogico}">
+                    </div>
+
+                    <div class="campo">
+                        <label for="assinatura-docente">Assinatura do(a) Docente</label>
+                        <input type="text" id="assinatura-docente" th:field="*{assinaturaDocente}" maxlength="255"
+                               placeholder="Nome completo do(a) docente responsável"
+                               th:disabled="${!docPodeEditarPedagogico}">
+                    </div>
                 </div>
 
-                <div class="campo">
-                    <label for="data-elaboracao">Data de elaboração *</label>
-                    <input type="date"
-                           id="data-elaboracao"
-                           th:field="*{dataElaboracao}"
-                           required>
-                </div>
+                <!-- 7.2 CONSIDERAÇÕES DA CLAI -->
+                <div class="subbloco-autoria" th:classappend="${!claiPodeEditarInstitucional ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-clai">7.2 Considerações Institucionais e Conferência da Equipe CLAI</span>
 
-            <div class="campo">
-                    <label for="assinatura-docente">Assinatura do(a) docente</label>
-                    <input type="text"
-                           id="assinatura-docente"
-                           th:field="*{assinaturaDocente}"
-                           maxlength="255">
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="consideracoes-clai">Considerações institucionais da CLAI (análise com o PEI/PEA e recomendações de apoio)</label>
+                        <textarea id="consideracoes-clai" th:field="*{consideracoesInstitucionaisClai}" maxlength="10000"
+                                  th:disabled="${!claiPodeEditarInstitucional}"></textarea>
+                    </div>
+
+                    <div th:if="${rai.conferidoPorClai != null}" style="font-size:0.78rem;color:#166534;font-weight:600;margin-top:0.4rem;">
+                        ✓ Conferência institucional registrada por <span th:text="${rai.conferidoPorClai}">Equipe CLAI</span>
+                        <span th:if="${rai.dataConferenciaClai != null}" th:text="${' em ' + #temporals.format(rai.dataConferenciaClai,'dd/MM/yyyy')}"></span>.
+                    </div>
                 </div>
             </section>
 
-            <div class="form-actions">
-                <a th:href="@{/rais}" class="btn-cancelar">Cancelar</a>
+            <!-- TRILHA DE AUDITORIA -->
+            <section class="form-section" th:if="${rai.historicoAlteracoes != null and !#lists.isEmpty(rai.historicoAlteracoes)}"
+                     style="background:#f8fafc;">
+                <div class="section-header">
+                    <h2>Histórico de colaboração e auditoria</h2>
+                </div>
+                <ul style="margin:0;padding-left:1.2rem;font-size:0.8rem;color:#475569;display:grid;gap:0.3rem;">
+                    <li th:each="log : ${rai.historicoAlteracoes}" th:text="${log}">Log</li>
+                </ul>
+            </section>
 
-                <button type="submit" class="btn-salvar"
-                        th:text="${rai.id == null ? 'Salvar RAI' : 'Atualizar RAI'}">
-                    Salvar RAI
+            <!-- BOTÕES DE AÇÃO ADAPTADOS À ETAPA E AO PERFIL -->
+            <div class="acoes-barra-rai">
+                <a th:href="${isDoc ? '/inicio-docente' : '/rais'}" class="btn-cancelar">Cancelar</a>
+
+                <!-- Ações da CLAI na abertura (/rais/novo) -->
+                <button type="submit" name="acaoFluxo" value="rascunho" class="btn-rascunho"
+                        th:if="${!isDoc and rai.id == null}">
+                    Salvar Rascunho
+                </button>
+                <button type="submit" name="acaoFluxo" value="enviar_docente" class="btn-salvar"
+                        th:if="${!isDoc and rai.id == null}">
+                    Abrir RAI e Notificar Docente
+                </button>
+
+                <!-- Ações do DOCENTE na edição -->
+                <button type="submit" name="acaoFluxo" value="rascunho" class="btn-rascunho"
+                        th:if="${isDoc and docPodeEditarPedagogico}">
+                    Salvar Rascunho
+                </button>
+                <button type="submit" name="acaoFluxo" value="enviar_clai" class="btn-salvar"
+                        th:if="${isDoc and (estado == 'AGUARDANDO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')}">
+                    Enviar Avaliação Pedagógica para a CLAI
+                </button>
+                <button type="submit" name="acaoFluxo" value="solicitar_ajustes_clai" class="btn-secundario-acao"
+                        th:if="${isDoc and estado == 'AGUARDANDO_REVISAO_DOCENTE'}">
+                    Solicitar Ajustes à CLAI
+                </button>
+                <button type="submit" name="acaoFluxo" value="concluir_assinatura" class="btn-salvar"
+                        th:if="${isDoc and estado == 'AGUARDANDO_REVISAO_DOCENTE'}">
+                    Confirmar Parecer e Assinar RAI
+                </button>
+
+                <!-- Ações da CLAI na edição -->
+                <button type="submit" name="acaoFluxo" value="enviar_revisao_docente" class="btn-salvar"
+                        th:if="${!isDoc and rai.id != null and estado != 'CONCLUIDO'}">
+                    Salvar Complementação e Enviar para Revisão do Docente
+                </button>
+                <button type="submit" name="acaoFluxo" value="finalizar_clai" class="btn-secundario-acao"
+                        th:if="${!isDoc and rai.id != null and (estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'AGUARDANDO_CLAI')}">
+                    Finalizar Registro Institucional
                 </button>
             </div>
         </form>
     </main>
 </div>
 
+<template id="habilidade-template">
+    <div class="habilidade-item" data-index="__INDEX__">
+        <div class="habilidade-header">
+            <h3>Habilidade __NUMERO__</h3>
+            <button type="button" class="btn-remover-habilidade" onclick="removerHabilidade(this)">Remover</button>
+        </div>
+
+        <div class="campo">
+            <label>Habilidade / Competência trabalhada *</label>
+            <input type="text" name="habilidadesDesenvolvidas[__INDEX__].habilidade" maxlength="1000" required>
+        </div>
+
+        <div class="campo">
+            <label>Nível de desenvolvimento *</label>
+            <select name="habilidadesDesenvolvidas[__INDEX__].nivelAprendizado" required>
+                <option value="">Selecione</option>
+                <option value="Não desenvolvido">Não desenvolvido</option>
+                <option value="Em desenvolvimento">Em desenvolvimento</option>
+                <option value="Desenvolvido">Desenvolvido</option>
+                <option value="
+cat << 'EOF' > src/main/resources/templates/rais/formulario-rai.html
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${rai.id == null ? 'Abrir RAI Colaborativo | CLAI' : 'RAI Colaborativo | CLAI'}">RAI | CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
+    <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
+    <style>
+        .fluxo-rai-banner {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-left: 4px solid #1d4ed8;
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+        .fluxo-etapas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+        }
+        .etapa-pill {
+            padding: 0.5rem 0.7rem;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            font-size: 0.76rem;
+            color: #475569;
+        }
+        .etapa-pill.ativa {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #1e40af;
+            font-weight: 700;
+        }
+        .etapa-pill.concluida {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #166534;
+        }
+        .secao-bloqueada {
+            opacity: 0.72;
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+        }
+        .secao-bloqueada input, .secao-bloqueada select, .secao-bloqueada textarea {
+            background: #f1f5f9 !important;
+            cursor: not-allowed;
+        }
+        .badge-autoria {
+            display: inline-block;
+            font-size: 0.73rem;
+            font-weight: 700;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            margin-top: 0.35rem;
+        }
+        .badge-docente { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .badge-clai { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-leitura { background: #e2e8f0; color: #334155; }
+        .subbloco-autoria {
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.95rem;
+            margin-top: 0.85rem;
+            background: #ffffff;
+        }
+        .subbloco-autoria.bloqueado-sub {
+            background: #f8fafc;
+            border-style: dashed;
+            opacity: 0.75;
+        }
+        .acoes-barra-rai {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            margin-top: 1.25rem;
+        }
+        .btn-rascunho {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            padding: 0.65rem 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-secundario-acao {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #93c5fd;
+            border-radius: 9px;
+            padding: 0.65rem 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body th:with="
+    isDoc=${ehDocente != null and ehDocente},
+    estado=${rai.estadoColaboracao != null ? rai.estadoColaboracao : 'AGUARDANDO_DOCENTE'},
+    docPodeEditarPedagogico=${isDoc and (estado == 'AGUARDANDO_DOCENTE' or estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')},
+    claiPodeEditarIdentificacao=${!isDoc and (rai.id == null or estado == 'RASCUNHO' or estado == 'AGUARDANDO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')},
+    claiPodeEditarInstitucional=${!isDoc and rai.id != null and estado != 'CONCLUIDO'}">
+
+<div th:if="${isDoc}" class="topbar-docente-exclusiva" style="background:linear-gradient(135deg,#0b1b3a,#1d4ed8);color:#fff;padding:0.85rem 1.4rem;display:flex;justify-content:space-between;align-items:center;">
+    <strong>IFPB Cajazeiras · Portal Docente CLAI — Edição de RAI</strong>
+    <a th:href="@{/inicio-docente}" style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.18);padding:0.4rem 0.85rem;border-radius:8px;">← Voltar ao Portal Docente</a>
+</div>
+<div class="app-layout" th:style="${isDoc ? 'display:block;grid-template-columns:1fr;' : ''}">
+    <th:block th:if="${isDoc == null or !isDoc}"><div th:replace="~{fragments/sidebar :: sidebar}"></div></th:block>
+
+    <main class="container" th:style="${isDoc ? 'margin-left:auto;margin-right:auto;max-width:980px;width:100%;' : ''}">
+        <header class="page-header">
+            <div>
+                <h1 th:text="${rai.id == null ? 'Abrir Relatório de Acompanhamento Individual (RAI)' : 'Relatório de Acompanhamento Individual (RAI)'}">
+                    Relatório de Acompanhamento Individual (RAI)
+                </h1>
+                <p>Avaliação pedagógica colaborativa vinculada aos objetivos e adaptações do PEA.</p>
+            </div>
+            <a th:href="${isDoc ? '/inicio-docente' : '/rais'}" class="btn-voltar">Voltar</a>
+        </header>
+
+        <!-- PAINEL DE FLUXO COLABORATIVO DO RAI -->
+        <section class="fluxo-rai-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                <strong style="font-size:0.9rem;color:#0f172a;">Fluxo Colaborativo do RAI (CLAI ↔ Docente)</strong>
+                <span style="font-size:0.76rem;font-weight:700;padding:0.22rem 0.7rem;border-radius:999px;background:#dbeafe;color:#1e40af;"
+                      th:text="${'Estado atual: ' + rai.estadoRotulo}">Estado atual</span>
+            </div>
+            <div class="fluxo-etapas">
+                <div class="etapa-pill" th:classappend="${rai.id == null or estado == 'RASCUNHO' ? 'ativa' : 'concluida'}">
+                    <strong>1. Abertura (CLAI)</strong><br>Vincula ao PEA e aciona o docente
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_DOCENTE' ? 'ativa' : ((estado == 'AGUARDANDO_CLAI' or estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'CONCLUIDO') ? 'concluida' : '')}">
+                    <strong>2. Avaliação Pedagógica (Docente)</strong><br>Relacionamento, habilidades e avanços
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_CLAI' ? 'ativa' : ((estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'CONCLUIDO') ? 'concluida' : '')}">
+                    <strong>3. Complemento (CLAI)</strong><br>Fatores externos e análise institucional
+                </div>
+                <div class="etapa-pill" th:classappend="${estado == 'AGUARDANDO_REVISAO_DOCENTE' ? 'ativa' : (estado == 'CONCLUIDO' ? 'concluida' : '')}">
+                    <strong>4. Revisão e Conclusão</strong><br>Assinatura docente e fechamento CLAI
+                </div>
+            </div>
+        </section>
+
+        <form id="formulario-estudo"
+              th:object="${rai}"
+              th:action="${formActionDocente != null} ? @{${formActionDocente}} : (${rai.id == null} ? @{/rais/salvar} : @{/rais/{id}/editar(id=${rai.id})})"
+              method="post">
+
+            <section class="form-section" th:if="${#fields.hasErrors('*')}">
+                <p class="mensagem-erro" th:each="erro : ${#fields.errors('*')}" th:text="${erro}"></p>
+            </section>
+
+            <!-- 1. IDENTIFICAÇÃO (CLAI) -->
+            <section class="form-section" th:classappend="${!claiPodeEditarIdentificacao ? 'secao-bloqueada' : ''}">
+                <div class="section-header">
+                    <h2>1. Identificação do estudante, PEA e período avaliado</h2>
+                    <p>Ao selecionar o PEA, o estudante, a disciplina e o docente responsável são vinculados automaticamente.</p>
+                    <span class="badge-autoria badge-clai" th:if="${claiPodeEditarIdentificacao}">Responsabilidade: Equipe CLAI</span>
+                    <span class="badge-autoria badge-leitura" th:unless="${claiPodeEditarIdentificacao}">Definido pela CLAI (somente leitura)</span>
+                </div>
+
+                <div class="campo" th:if="${rai.id == null}">
+                    <label for="pea-id">Plano de Ensino Adaptado (PEA) *</label>
+                    <select th:field="*{peaId}" id="pea-id" onchange="atualizarDocenteDoPea(this)" required>
+                        <option value="">Selecione o PEA</option>
+                        <option th:each="p : ${peas}"
+                                th:value="${p.id}"
+                                th:attr="data-docente=${p.docente}, data-disciplina=${p.componenteCurricular}"
+                                th:text="${alunosPorPea[p.id].nome + ' — Mat.: ' + alunosPorPea[p.id].matricula.numeroMatricula + ' — ' + p.componenteCurricular + ' (' + p.semestreAno + ') — Prof. ' + p.docente}">
+                            Estudante — PEA
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo" th:if="${rai.id == null}">
+                    <label for="docente-vinculado-preview">Docente responsável vinculado ao PEA</label>
+                    <input type="text" id="docente-vinculado-preview" readonly placeholder="Selecione o PEA acima para identificar o docente automaticamente...">
+                </div>
+
+                <input type="hidden" th:if="${rai.id != null}" th:field="*{peaId}">
+
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Estudante</label>
+                    <input type="text" th:value="${aluno.nome}" readonly>
+                </div>
+
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Matrícula / Curso</label>
+                    <input type="text" th:value="${aluno.matricula.numeroMatricula + ' — ' + pei.dadosAcademicos.curso}" readonly>
+                </div>
+
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Componente Curricular / Semestre</label>
+                    <input type="text" th:value="${pea.componenteCurricular + ' (' + pea.semestreAno + ')'}" readonly>
+                </div>
+
+                <div class="campo" th:if="${rai.id != null}">
+                    <label>Docente responsável (PEA)</label>
+                    <input type="text" th:value="${pea.docente}" readonly>
+                </div>
+
+                <div class="campo">
+                    <label for="periodo-avaliado">Período de aprendizagem avaliado *</label>
+                    <input type="text" id="periodo-avaliado" th:field="*{periodoAvaliado}" maxlength="120"
+                           placeholder="Ex.: 1º Bimestre / 2026.2 ou Unidade I"
+                           th:readonly="${!claiPodeEditarIdentificacao}"
+                           th:required="${claiPodeEditarIdentificacao}">
+                </div>
+            </section>
+
+            <!-- 2. RELACIONAMENTO (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
+                <div class="section-header">
+                    <h2>2. Relacionamento e participação em sala</h2>
+                    <p>Como o estudante se relaciona com colegas e docentes no contexto da disciplina?</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
+                </div>
+
+                <div class="campo">
+                    <label>Aspectos observados</label>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Participativo"><span>Participativo</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Comunicativo"><span>Comunicativo</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Introvertido"><span>Introvertido</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Inseguro"><span>Inseguro</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Desafiador"><span>Desafiador</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{relacionamento}" value="Agressivo"><span>Agressivo</span></label>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="outros-relacionamento">Outros aspectos de relacionamento</label>
+                    <input type="text" id="outros-relacionamento" th:field="*{outrosRelacionamento}" maxlength="500">
+                </div>
+
+                <div class="campo">
+                    <label for="comentario-relacionamento">Observações pedagógicas sobre convivência e participação</label>
+                    <textarea id="comentario-relacionamento" th:field="*{comentarioRelacionamento}" maxlength="5000"></textarea>
+                </div>
+            </section>
+
+            <!-- 3. HABILIDADES COGNITIVAS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
+                <div class="section-header">
+                    <h2>3. Habilidades cognitivas observadas em aula</h2>
+                    <p>Marque os aspectos cognitivos observados durante as atividades da disciplina.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
+                </div>
+
+                <div class="campo">
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Atenção"><span>Atenção</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Compreensão"><span>Compreensão</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Memória"><span>Memória</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Foco"><span>Foco</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesCognitivas}" value="Concentração"><span>Concentração</span></label>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="outras-cognitivas">Outras habilidades cognitivas</label>
+                    <input type="text" id="outras-cognitivas" th:field="*{outrasHabilidadesCognitivas}" maxlength="500">
+                </div>
+
+                <div class="campo">
+                    <label for="comentario-cognitivas">Comentários e efetividade das estratégias utilizadas</label>
+                    <textarea id="comentario-cognitivas" th:field="*{comentarioHabilidadesCognitivas}" maxlength="5000"></textarea>
+                </div>
+            </section>
+
+            <!-- 4. HABILIDADES SOCIOEMOCIONAIS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
+                <div class="section-header">
+                    <h2>4. Habilidades socioemocionais</h2>
+                    <p>Aspectos socioemocionais observados no cotidiano acadêmico.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
+                </div>
+
+                <div class="campo">
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Empatia"><span>Empatia</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Responsabilidade"><span>Responsabilidade</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Compromisso"><span>Compromisso</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoconhecimento"><span>Autoconhecimento</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autocontrole"><span>Autocontrole</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autoestima"><span>Autoestima</span></label>
+                        <label class="checkbox-item"><input type="checkbox" th:field="*{habilidadesSocioemocionais}" value="Autonomia"><span>Autonomia</span></label>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="outras-socioemocionais">Outras habilidades socioemocionais</label>
+                    <input type="text" id="outras-socioemocionais" th:field="*{outrasHabilidadesSocioemocionais}" maxlength="500">
+                </div>
+
+                <div class="campo">
+                    <label for="comentario-socioemocionais">Comentários sobre aspectos socioemocionais</label>
+                    <textarea id="comentario-socioemocionais" th:field="*{comentarioHabilidadesSocioemocionais}" maxlength="5000"></textarea>
+                </div>
+            </section>
+
+            <!-- 5. ACOMPANHAMENTO GERAL (AUTORIA SEPARADA: DOCENTE + CLAI) -->
+            <section class="form-section">
+                <div class="section-header">
+                    <h2>5. Acompanhamento geral: sala de aula e fatores institucionais</h2>
+                    <p>Cada participante registra apenas o que acompanha e tem competência para avaliar.</p>
+                </div>
+
+                <!-- 5.1 DOCENTE -->
+                <div class="subbloco-autoria" th:classappend="${!docPodeEditarPedagogico ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-docente">5.1 Avaliação Pedagógica em Sala — Preenchimento do Docente</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="avancos-gerais">Avanços gerais alcançados pelo estudante em relação ao PEA</label>
+                        <textarea id="avancos-gerais" th:field="*{avancosGerais}" maxlength="5000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
+
+                    <div class="campo">
+                        <label for="dificuldades-aprendizagem">Dificuldades e barreiras de aprendizagem que permanecem</label>
+                        <textarea id="dificuldades-aprendizagem" th:field="*{dificuldadesAprendizagem}" maxlength="5000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
+                </div>
+
+                <!-- 5.2 CLAI -->
+                <div class="subbloco-autoria" th:classappend="${!claiPodeEditarInstitucional ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-clai">5.2 Complementação Institucional — Preenchimento Exclusivo da Equipe CLAI</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="situacao-fatores">Situação dos fatores externos no acompanhamento institucional</label>
+                        <select id="situacao-fatores" th:field="*{situacaoFatoresExternos}" th:disabled="${!claiPodeEditarInstitucional}">
+                            <option value="INFORMACOES_REGISTRADAS">Informações registradas abaixo</option>
+                            <option value="NAO_IDENTIFICADOS">Não foram identificados fatores externos relevantes no período</option>
+                            <option value="INSUFICIENTES">Não há informações suficientes no período</option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label for="fatores-externos">Fatores externos fundamentados e articulação institucional (opcional quando não houver)</label>
+                        <textarea id="fatores-externos" th:field="*{fatoresExternos}" maxlength="5000"
+                                  placeholder="Registre apenas informações institucionais conhecidas e pertinentes ao acompanhamento..."
+                                  th:disabled="${!claiPodeEditarInstitucional}"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. HABILIDADES DESENVOLVIDAS (DOCENTE) -->
+            <section class="form-section" th:classappend="${!docPodeEditarPedagogico ? 'secao-bloqueada' : ''}">
+                <div class="section-header">
+                    <h2>6. Habilidades e competências desenvolvidas no componente</h2>
+                    <p>Registre as competências trabalhadas no PEA, o nível de desenvolvimento e evidências.</p>
+                    <span class="badge-autoria badge-docente">Responsabilidade: Docente da disciplina</span>
+                </div>
+
+                <div id="habilidades-container">
+                    <div class="habilidade-item"
+                         th:each="item, stat : *{habilidadesDesenvolvidas}"
+                         th:attr="data-index=${stat.index}">
+                        <div class="habilidade-header">
+                            <h3 th:text="'Habilidade ' + ${stat.count}">Habilidade 1</h3>
+                            <button type="button" class="btn-remover-habilidade" onclick="removerHabilidade(this)">Remover</button>
+                        </div>
+
+                        <div class="campo">
+                            <label>Habilidade / Competência trabalhada *</label>
+                            <input type="text" th:field="*{habilidadesDesenvolvidas[__${stat.index}__].habilidade}" maxlength="1000" required>
+                        </div>
+
+                        <div class="campo">
+                            <label>Nível de desenvolvimento *</label>
+                            <select th:field="*{habilidadesDesenvolvidas[__${stat.index}__].nivelAprendizado}" required>
+                                <option value="">Selecione</option>
+                                <option value="Não desenvolvido">Não desenvolvido</option>
+                                <option value="Em desenvolvimento">Em desenvolvimento</option>
+                                <option value="Desenvolvido">Desenvolvido</option>
+                                <option value="Satisfatório">Satisfatório</option>
+                                <option value="Bom">Bom</option>
+                                <option value="Ótimo">Ótimo</option>
+                            </select>
+                        </div>
+
+                        <div class="campo">
+                            <label>Observações e evidências pedagógicas</label>
+                            <textarea th:field="*{habilidadesDesenvolvidas[__${stat.index}__].observacoes}" maxlength="5000"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acoes-habilidades">
+                    <button type="button" id="btn-adicionar-habilidade" class="btn-secundario" onclick="adicionarHabilidade()">
+                        + Adicionar habilidade
+                    </button>
+                </div>
+            </section>
+
+            <!-- 7. PARECER PEDAGÓGICO (DOCENTE) + CONSIDERAÇÕES INSTITUCIONAIS (CLAI) -->
+            <section class="form-section">
+                <div class="section-header">
+                    <h2>7. Parecer pedagógico, considerações institucionais e assinatura</h2>
+                    <p>Visão consolidada do desenvolvimento do estudante e encaminhamentos.</p>
+                </div>
+
+                <!-- 7.1 PARECER DO DOCENTE -->
+                <div class="subbloco-autoria" th:classappend="${!docPodeEditarPedagogico ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-docente">7.1 Parecer Pedagógico e Assinatura do Docente</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="parecer">Parecer pedagógico do docente (síntese do desenvolvimento e sugestões de ajuste no PEA)</label>
+                        <textarea id="parecer" th:field="*{parecer}" maxlength="10000"
+                                  th:disabled="${!docPodeEditarPedagogico}"></textarea>
+                    </div>
+
+                    <div class="campo">
+                        <label for="data-elaboracao">Data de elaboração / revisão docente</label>
+                        <input type="date" id="data-elaboracao" th:field="*{dataElaboracao}"
+                               th:disabled="${!docPodeEditarPedagogico}">
+                    </div>
+
+                    <div class="campo">
+                        <label for="assinatura-docente">Assinatura do(a) Docente</label>
+                        <input type="text" id="assinatura-docente" th:field="*{assinaturaDocente}" maxlength="255"
+                               placeholder="Nome completo do(a) docente responsável"
+                               th:disabled="${!docPodeEditarPedagogico}">
+                    </div>
+                </div>
+
+                <!-- 7.2 CONSIDERAÇÕES DA CLAI -->
+                <div class="subbloco-autoria" th:classappend="${!claiPodeEditarInstitucional ? 'bloqueado-sub' : ''}">
+                    <span class="badge-autoria badge-clai">7.2 Considerações Institucionais e Conferência da Equipe CLAI</span>
+
+                    <div class="campo" style="margin-top:0.7rem;">
+                        <label for="consideracoes-clai">Considerações institucionais da CLAI (análise com o PEI/PEA e recomendações de apoio)</label>
+                        <textarea id="consideracoes-clai" th:field="*{consideracoesInstitucionaisClai}" maxlength="10000"
+                                  th:disabled="${!claiPodeEditarInstitucional}"></textarea>
+                    </div>
+
+                    <div th:if="${rai.conferidoPorClai != null}" style="font-size:0.78rem;color:#166534;font-weight:600;margin-top:0.4rem;">
+                        ✓ Conferência institucional registrada por <span th:text="${rai.conferidoPorClai}">Equipe CLAI</span>
+                        <span th:if="${rai.dataConferenciaClai != null}" th:text="${' em ' + #temporals.format(rai.dataConferenciaClai,'dd/MM/yyyy')}"></span>.
+                    </div>
+                </div>
+            </section>
+
+            <!-- TRILHA DE AUDITORIA -->
+            <section class="form-section" th:if="${rai.historicoAlteracoes != null and !#lists.isEmpty(rai.historicoAlteracoes)}"
+                     style="background:#f8fafc;">
+                <div class="section-header">
+                    <h2>Histórico de colaboração e auditoria</h2>
+                </div>
+                <ul style="margin:0;padding-left:1.2rem;font-size:0.8rem;color:#475569;display:grid;gap:0.3rem;">
+                    <li th:each="log : ${rai.historicoAlteracoes}" th:text="${log}">Log</li>
+                </ul>
+            </section>
+
+            <!-- BOTÕES DE AÇÃO ADAPTADOS À ETAPA E AO PERFIL -->
+            <div class="acoes-barra-rai">
+                <a th:href="${isDoc ? '/inicio-docente' : '/rais'}" class="btn-cancelar">Cancelar</a>
+
+                <!-- Ações da CLAI na abertura (/rais/novo) -->
+                <button type="submit" name="acaoFluxo" value="rascunho" class="btn-rascunho"
+                        th:if="${!isDoc and rai.id == null}">
+                    Salvar Rascunho
+                </button>
+                <button type="submit" name="acaoFluxo" value="enviar_docente" class="btn-salvar"
+                        th:if="${!isDoc and rai.id == null}">
+                    Abrir RAI e Notificar Docente
+                </button>
+
+                <!-- Ações do DOCENTE na edição -->
+                <button type="submit" name="acaoFluxo" value="rascunho" class="btn-rascunho"
+                        th:if="${isDoc and docPodeEditarPedagogico}">
+                    Salvar Rascunho
+                </button>
+                <button type="submit" name="acaoFluxo" value="enviar_clai" class="btn-salvar"
+                        th:if="${isDoc and (estado == 'AGUARDANDO_DOCENTE' or estado == 'DEVOLVIDO_AJUSTES')}">
+                    Enviar Avaliação Pedagógica para a CLAI
+                </button>
+                <button type="submit" name="acaoFluxo" value="solicitar_ajustes_clai" class="btn-secundario-acao"
+                        th:if="${isDoc and estado == 'AGUARDANDO_REVISAO_DOCENTE'}">
+                    Solicitar Ajustes à CLAI
+                </button>
+                <button type="submit" name="acaoFluxo" value="concluir_assinatura" class="btn-salvar"
+                        th:if="${isDoc and estado == 'AGUARDANDO_REVISAO_DOCENTE'}">
+                    Confirmar Parecer e Assinar RAI
+                </button>
+
+                <!-- Ações da CLAI na edição -->
+                <button type="submit" name="acaoFluxo" value="enviar_revisao_docente" class="btn-salvar"
+                        th:if="${!isDoc and rai.id != null and estado != 'CONCLUIDO'}">
+                    Salvar Complementação e Enviar para Revisão do Docente
+                </button>
+                <button type="submit" name="acaoFluxo" value="finalizar_clai" class="btn-secundario-acao"
+                        th:if="${!isDoc and rai.id != null and (estado == 'AGUARDANDO_REVISAO_DOCENTE' or estado == 'AGUARDANDO_CLAI')}">
+                    Finalizar Registro Institucional
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<template id="habilidade-template">
+    <div class="habilidade-item" data-index="__INDEX__">
+        <div class="habilidade-header">
+            <h3>Habilidade __NUMERO__</h3>
+            <button type="button" class="btn-remover-habilidade" onclick="removerHabilidade(this)">Remover</button>
+        </div>
+
+        <div class="campo">
+            <label>Habilidade / Competência trabalhada *</label>
+            <input type="text" name="habilidadesDesenvolvidas[__INDEX__].habilidade" maxlength="1000" required>
+        </div>
+
+        <div class="campo">
+            <label>Nível de desenvolvimento *</label>
+            <select name="habilidadesDesenvolvidas[__INDEX__].nivelAprendizado" required>
+                <option value="">Selecione</option>
+                <option value="Não desenvolvido">Não desenvolvido</option>
+                <option value="Em desenvolvimento">Em desenvolvimento</option>
+                <option value="Desenvolvido">Desenvolvido</option>
+                <option value="Satisfatório">Satisfatório</option>
+                <option value="Bom">Bom</option>
+                <option value="Ótimo">Ótimo</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label>Observações e evidências pedagógicas</label>
+            <textarea name="habilidadesDesenvolvidas[__INDEX__].observacoes" maxlength="5000"></textarea>
+        </div>
+    </div>
+</template>
+
 <script>
-    const listaHabilidades = document.getElementById("lista-habilidades");
-    const botaoAdicionar = document.getElementById("adicionar-habilidade");
-    const avisoLimite = document.getElementById("limite-habilidades");
+function atualizarDocenteDoPea(sel) {
+    const campoPreview = document.getElementById('docente-vinculado-preview');
+    if (!sel || !campoPreview) return;
+    const opt = sel.options[sel.selectedIndex];
+    const doc = opt ? (opt.getAttribute('data-docente') || '') : '';
+    const disc = opt ? (opt.getAttribute('data-disciplina') || '') : '';
+    campoPreview.value = doc ? (doc + (disc ? ' (' + disc + ')' : '')) : '';
+}
 
-    function atualizarIndices() {
-        const itens = listaHabilidades.querySelectorAll(".habilidade-item");
+document.addEventListener('DOMContentLoaded', () => {
+    const selPea = document.getElementById('pea-id');
+    if (selPea) atualizarDocenteDoPea(selPea);
 
-        itens.forEach((item, index) => {
-            const campos = item.querySelectorAll("input, select, textarea");
-
-            campos[0].name = `habilidadesDesenvolvidas[${index}].habilidade`;
-            campos[1].name = `habilidadesDesenvolvidas[${index}].nivelAprendizado`;
-            campos[2].name = `habilidadesDesenvolvidas[${index}].observacoes`;
-        });
-
-        botaoAdicionar.disabled = itens.length >= 7;
-        avisoLimite.hidden = itens.length < 7;
-    }
-
-    function adicionarHabilidade() {
-        const quantidade = listaHabilidades.querySelectorAll(".habilidade-item").length;
-
-        if (quantidade >= 7) {
-            atualizarIndices();
-            return;
-        }
-
-        const item = document.createElement("div");
-        item.className = "habilidade-item";
-
-        item.innerHTML = `
-            <div class="campo">
-                <label>Habilidade desenvolvida</label>
-                <input type="text" maxlength="1000" required>
-            </div>
-
-            <div class="campo">
-                <label>Nível de aprendizagem</label>
-                <select required>
-                    <option value="">Selecione</option>
-                    <option value="Satisfatório">Satisfatório</option>
-                    <option value="Bom">Bom</option>
-                    <option value="Ótimo">Ótimo</option>
-                </select>
-            </div>
-
-            <div class="campo">
-                <label>Observações</label>
-                <textarea maxlength="5000"></textarea>
-            </div>
-
-            <button type="button" class="btn-cancelar remover-habilidade">
-                Remover habilidade
-            </button>
-        `;
-
-        listaHabilidades.appendChild(item);
-        atualizarIndices();
-    }
-
-    botaoAdicionar.addEventListener("click", adicionarHabilidade);
-
-    listaHabilidades.addEventListener("click", function(event) {
-        if (event.target.classList.contains("remover-habilidade")) {
-            event.target.closest(".habilidade-item").remove();
-            atualizarIndices();
-        }
+    document.querySelectorAll('.secao-bloqueada input, .secao-bloqueada select, .secao-bloqueada textarea, .secao-bloqueada button').forEach(el => {
+        if (el.type !== 'hidden') el.disabled = true;
     });
-
-    atualizarIndices();
+});
 </script>
-
+<script th:src="@{/js/formulario-rai.js}"></script>
 <script th:src="@{/js/seletor-aluno-busca.js}"></script>
+<script th:src="@{/js/sidebar.js}"></script>
 </body>
 </html>
