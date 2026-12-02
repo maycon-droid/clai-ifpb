@@ -328,6 +328,12 @@
               <strong style="display:block;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.03em;color:#64748b;margin-bottom:0.3rem;">Parecer Conclusivo</strong>
               <span th:text="${aluno.parecerEncerramento}"></span>
             </div>
+            <div style="margin-top:0.75rem;display:flex;justify-content:flex-end;">
+              <a th:href="@{/alunos/{id}/relatorio-encerramento/pdf(id=${aluno.id})}" target="_blank"
+                 style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;background:#0B1B3A;color:#fff;font-size:0.82rem;font-weight:700;text-decoration:none;">
+                Emitir Relatório Individual de Encerramento (PDF)
+              </a>
+            </div>
           </div>
 
         </div>

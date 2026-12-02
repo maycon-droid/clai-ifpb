@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dossiê Individual de Encerramento — CLAI IFPB</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 20mm 15mm 18mm 15mm;
+      @top-left { content: "MINISTÉRIO DA EDUCAÇÃO · IFPB CAMPUS CAJAZEIRAS · CLAI"; font-family: sans-serif; font-size: 7.4pt; font-weight: bold; color: #475569; }
+      @top-right { content: "DOSSIÊ INDIVIDUAL DE ENCERRAMENTO"; font-family: sans-serif; font-size: 7.4pt; font-weight: bold; color: #0B1B3A; }
+      @bottom-left { content: "Coordenação Local de Acessibilidade e Inclusão · Documento Institucional Oficial"; font-family: sans-serif; font-size: 7.3pt; color: #64748b; }
+      @bottom-right { content: "Página " counter(page) " de " counter(pages); font-family: sans-serif; font-size: 7.4pt; font-weight: bold; color: #0f172a; }
+    }
+    body { font-family: sans-serif; color: #0f172a; font-size: 8.8pt; line-height: 1.54; margin: 0; }
+    .hero-timbre { border: 1pt solid #cbd5e1; border-top: 5pt solid #0B1B3A; border-radius: 6px; padding: 13px 16px; background-color: #f8fafc; margin-bottom: 12px; }
+    .hero-kicker { font-size: 7.4pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.6px; color: #1d4ed8; margin-bottom: 3px; }
+    .hero-timbre h1 { margin: 0 0 4px 0; font-size: 14pt; color: #0B1B3A; }
+    .hero-sub { font-size: 8.2pt; color: #475569; margin-bottom: 9px; }
+    .meta-table { width: 100%; border-collapse: collapse; font-size: 8.1pt; color: #1e293b; border-top: 0.6pt solid #cbd5e1; }
+    .meta-table td { padding: 4px 6px 2px 0; }
+    .kpi-strip { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 0 -6px 12px -6px; }
+    .kpi-box { background-color: #ffffff; border: 0.8pt solid #cbd5e1; border-top: 3pt solid #1d4ed8; border-radius: 4px; padding: 6px 8px; text-align: center; width: 25%; }
+    .kpi-num { font-size: 13pt; font-weight: bold; color: #0B1B3A; display: block; }
+    .kpi-lbl { font-size: 7.1pt; text-transform: uppercase; color: #475569; font-weight: bold; }
+    .secao { margin-bottom: 13px; }
+    .sec-bar { background-color: #0B1B3A; color: #ffffff; padding: 5px 10px; font-size: 8.8pt; font-weight: bold; border-radius: 3px; margin-bottom: 7px; page-break-after: avoid; }
+    .analise-card { background-color: #f8fafc; border-left: 3pt solid #1d4ed8; border-top: 0.5pt solid #cbd5e1; border-right: 0.5pt solid #cbd5e1; border-bottom: 0.5pt solid #cbd5e1; padding: 8px 11px; margin: 5px 0 8px 0; font-size: 8.7pt; text-align: justify; page-break-inside: avoid; }
+    .parecer-final-card { background-color: #f0fdf4; border-left: 3.5pt solid #15803d; border-top: 0.6pt solid #bbf7d0; border-right: 0.6pt solid #bbf7d0; border-bottom: 0.6pt solid #bbf7d0; padding: 10px 12px; margin: 6px 0 9px 0; font-size: 8.9pt; text-align: justify; page-break-inside: avoid; }
+    .pei-grid { width: 100%; border-collapse: collapse; margin-top: 5px; margin-bottom: 8px; font-size: 8.1pt; }
+    .pei-grid th { width: 27%; background-color: #eff6ff; color: #1e3a8a; text-align: left; padding: 5px 7px; border: 0.6pt solid #bfdbfe; vertical-align: top; }
+    .pei-grid td { background-color: #ffffff; color: #0f172a; padding: 5px 7px; border: 0.6pt solid #cbd5e1; vertical-align: top; text-align: justify; }
+    table.dados { width: 100%; border-collapse: collapse; font-size: 8pt; margin-top: 4px; margin-bottom: 8px; }
+    table.dados th { background-color: #f1f5f9; color: #0f172a; font-weight: bold; text-align: left; padding: 5px 6px; border: 0.6pt solid #cbd5e1; }
+    table.dados td { padding: 4.5px 6px; border: 0.6pt solid #e2e8f0; vertical-align: top; }
+    .assinatura-area { margin-top: 20px; border-top: 0.8pt solid #cbd5e1; padding-top: 12px; page-break-inside: avoid; font-size: 8.3pt; }
+    .assinaturas-grid { width: 100%; border-collapse: collapse; margin-top: 26px; text-align: center; }
+    .assinaturas-grid td { width: 50%; padding: 0 16px; vertical-align: top; }
+    .traco { border-top: 0.8pt solid #0f172a; margin: 0 auto 4px auto; width: 92%; }
+  </style>
+</head>
+<body>
+  <div class="hero-timbre">
+    <div class="hero-kicker">Ministério da Educação · Instituto Federal de Educação, Ciência e Tecnologia da Paraíba · Campus Cajazeiras</div>
+    <h1>Relatório Individual de Encerramento de Acompanhamento</h1>
+    <div class="hero-sub">Dossiê Técnico-Pedagógico Consolidado do Percurso de Inclusão e Acessibilidade (CLAI)</div>
+    <table class="meta-table">
+      <tr>
+        <td><strong>Estudante:</strong> <span th:text="${aluno.nome}">Estudante</span></td>
+        <td><strong>Matrícula:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.numeroMatricula : '—'}">0000</span></td>
+      </tr>
+      <tr>
+        <td><strong>Curso:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.curso : '—'}">Curso</span></td>
+        <td><strong>Período Letivo:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.periodoLetivo : '—'}">2026.2</span></td>
+      </tr>
+      <tr>
+        <td><strong>Vigência do Vínculo:</strong> <span th:text="${dataInicioFmt + ' a ' + dataEncerramentoFmt}">01/03/2026 a 02/12/2026</span></td>
+        <td><strong>Profissional de Referência:</strong> <span th:text="${aluno.profissionalReferencia != null ? aluno.profissionalReferencia : (aluno.responsavelEncerramento != null ? aluno.responsavelEncerramento : 'Equipe CLAI')}">Equipe CLAI</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <table class="kpi-strip">
+    <tr>
+      <td class="kpi-box"><span class="kpi-num" th:text="${diasAcompanhamento + ' dias'}">180 dias</span><span class="kpi-lbl">Tempo de Vínculo</span></td>
+      <td class="kpi-box" style="border-top-color:#0f766e;"><span class="kpi-num" th:text="${totalInstrumentos}">0</span><span class="kpi-lbl">Instrumentos no Dossiê</span></td>
+      <td class="kpi-box" style="border-top-color:#4338ca;"><span class="kpi-num" th:text="${qtdAtendimentos + qtdObservacoes}">0</span><span class="kpi-lbl">Intervenções Diretas</span></td>
+      <td class="kpi-box" style="border-top-color:#15803d;"><span class="kpi-num" th:text="${qtdPeas + ' / ' + raisConcluidos}">0 / 0</span><span class="kpi-lbl">PEAs / RAIs Concluídos</span></td>
+    </tr>
+  </table>
+
+  <div class="secao">
+    <div class="sec-bar">1. CONTEXTUALIZAÇÃO DA DEMANDA INICIAL, ESTUDO DE CASO E MOTIVO DO ENCERRAMENTO</div>
+    <div class="analise-card" th:text="${analiseDemanda}">Análise contextual da demanda inicial.</div>
+    <p style="margin:3px 0;"><strong>Classificação Oficial do Desligamento:</strong> <span th:text="${aluno.motivoEncerramento != null ? aluno.motivoEncerramento : 'Conclusão do acompanhamento'}">Motivo</span> (formalizado em <span th:text="${dataEncerramentoFmt}">02/12/2026</span>).</p>
+    <p th:if="${sinteseDemandas != null and !sinteseDemandas.isBlank()}" style="margin:4px 0; text-align:justify;">
+      <strong>Escutas Trianguladas no Estudo de Caso:</strong> <span th:text="${sinteseDemandas}">Síntese</span>
+    </p>
+    <p th:if="${sinteseEstudoCaso != null and !sinteseEstudoCaso.isBlank()}" style="margin:4px 0; text-align:justify;">
+      <strong>Síntese Psicopedagógica Diagnóstica:</strong> <span th:text="${sinteseEstudoCaso}">Síntese Psicopedagógica</span>
+    </p>
+  </div>
+
+  <div class="secao">
+    <div class="sec-bar">2. SÍNTESE ANALÍTICA DO PERCURSO E ACERVO DOCUMENTAL PRODUZIDO</div>
+    <div class="analise-card" th:text="${analiseTrajetoria}">Análise longitudinal do percurso.</div>
+    <table class="dados">
+      <thead>
+        <tr>
+          <th style="width:50%;">Instrumento Técnico-Pedagógico</th>
+          <th style="width:16%;">Qtd.</th>
+          <th style="width:34%;">Finalidade e Relevância no Prontuário</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Estudo de Caso (EC)</td><td th:text="${qtdEstudos}">0</td><td>Anamnese, mapeamento de barreiras e potencialidades</td></tr>
+        <tr><td>Plano Educacional Individualizado (PEI)</td><td th:text="${qtdPeis}">0</td><td>Diretrizes globais de acessibilidade curricular</td></tr>
+        <tr><td>Plano de Ensino Adaptado (PEA)</td><td th:text="${qtdPeas}">0</td><td>Adaptação metodológica e avaliativa por disciplina</td></tr>
+        <tr><td>Relatório de Acompanhamento Individual (RAI)</td><td th:text="${qtdRais + ' (' + raisConcluidos + ' concl.)'}">0</td><td>Avaliação periódica docente sobre evolução discente</td></tr>
+        <tr><td>Plano de Ação Institucional</td><td th:text="${qtdPlanos}">0</td><td>Metas intersetoriais e prazos de intervenção</td></tr>
+        <tr><td>Relatório Técnico de Atendimento</td><td th:text="${qtdAtendimentos}">0</td><td>Atendimentos individuais, familiares e orientações</td></tr>
+        <tr><td>Relatório de Observação em Sala</td><td th:text="${qtdObservacoes}">0</td><td>Acompanhamento de rotina e interação em sala</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="secao">
+    <div class="sec-bar">3. PERFIL PEDAGÓGICO CONSOLIDADO NO PLANO EDUCACIONAL INDIVIDUALIZADO (PEI) E ESTUDO DE CASO</div>
+    <div class="analise-card" th:text="${analisePerfilPei}">Análise do perfil pedagógico.</div>
+    <p th:if="${perfilAprendizagemTexto != null and !perfilAprendizagemTexto.isBlank()}" style="margin:4px 0; text-align:justify;"><strong>Estratégias e Condições de Aprendizagem (Estudo de Caso):</strong> <span th:text="${perfilAprendizagemTexto}">Perfil</span></p>
+    <table class="pei-grid" th:if="${peiPrincipal != null}">
+      <tr th:if="${peiPrincipal.necessidades != null and !peiPrincipal.necessidades.isBlank()}">
+        <th>Necessidades Específicas</th>
+        <td th:text="${peiPrincipal.necessidades}">Necessidades</td>
+      </tr>
+      <tr th:if="${(peiPrincipal.capacidades != null and !peiPrincipal.capacidades.isBlank()) or (peiPrincipal.conhecimentos != null and !peiPrincipal.conhecimentos.isBlank())}">
+        <th>Capacidades e Conhecimentos</th>
+        <td th:text="${peiPrincipal.capacidades != null and !peiPrincipal.capacidades.isBlank() ? peiPrincipal.capacidades : peiPrincipal.conhecimentos}">Capacidades</td>
+      </tr>
+      <tr th:if="${peiPrincipal.interesses != null and !peiPrincipal.interesses.isBlank()}">
+        <th>Interesses e Engajamento</th>
+        <td th:text="${peiPrincipal.interesses}">Interesses</td>
+      </tr>
+      <tr th:if="${peiPrincipal.dificuldades != null and !peiPrincipal.dificuldades.isBlank()}">
+        <th>Barreiras e Dificuldades Mapeadas</th>
+        <td th:text="${peiPrincipal.dificuldades}">Dificuldades</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="secao">
+    <div class="sec-bar">4. ARTICULAÇÃO CURRICULAR (PEAs) E AVALIAÇÕES COLABORATIVAS DOCENTES (RAIs)</div>
+    <div class="analise-card" th:text="${analiseCurricular}">Análise curricular.</div>
+    <table class="dados" th:if="${!#lists.isEmpty(peas)}">
+      <thead>
+        <tr>
+          <th style="width:28%;">Componente Curricular</th>
+          <th style="width:22%;">Docente / Período</th>
+          <th style="width:50%;">Estratégias Metodológicas e Avaliativas Pactuadas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="pea : ${peas}">
+          <td><strong th:text="${pea.componenteCurricular}">Disciplina</strong></td>
+          <td><span th:text="${pea.docente}">Docente</span><br/><small th:text="${pea.semestreAno}">2026.2</small></td>
+          <td th:text="${pea.metodologia != null and !pea.metodologia.isBlank() ? pea.metodologia : (pea.objetivoGeral != null ? pea.objetivoGeral : 'Adaptação curricular pactuada com a CLAI.')}">Metodologia</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <table class="dados" th:if="${!#lists.isEmpty(linhasRais)}">
+      <thead>
+        <tr>
+          <th style="width:26%;">Componente (RAI)</th>
+          <th style="width:20%;">Período / Status</th>
+          <th style="width:54%;">Síntese Avaliativa Docente (Cognitivo, Socioemocional e Interação)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="rai : ${linhasRais}">
+          <td><strong th:text="${rai.componente}">Disciplina</strong></td>
+          <td><span th:text="${rai.periodo}">Período</span><br/><small th:text="${rai.status}">Status</small></td>
+          <td th:text="${rai.sintese}">Síntese</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="secao">
+    <div class="sec-bar">5. HISTÓRICO CRONOLÓGICO DE ATENDIMENTOS E OBSERVAÇÕES EM CONTEXTO ESCOLAR</div>
+    <div class="analise-card" th:text="${analiseIntervencoes}">Análise das intervenções diretas.</div>
+    <table class="dados" th:if="${!#lists.isEmpty(atendimentos)}">
+      <thead>
+        <tr>
+          <th style="width:13%;">Data</th>
+          <th style="width:24%;">Tipo / Modalidade</th>
+          <th style="width:23%;">Profissional</th>
+          <th style="width:40%;">Síntese das Atividades e Encaminhamentos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="atd : ${atendimentos}">
+          <td th:text="${atd.dataAtendimento != null ? #temporals.format(atd.dataAtendimento, 'dd/MM/yyyy') : '—'}">01/11/2026</td>
+          <td><strong th:text="${atd.tipoAtendimento}">Tipo</strong><br/><small th:text="${atd.modalidade}">Presencial</small></td>
+          <td th:text="${atd.profissionalResponsavel}">Profissional</td>
+          <td th:text="${atd.atividadesRealizadas}">Atividades</td>
+        </tr>
+      </tbody>
+    </table>
+    <table class="dados" th:if="${!#lists.isEmpty(observacoes)}">
+      <thead>
+        <tr>
+          <th style="width:13%;">Data</th>
+          <th style="width:25%;">Contexto / Assistente</th>
+          <th style="width:62%;">Relato Técnico da Observação em Sala de Aula</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="obs : ${observacoes}">
+          <td th:text="${obs.dataObservacao != null ? #temporals.format(obs.dataObservacao, 'dd/MM/yyyy') : '—'}">01/11/2026</td>
+          <td><strong th:text="${obs.contexto != null ? obs.contexto : 'Sala de Aula'}">Contexto</strong><br/><small th:text="${obs.assistente}">Assistente</small></td>
+          <td th:text="${obs.relato}">Relato</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="secao">
+    <div class="sec-bar">6. PARECER CONCLUSIVO DA EQUIPE TÉCNICA E RECOMENDAÇÕES PÓS-ACOMPANHAMENTO</div>
+    <div class="parecer-final-card">
+      <div style="font-size:7.6pt;font-weight:bold;text-transform:uppercase;color:#166534;margin-bottom:4px;">Parecer Técnico Conclusivo</div>
+      <div th:text="${aluno.parecerEncerramento != null and !aluno.parecerEncerramento.isBlank() ? aluno.parecerEncerramento : 'Acompanhamento concluído satisfatoriamente conforme registros consolidados no prontuário institucional.'}">Parecer</div>
+    </div>
+    <div class="analise-card" style="border-left-color:#0f766e;">
+      <strong style="display:block;font-size:7.8pt;text-transform:uppercase;color:#0f766e;margin-bottom:2px;">Diretrizes e Recomendações Institucionais</strong>
+      <span th:text="${recomendacoesPos}">Recomendações</span>
+    </div>
+  </div>
+
+  <div class="assinatura-area">
+    <div style="text-align:right;color:#334155;">Cajazeiras — PB, <span th:text="${dataExtenso}">02 de dezembro de 2026</span>.</div>
+    <table class="assinaturas-grid">
+      <tr>
+        <td>
+          <div class="traco"></div>
+          <strong th:text="${aluno.responsavelEncerramento != null ? aluno.responsavelEncerramento : 'Equipe Técnica CLAI'}">Responsável</strong><br/>
+          <span>Profissional Responsável pelo Encerramento · CLAI</span>
+        </td>
+        <td>
+          <div class="traco"></div>
+          <strong>Coordenação Local de Acessibilidade e Inclusão</strong><br/>
+          <span>IFPB — Campus Cajazeiras</span>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

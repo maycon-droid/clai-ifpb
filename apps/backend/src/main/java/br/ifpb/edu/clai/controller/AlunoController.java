@@ -36,6 +36,7 @@ public class AlunoController {
     @Autowired private PlanoAcaoRepository planoAcaoRepository;
     @Autowired private RelatorioAtendimentoRepository relatorioAtendimentoRepository;
     @Autowired private RelatorioObservacaoRepository relatorioObservacaoRepository;
+    @Autowired private RelatorioEncerramentoService relatorioEncerramentoService;
 
     public AlunoController(AlunoService alunoService, VinculoAcompanhamentoService vinculoService, UsuarioRepository usuarioRepository) {
         this.alunoService = alunoService;
@@ -269,6 +270,16 @@ public class AlunoController {
         alunoService.atualizar(id, aluno);
         ra.addFlashAttribute("mensagemSucesso", "Acompanhamento encerrado com sucesso. O dossiê permanece disponível para consulta.");
         return "redirect:/alunos/" + id;
+    }
+
+    
+    @GetMapping("/{id}/relatorio-encerramento/pdf")
+    public ResponseEntity<byte[]> baixarRelatorioEncerramento(@PathVariable String id) {
+        byte[] pdf = relatorioEncerramentoService.gerarPdfEncerramento(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"relatorio-encerramento-" + id + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @PostMapping("/{id}/reabrir")
