@@ -403,6 +403,21 @@ public class UsuarioService {
     }
 
 
+    public Usuario aceitarSolicitacaoCompleta(String id, boolean definirCoordenador, String cursoCoordenado, String profissionalReferenciaId) {
+        Usuario salvo = aceitarSolicitacaoComCoordenacao(id, definirCoordenador, cursoCoordenado);
+        if ("ALUNO".equalsIgnoreCase(salvo.getTipoVinculo()) && profissionalReferenciaId != null && !profissionalReferenciaId.isBlank()) {
+            usuarioRepository.findById(profissionalReferenciaId).ifPresent(prof -> alunoRepository.findAll().stream()
+                    .filter(a -> (salvo.getCpfAluno() != null && !salvo.getCpfAluno().isBlank() && salvo.getCpfAluno().equals(a.getCpf()))
+                            || (salvo.getNome() != null && salvo.getNome().equalsIgnoreCase(a.getNome())))
+                    .findFirst().ifPresent(al -> {
+                        al.vincularProfissional(prof.getId(), true);
+                        al.setProfissionalReferencia(prof.getNome());
+                        alunoRepository.save(al);
+                    }));
+        }
+        return salvo;
+    }
+
     public Usuario aceitarSolicitacaoComCoordenacao(String id, boolean definirCoordenador, String cursoCoordenado) {
         Usuario salvo = aceitarSolicitacao(id);
         if (definirCoordenador && "DOCENTE".equalsIgnoreCase(salvo.getTipoVinculo())) {
