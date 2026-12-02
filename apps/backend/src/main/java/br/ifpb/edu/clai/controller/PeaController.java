@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/peas")
 public class PeaController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private static final String VIEW_LISTA = "peas/lista-peas";
     private static final String VIEW_DETALHES = "peas/detalhes-pea";
@@ -72,6 +73,7 @@ public class PeaController {
     public String visualizar(@PathVariable String id,
             @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("peas", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         Pea pea = peaService.buscarPorId(id);
         Pei pei = peiService.buscarPorId(pea.getPeiId());
 
@@ -159,7 +161,7 @@ public class PeaController {
             alunosPorPei.put(pei.getId(), buscarAluno(pei.getAlunoId()));
         }
 
-        model.addAttribute("peis", peiService.listarTodos());
+        model.addAttribute("peis", peiService.listarTodos().stream().filter(p -> vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(p.getAlunoId())).toList());
         model.addAttribute("alunosPorPei", alunosPorPei);
     }
 

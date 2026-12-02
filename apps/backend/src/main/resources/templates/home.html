@@ -1,101 +1,1207 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Início | CLAI</title>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visão Geral | CLAI</title>
 
-    <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
-    <link rel="stylesheet" th:href="@{/css/global.css}" />
-    <link rel="stylesheet" th:href="@{/css/home.css}" />
-  </head>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <link rel="stylesheet" th:href="@{/css/home.css?v=11}" />
+</head>
 
-  <body>
-    <div class="app-layout">
-      <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<body>
+  <div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
 
-      <main class="container home">
-        <header class="page-header home-header">
-          <div>
-            <h1>Visão geral</h1>
-            <p>Acompanhe as principais informações da CLAI.</p>
+    <main class="container home">
+
+      <!-- 1. CABEÇALHO PADRÃO DO SISTEMA + BANNER AZUL SUAVE (ESTILO REFERÊNCIA) -->
+      <header class="page-header home-header">
+        <h1>Visão geral</h1>
+        <p>Acompanhe os indicadores, atendimentos e documentos da Coordenação Local de Acessibilidade e Inclusão (CLAI).</p>
+      </header>
+
+      <section class="welcome-banner-suave" aria-label="Boas-vindas">
+        <div class="welcome-banner-inner">
+          <div class="welcome-suave-decoracao" aria-hidden="true">
+            <span class="banner-orb orb-1"></span>
+            <span class="banner-orb orb-2"></span>
+            <svg class="banner-formas-svg" viewBox="0 0 420 150" fill="none" preserveAspectRatio="xMaxYMid slice">
+              <path d="M90 155 C 165 95, 240 125, 325 45 C 365 10, 405 18, 435 -5" stroke="#2563eb" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M135 160 C 205 110, 275 135, 355 62 C 390 30, 415 35, 440 15" stroke="#3b82f6" stroke-opacity="0.11" stroke-width="1.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <circle cx="245" cy="44" r="22" stroke="#2563eb" stroke-opacity="0.14" stroke-width="1.4"/>
+              <circle cx="245" cy="44" r="11" stroke="#2563eb" stroke-opacity="0.1" stroke-width="1.2"/>
+              <rect x="176" y="74" width="14" height="14" rx="3" transform="rotate(24 176 74)" stroke="#1d4ed8" stroke-opacity="0.15" stroke-width="1.4"/>
+              <path d="M292 98 L314 84" stroke="#2563eb" stroke-opacity="0.18" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M298 106 L312 97" stroke="#2563eb" stroke-opacity="0.12" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
           </div>
-        </header>
 
-        <section class="home-section" aria-labelledby="titulo-indicadores">
-          <h2 id="titulo-indicadores">Indicadores gerais</h2>
-
-          <div class="indicadores-grid">
-            <article class="indicador-card">
-              <div class="indicador-topo">
-                <span>Alunos cadastrados</span>
-                <span class="indicador-icone" aria-hidden="true">👥</span>
-              </div>
-
-              <strong class="indicador-valor" th:text="${totalAlunos}"
-                >0</strong
-              >
-              <a class="indicador-link" th:href="@{/alunos}">
-                Visualizar alunos
-              </a>
-            </article>
-
-            <article class="indicador-card">
-              <div class="indicador-topo">
-                <span>Atendimentos pendentes</span>
-                <span class="indicador-icone" aria-hidden="true">◷</span>
-              </div>
-
-              <strong class="indicador-valor">—</strong>
-              <span class="indicador-status">Aguardando integração</span>
-            </article>
-
-            <article class="indicador-card">
-              <div class="indicador-topo">
-                <span>Atendimentos concluídos</span>
-                <span class="indicador-icone" aria-hidden="true">✓</span>
-              </div>
-
-              <strong class="indicador-valor">—</strong>
-              <span class="indicador-status">Aguardando integração</span>
-            </article>
-
-            <article class="indicador-card">
-              <div class="indicador-topo">
-                <span>Atendimentos cancelados</span>
-                <span class="indicador-icone" aria-hidden="true">×</span>
-              </div>
-
-              <strong class="indicador-valor">—</strong>
-              <span class="indicador-status">Aguardando integração</span>
-            </article>
+          <div class="welcome-suave-conteudo">
+            <span class="welcome-institucional-badge">
+              <span class="badge-ponto" aria-hidden="true"></span>
+              IFPB · Campus Cajazeiras
+            </span>
+            <h2 id="saudacao-dinamica">Bom dia, Equipe CLAI</h2>
+            <p>
+              Coordenação Local de Acessibilidade e Inclusão — Apoio a
+              <strong th:text="${totalAlunos}">0</strong>
+              <span th:text="${totalAlunos == 1 ? 'estudante acompanhado.' : 'estudantes acompanhados.'}">estudantes acompanhados.</span>
+            </p>
           </div>
-        </section>
 
-        <section class="home-section" aria-labelledby="titulo-acessos">
+          <div class="welcome-suave-direita">
+            <span class="welcome-suave-data">
+              <img th:src="@{/icons/calendar-clock.svg}" alt="" width="14" height="14" />
+              <span th:text="${dataAtualFormatada}">30 de novembro de 2026</span>
+            </span>
+          </div>
+
+          <div class="welcome-suave-watermark" aria-hidden="true">
+            <div class="watermark-anel">
+              <svg viewBox="0 0 24 24" width="76" height="76" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. INDICADORES PRINCIPAIS (4 CARDS COM SUBTELAS) -->
+      <section class="home-section" aria-labelledby="titulo-indicadores">
+        <h2 id="titulo-indicadores" class="sr-only">Indicadores gerais</h2>
+
+        <div class="indicadores-grid">
+
+          <!-- Card 1: Estudantes (Abre Subtela com Busca) -->
+          <article class="indicador-card card-azul">
+            <div class="indicador-topo">
+              <span class="indicador-titulo">Estudantes Atendidos</span>
+              <span class="indicador-icone icone-azul" aria-hidden="true">
+                <img th:src="@{/icons/users.svg}" alt="" width="20" height="20" />
+              </span>
+            </div>
+            <div class="indicador-corpo">
+              <strong class="indicador-valor" th:text="${totalAlunos}">0</strong>
+              <span class="indicador-subtitulo">Estudantes com cadastro ativo na CLAI</span>
+            </div>
+            <button type="button" class="indicador-link-btn" data-modal-abrir="modal-alunos">
+              Consultar e buscar alunos →
+            </button>
+          </article>
+
+          <!-- Card 2: Panorama de Atendimentos (Abre Subtela com Filtro) -->
+          <article class="indicador-card card-verde">
+            <div class="indicador-topo">
+              <span class="indicador-titulo">Panorama de Atendimentos</span>
+              <span class="indicador-icone icone-verde" aria-hidden="true">
+                <img th:src="@{/icons/calendar-clock.svg}" alt="" width="20" height="20" />
+              </span>
+            </div>
+            <div class="status-pills-grid">
+              <div class="status-pill pill-agendado" title="Atendimentos agendados">
+                <strong th:text="${atendimentosAgendados}">0</strong>
+                <span>Agendados</span>
+              </div>
+              <div class="status-pill pill-realizado" title="Atendimentos realizados">
+                <strong th:text="${atendimentosRealizados}">0</strong>
+                <span>Realizados</span>
+              </div>
+              <div class="status-pill pill-cancelado" title="Atendimentos cancelados">
+                <strong th:text="${atendimentosCancelados}">0</strong>
+                <span>Cancelados</span>
+              </div>
+            </div>
+            <button type="button" class="indicador-link-btn link-verde" data-modal-abrir="modal-agendamentos">
+              Visualizar agendamentos →
+            </button>
+          </article>
+
+          <!-- Card 3: Documentos Pedagógicos (Abre Subtela dos 6 documentos) -->
+          <article class="indicador-card card-roxo">
+            <div class="indicador-topo">
+              <span class="indicador-titulo">Documentos Pedagógicos</span>
+              <span class="indicador-icone icone-roxo" aria-hidden="true">
+                <img th:src="@{/icons/folder-open.svg}" alt="" width="20" height="20" />
+              </span>
+            </div>
+            <div class="indicador-corpo">
+              <strong class="indicador-valor" th:text="${totalDocumentosPedagogicos}">0</strong>
+              <span class="indicador-subtitulo">
+                Estudos de Caso, PEIs, PEAs, RAIs, Planos e Observações
+              </span>
+            </div>
+            <button type="button" class="indicador-link-btn link-roxo" data-modal-abrir="modal-documentos">
+              Ver detalhamento por tipo →
+            </button>
+          </article>
+
+          <!-- Card 4: Atenção Prioritária (Abre Subtela de Pendências) -->
+          <article class="indicador-card card-alerta">
+            <div class="indicador-topo">
+              <span class="indicador-titulo">Atenção Prioritária</span>
+              <span class="indicador-icone icone-alerta" aria-hidden="true">!</span>
+            </div>
+            <div class="indicador-corpo">
+              <strong class="indicador-valor valor-alerta" th:text="${totalPendenciasUrgentes}">0</strong>
+              <span class="indicador-subtitulo">
+                <span th:text="${alunosSemPei}">0</span>
+                <span th:text="${alunosSemPei == 1 ? 'aluno sem PEI cadastrado' : 'alunos sem PEI cadastrado'}">alunos sem PEI cadastrado</span>
+                ·
+                <span th:text="${retornosProximosOuVencidos}">0</span>
+                <span th:text="${retornosProximosOuVencidos == 1 ? 'retorno de acompanhamento próximo' : 'retornos de acompanhamento próximos'}">retornos próximos</span>
+              </span>
+            </div>
+            <button type="button" class="indicador-link-btn link-alerta" data-modal-abrir="modal-pendencias">
+              Visualizar e resolver pendências →
+            </button>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- 3. ACESSO RÁPIDO INSTITUCIONAL (3 EM LINHA) -->
+      <section class="home-section" aria-labelledby="titulo-acessos">
+        <div class="section-titulo-linha">
           <h2 id="titulo-acessos">Acesso rápido</h2>
+        </div>
 
-          <div class="acessos-grid">
-            <a class="acesso-card" th:href="@{/alunos}">
-              <span class="acesso-icone" aria-hidden="true">👥</span>
-              <span class="acesso-conteudo">
-                <strong>Alunos</strong>
-                <small>Consultar e gerenciar alunos cadastrados</small>
-              </span>
-              <span class="acesso-seta" aria-hidden="true">→</span>
-            </a>
+        <div class="acessos-grid-3">
+          <button type="button" class="acesso-card acesso-btn-reset" data-modal-abrir="modal-relatorio-periodo">
+            <span class="acesso-icone icone-azul" aria-hidden="true">
+              <img th:src="@{/icons/file-pen-line.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+              <strong>Gerar relatórios do período</strong>
+              <small>Exportar PDF detalhado ou Slides (Mensal, Semestral e Anual)</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+          </button>
 
-            <a class="acesso-card" th:href="@{/estudos-de-caso}">
-              <span class="acesso-icone" aria-hidden="true">▤</span>
-              <span class="acesso-conteudo">
-                <strong>Estudos de Caso</strong>
-                <small>Consultar os registros de acompanhamento</small>
-              </span>
-              <span class="acesso-seta" aria-hidden="true">→</span>
-            </a>
+          <button type="button" class="acesso-card acesso-btn-reset" data-modal-abrir="modal-equipe-clai">
+            <span class="acesso-icone icone-teal" aria-hidden="true">
+              <img th:src="@{/icons/users.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+              <strong>Equipe CLAI</strong>
+              <small>Servidores, coordenadores de curso, docentes e especialistas</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+          </button>
+
+          <button type="button" class="acesso-card acesso-btn-reset" data-modal-abrir="modal-gerenciar-acessos">
+            <span class="acesso-icone icone-roxo" aria-hidden="true">
+              <img th:src="@{/icons/clipboard-list.svg}" alt="" width="22" height="22" />
+            </span>
+            <span class="acesso-conteudo">
+              <strong>Gerenciar acessos (<span th:text="${#lists.size(solicitacoesPendentes)}">0</span>)</strong>
+              <small>Deferir ou indeferir solicitações de cadastro</small>
+            </span>
+            <span class="acesso-seta" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. PAINÉIS INFERIORES -->
+      <section class="paineis-inferiores" aria-label="Atividades e estatísticas">
+
+        <!-- Painel Esquerdo: Atividades Recentes -->
+        <article class="painel-card">
+          <header class="painel-header">
+            <div class="painel-titulo-grupo">
+              <h2>Atividades recentes</h2>
+            </div>
+            <button type="button" class="painel-ver-todos btn-link-modal" data-modal-abrir="modal-historico">Ver histórico completo &rarr;</button>
+          </header>
+
+          <div th:if="${#lists.isEmpty(atividadesRecentes)}" class="estado-vazio">
+            <p>Nenhuma movimentação registrada recentemente.</p>
+            <a class="btn-link-vazio" th:href="@{/agendamentos/novo}">Registrar primeiro atendimento</a>
           </div>
-        </section>
-      </main>
+
+          <ul th:if="${!#lists.isEmpty(atividadesRecentes)}" class="atividades-lista">
+            <li th:each="item : ${atividadesRecentes}">
+              <a class="atividade-item" th:href="@{${item.link}}">
+                <span class="atividade-badge"
+                      th:classappend="${'tipo-' + item.tipo}"
+                      aria-hidden="true">
+                  <img th:src="@{${item.icone}}"
+                       alt="" width="18" height="18" />
+                </span>
+                <div class="atividade-info">
+                  <strong th:text="${item.titulo}">Título da atividade</strong>
+                  <small th:text="${item.nomeAluno}">Nome do estudante</small>
+                </div>
+                <time class="atividade-data" th:text="${item.dataFormatada}">30/11/2026</time>
+              </a>
+            </li>
+          </ul>
+        </article>
+
+        <!-- Painel Direito: Analisador Gráfico Dinâmico -->
+        <article class="painel-card">
+          <header class="painel-header painel-header-wrap">
+            <div class="painel-titulo-grupo">
+              <h2>Análise de Dados da CLAI</h2>
+            </div>
+
+            <div class="chart-controles">
+              <label for="seletor-metrica" class="sr-only">Selecionar indicador para análise</label>
+              <select id="seletor-metrica" class="chart-select">
+                <option value="cursos">Alunos por Curso</option>
+                <option value="motivos">Motivos de Busca pela CLAI</option>
+                <option value="documentos">Documentos Produzidos</option>
+                <option value="modalidades">Atendimentos por Modalidade</option>
+                <option value="tipos">Atendimentos por Tipo</option>
+              </select>
+
+              <div class="chart-tipo-grupo" role="group" aria-label="Tipo de gráfico">
+                <button type="button" class="chart-tipo-btn ativo" data-tipo="pizza">Pizza</button>
+                <button type="button" class="chart-tipo-btn" data-tipo="coluna">Colunas</button>
+              </div>
+            </div>
+          </header>
+
+          <div id="chart-container" class="chart-area"></div>
+        </article>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- SUBTELA 1 (MODAL): ESTUDANTES ATENDIDOS COM BUSCA POR NOME OU MATRÍCULA -->
+  <!-- MODAL: GERAR RELATÓRIOS DO PERÍODO -->
+  <div id="modal-relatorio-periodo" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-rel-periodo">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-rel-periodo">Relatórios Institucionais do Período</h2>
+          <p>Gere novos relatórios em PDF detalhado ou Slides padronizados e consulte emissões anteriores.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar aria-label="Voltar">VOLTAR</button>
+      </header>
+
+      <form id="form-relatorio-periodo" method="get" target="_blank" class="form-relatorio-modal">
+        <div class="rel-grid-campos">
+          <div class="rel-campo">
+            <label for="rel-periodicidade">Periodicidade</label>
+            <select id="rel-periodicidade" name="periodicidade" class="modal-input-busca">
+              <option value="MENSAL" selected>Mensal</option>
+              <option value="SEMESTRAL">Semestral</option>
+              <option value="ANUAL">Anual</option>
+            </select>
+          </div>
+
+          <div class="rel-campo">
+            <label for="rel-ano">Ano de Referência</label>
+            <select id="rel-ano" name="ano" class="modal-input-busca">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+
+          <div class="rel-campo" id="campo-rel-mes">
+            <label for="rel-mes">Mês</label>
+            <select id="rel-mes" name="mes" class="modal-input-busca">
+              <option value="1">Janeiro</option>
+              <option value="2">Fevereiro</option>
+              <option value="3">Março</option>
+              <option value="4">Abril</option>
+              <option value="5">Maio</option>
+              <option value="6">Junho</option>
+              <option value="7">Julho</option>
+              <option value="8">Agosto</option>
+              <option value="9">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11" selected>Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+          </div>
+
+          <div class="rel-campo" id="campo-rel-semestre" hidden>
+            <label for="rel-semestre">Semestre Letivo</label>
+            <select id="rel-semestre" name="semestre" class="modal-input-busca">
+              <option value="1">1º Semestre (Jan – Jun)</option>
+              <option value="2" selected>2º Semestre (Jul – Dez)</option>
+            </select>
+          </div>
+
+          <div class="rel-campo rel-campo-full">
+            <label for="rel-privacidade">Nível de Exibição (LGPD)</label>
+            <select id="rel-privacidade" name="anonimizado" class="modal-input-busca">
+              <option value="false" selected>Identificado — Uso interno CLAI (com nomes e matrículas)</option>
+              <option value="true">Anonimizado — Reuniões gerais / Conselho (códigos sem nomes)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rel-resumo-estrutura">
+          <strong>Estrutura padronizada (7 tópicos no PDF / 5 slides na apresentação):</strong>
+          <ul>
+            <li>1. Identificação institucional e período apurado</li>
+            <li>2. Indicadores-chave (KPIs) e comparativo de demanda</li>
+            <li>3. Perfil dos estudantes acompanhados por curso e situação documental</li>
+            <li>4. Motivos de procura e caracterização da demanda discente</li>
+            <li>5. Produção documental (Estudos de Caso, PEIs, PEAs, RAIs, Planos e Observações)</li>
+            <li>6. Atendimentos realizados, agendados, cancelados e modalidades</li>
+            <li>7. Agenda de continuidade, pendências prioritárias e considerações finais</li>
+          </ul>
+        </div>
+
+        <div class="rel-acoes-exportacao">
+          <button type="submit" formaction="/relatorios-periodo/pdf" class="btn-exportar-pdf">
+            Gerar PDF Detalhado (.pdf)
+          </button>
+          <button type="submit" formaction="/relatorios-periodo/slides" class="btn-exportar-slides">
+            Gerar Slides Padronizados (.pptx)
+          </button>
+        </div>
+      </form>
+
+      <div class="rel-historico-secao">
+        <h3>Relatórios já gerados</h3>
+        <div th:if="${relatoriosPeriodoGerados == null or #lists.isEmpty(relatoriosPeriodoGerados)}" class="estado-vazio">
+          <p>Nenhum relatório do período foi emitido ainda. Gere o primeiro acima.</p>
+        </div>
+        <ul th:if="${relatoriosPeriodoGerados != null and !#lists.isEmpty(relatoriosPeriodoGerados)}" class="modal-lista-itens">
+          <li th:each="relP : ${relatoriosPeriodoGerados}" class="modal-item-card">
+            <div class="modal-item-info">
+              <strong th:text="${relP.titulo}">Relatório Mensal — Novembro/2026</strong>
+              <small>
+                Emitido em <span th:text="${relP.dataFormatada}">30/11/2026 · 08:00</span> ·
+                <span th:text="${relP.anonimizado ? 'Anonimizado (LGPD)' : 'Identificado'}">Identificado</span>
+              </small>
+            </div>
+            <div class="modal-item-acoes">
+              <a class="btn-mini-acao" target="_blank" th:href="@{/relatorios-periodo/{id}/pdf(id=${relP.id})}">PDF</a>
+              <a class="btn-mini-acao" target="_blank" th:href="@{/relatorios-periodo/{id}/slides(id=${relP.id})}">Slides</a>
+            </div>
+          </li>
+        </ul>
+      </div>
     </div>
-  </body>
+  </div>
+
+  <!-- MODAL AVISO: EQUIPE CLAI -->
+  <div id="modal-em-breve-equipe" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2>Equipe CLAI</h2>
+          <p>Diretório institucional da coordenação em estruturação.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+      <div class="estado-vazio">
+        <p>Nesta área você poderá consultar todos os <strong>membros da CLAI</strong>, <strong>coordenadores de curso</strong> e <strong>docentes/servidores</strong> vinculados ao acompanhamento inclusivo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AVISO: GERENCIAR ACESSOS -->
+  <div id="modal-em-breve-acessos" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2>Gerenciar Acessos</h2>
+          <p>Controle de credenciais e aprovação de cadastros em estruturação.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+      <div class="estado-vazio">
+        <p>Nesta área os membros da CLAI poderão <strong>aprovar ou recusar solicitações de acesso</strong> de professores e servidores, definindo perfis de permissão.</p>
+      </div>
+    </div>
+  </div>
+
+    <div id="modal-historico" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-historico">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-historico">Histórico Completo de Atividades</h2>
+          <p>Registro cronológico de cadastros, agendamentos, finalizações, cancelamentos e documentos.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar aria-label="Voltar para a visão geral">VOLTAR</button>
+      </header>
+
+      <div class="modal-barra-busca">
+        <label for="busca-historico-input" class="sr-only">Filtrar histórico por ação ou estudante</label>
+        <input id="busca-historico-input"
+               type="search"
+               class="modal-input-busca"
+               placeholder="Filtrar por ação, documento ou nome do estudante..."
+               autocomplete="off" />
+      </div>
+
+      <div class="modal-filtros-chips" role="group" aria-label="Filtrar histórico por categoria">
+        <button type="button" class="filtro-chip ativo" data-filtro-hist="TODOS">Todos (<span th:text="${#lists.size(historicoCompleto)}">0</span>)</button>
+        <button type="button" class="filtro-chip" data-filtro-hist="ATENDIMENTOS">Atendimentos</button>
+        <button type="button" class="filtro-chip" data-filtro-hist="DOCUMENTOS">Documentos</button>
+        <button type="button" class="filtro-chip" data-filtro-hist="ESTUDANTES">Estudantes</button>
+      </div>
+
+      <div th:if="${#lists.isEmpty(historicoCompleto)}" class="estado-vazio">
+        <p>Nenhuma atividade registrada no histórico até o momento.</p>
+      </div>
+
+      <ul th:if="${!#lists.isEmpty(historicoCompleto)}" id="lista-historico-modal" class="modal-lista-itens">
+        <li th:each="item : ${historicoCompleto}"
+            class="item-historico-filtro"
+            th:attr="data-tipo=${item.tipo},data-texto=${#strings.toLowerCase(item.titulo + ' ' + item.nomeAluno)}">
+          <a class="atividade-item" th:href="@{${item.link}}">
+            <span class="atividade-badge"
+                  th:classappend="${'tipo-' + item.tipo}"
+                  aria-hidden="true">
+              <img th:src="@{${item.icone}}" alt="" width="18" height="18" />
+            </span>
+            <div class="atividade-info">
+              <strong th:text="${item.titulo}">Ação</strong>
+              <small th:text="${item.nomeAluno}">Estudante</small>
+            </div>
+            <time class="atividade-data" th:text="${item.dataFormatada}">30/11/2026 · 14:30</time>
+          </a>
+        </li>
+      </ul>
+
+      <footer class="modal-footer">
+        <button type="button" class="painel-ver-todos btn-link-modal" data-modal-fechar>← Voltar para a visão geral</button>
+      </footer>
+    </div>
+  </div>
+
+  <div id="modal-alunos" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-alunos">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-alunos">Estudantes Atendidos</h2>
+          <p>Busque rapidamente por nome ou matrícula ou acesse o cadastro completo.</p>
+        </div>
+        <button type="button" class="modal-fechar" data-modal-fechar aria-label="Fechar janela">×</button>
+      </header>
+
+      <div class="modal-barra-busca">
+        <label for="busca-aluno-modal" class="sr-only">Buscar aluno por nome ou matrícula</label>
+        <input id="busca-aluno-modal"
+               type="search"
+               class="modal-input-busca"
+               placeholder="Buscar aluno pelo nome ou matrícula..." />
+        <a class="modal-btn-primario" th:href="@{/alunos/novo}">+ Novo aluno</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(listaAlunosModal)}" class="estado-vazio">
+        <p>Nenhum estudante cadastrado no momento.</p>
+      </div>
+
+      <ul th:if="${!#lists.isEmpty(listaAlunosModal)}" id="lista-alunos-modal" class="modal-lista-itens">
+        <li th:each="al : ${listaAlunosModal}"
+            class="modal-item-card"
+            th:attr="data-busca=${#strings.toLowerCase(al.nome + ' ' + al.matricula)}">
+          <div class="modal-item-info">
+            <strong th:text="${al.nome}">Nome do estudante</strong>
+            <small>Matrícula: <span th:text="${al.matricula}">0000</span> · <span th:text="${al.curso}">Curso</span></small>
+          </div>
+          <div class="modal-item-acoes">
+            <a class="btn-mini-acao" th:href="@{/alunos/{id}(id=${al.id})}">Visualizar</a>
+            <a class="btn-mini-acao" th:href="@{/alunos/{id}/historico(id=${al.id})}">Histórico</a>
+            <a class="btn-mini-acao" th:href="@{/alunos/{id}/editar(id=${al.id})}">Editar</a>
+          </div>
+        </li>
+      </ul>
+
+      <p id="busca-aluno-vazio" class="estado-vazio" hidden>
+        Nenhum estudante encontrado para o termo digitado.
+      </p>
+
+      <footer class="modal-footer">
+        <a class="painel-ver-todos" th:href="@{/alunos}">Ir para tela completa de alunos →</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- SUBTELA 2 (MODAL): PANORAMA DE ATENDIMENTOS -->
+  <div id="modal-agendamentos" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-ag">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-ag">Panorama de Atendimentos</h2>
+          <p>Filtre por status para visualizar os agendamentos recentes ou agendar um novo horário.</p>
+        </div>
+        <button type="button" class="modal-fechar" data-modal-fechar aria-label="Fechar janela">×</button>
+      </header>
+
+      <div class="modal-barra-filtros">
+        <div class="filtro-status-grupo" role="group" aria-label="Filtrar atendimentos por status">
+          <button type="button" class="filtro-status-btn ativo" data-filtro-status="TODOS">Todos</button>
+          <button type="button" class="filtro-status-btn" data-filtro-status="AGENDADO">Agendados</button>
+          <button type="button" class="filtro-status-btn" data-filtro-status="REALIZADO">Realizados</button>
+          <button type="button" class="filtro-status-btn" data-filtro-status="CANCELADO">Cancelados</button>
+        </div>
+        <a class="modal-btn-primario" th:href="@{/agendamentos/novo}">+ Agendar</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(listaAgendamentosModal)}" class="estado-vazio">
+        <p>Nenhum agendamento registrado até o momento.</p>
+      </div>
+
+      <ul th:if="${!#lists.isEmpty(listaAgendamentosModal)}" id="lista-agendamentos-modal" class="modal-lista-itens">
+        <li th:each="ag : ${listaAgendamentosModal}"
+            class="modal-item-card"
+            th:attr="data-status=${ag.statusCodigo}">
+          <div class="modal-item-info">
+            <div class="modal-item-titulo-linha">
+              <strong th:text="${ag.nomeAluno}">Nome do estudante</strong>
+              <span class="status-tag"
+                    th:classappend="${'tag-' + #strings.toLowerCase(ag.statusCodigo)}"
+                    th:text="${ag.statusLabel}">Agendado</span>
+            </div>
+            <small>
+              <span th:text="${ag.dataFormatada}">30/11/2026</span>
+              <span th:if="${!#strings.isEmpty(ag.horario)}"> · <span th:text="${ag.horario}">08:00</span></span>
+              · <span th:text="${ag.modalidade}">Presencial</span>
+            </small>
+          </div>
+          <div class="modal-item-acoes">
+            <a class="btn-mini-acao" th:href="@{/agendamentos/{id}(id=${ag.id})}">Detalhes</a>
+          </div>
+        </li>
+      </ul>
+
+      <p id="filtro-ag-vazio" class="estado-vazio" hidden>
+        Nenhum atendimento encontrado com este status.
+      </p>
+
+      <footer class="modal-footer">
+        <a class="painel-ver-todos" th:href="@{/atendimentos}">Abrir agenda completa →</a>
+      </footer>
+    </div>
+  </div>
+
+  <!-- SUBTELA 3 (MODAL): DETALHAMENTO DOS DOCUMENTOS PEDAGÓGICOS -->
+  <div id="modal-documentos" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-docs">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-docs">Documentos Pedagógicos</h2>
+          <p>Visão detalhada e acesso direto aos 6 tipos de documentos da CLAI.</p>
+        </div>
+        <button type="button" class="modal-fechar" data-modal-fechar aria-label="Fechar janela">×</button>
+      </header>
+
+      <div class="docs-modal-grid">
+        <div class="doc-mini-card doc-amber">
+          <div class="doc-mini-topo">
+            <span>Estudo de Caso</span>
+            <strong th:text="${totalEstudosCaso}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/estudos-de-caso}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/estudos-de-caso/novo}">+ Novo</a>
+          </div>
+        </div>
+
+        <div class="doc-mini-card doc-roxo">
+          <div class="doc-mini-topo">
+            <span>PEI</span>
+            <strong th:text="${totalPeis}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/peis}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/peis/novo}">+ Novo</a>
+          </div>
+        </div>
+
+        <div class="doc-mini-card doc-teal">
+          <div class="doc-mini-topo">
+            <span>PEA</span>
+            <strong th:text="${totalPeas}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/peas}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/peas/novo}">+ Novo</a>
+          </div>
+        </div>
+
+        <div class="doc-mini-card doc-indigo">
+          <div class="doc-mini-topo">
+            <span>RAI</span>
+            <strong th:text="${totalRais}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/rais}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/rais/novo}">+ Novo</a>
+          </div>
+        </div>
+
+        <div class="doc-mini-card doc-azul">
+          <div class="doc-mini-topo">
+            <span>Plano de Ação</span>
+            <strong th:text="${totalPlanosAcao}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/planos-acao}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/planos-acao/novo}">+ Novo</a>
+          </div>
+        </div>
+
+        <div class="doc-mini-card doc-verde">
+          <div class="doc-mini-topo">
+            <span>Relatório de Observação</span>
+            <strong th:text="${totalRelatoriosObs}">0</strong>
+          </div>
+          <div class="doc-mini-acoes">
+            <a th:href="@{/relatorios-observacao}">Listar</a>
+            <a class="doc-btn-novo" th:href="@{/relatorios-observacao/novo}">+ Novo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTELA 4 (MODAL): ATENÇÃO PRIORITÁRIA E PENDÊNCIAS -->
+  <div id="modal-pendencias" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-pend">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-pend">Atenção Prioritária</h2>
+          <p>Estudantes sem Plano Educacional Individualizado (PEI) e retornos de acompanhamento próximos.</p>
+        </div>
+        <button type="button" class="modal-fechar" data-modal-fechar aria-label="Fechar janela">×</button>
+      </header>
+
+      <div class="pendencias-secoes">
+        <section class="pendencia-bloco">
+          <h3>
+            Alunos sem PEI cadastrado
+            <span class="badge-contagem-alerta" th:text="${alunosSemPei}">0</span>
+          </h3>
+
+          <p th:if="${#lists.isEmpty(listaAlunosSemPei)}" class="pendencia-ok">
+            Todos os estudantes cadastrados já possuem PEI vinculado.
+          </p>
+
+          <ul th:if="${!#lists.isEmpty(listaAlunosSemPei)}" class="pendencia-lista">
+            <li th:each="al : ${listaAlunosSemPei}" class="pendencia-item">
+              <div class="pendencia-item-info">
+                <strong th:text="${al.nome}">Nome do estudante</strong>
+                <small>Matrícula: <span th:text="${al.matricula}">000</span> · <span th:text="${al.curso}">Curso</span></small>
+              </div>
+              <a class="btn-acao-pendencia" th:href="@{/peis/novo(alunoId=${al.alunoId})}">
+                Elaborar PEI →
+              </a>
+            </li>
+          </ul>
+        </section>
+
+        <section class="pendencia-bloco">
+          <h3>
+            Retornos de acompanhamento próximos ou vencidos
+            <span class="badge-contagem-alerta" th:text="${retornosProximosOuVencidos}">0</span>
+          </h3>
+
+          <p th:if="${#lists.isEmpty(listaRetornosProximos)}" class="pendencia-ok">
+            Nenhum retorno de acompanhamento pendente para os próximos 7 dias.
+          </p>
+
+          <ul th:if="${!#lists.isEmpty(listaRetornosProximos)}" class="pendencia-lista">
+            <li th:each="ret : ${listaRetornosProximos}" class="pendencia-item">
+              <div class="pendencia-item-info">
+                <strong th:text="${ret.nomeAluno}">Nome do estudante</strong>
+                <small>
+                  <span th:text="${ret.tituloAtendimento}">Atendimento</span> ·
+                  Previsto para <strong th:text="${ret.dataPrevista}">01/12/2026</strong>
+                  <span th:if="${ret.atrasado}" class="tag-vencido">Vencido</span>
+                </small>
+              </div>
+              <a class="btn-acao-pendencia btn-secundario-pend" th:href="@{/relatorios-atendimento/{id}(id=${ret.relatorioId})}">
+                Abrir relatório →
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script th:inline="javascript">
+    (function () {
+      // 1. Saudação dinâmica pelo horário
+      const hora = new Date().getHours();
+      let saudacao = "Boa noite, Equipe CLAI";
+      if (hora >= 5 && hora < 12) {
+        saudacao = "Bom dia, Equipe CLAI";
+      } else if (hora >= 12 && hora < 18) {
+        saudacao = "Boa tarde, Equipe CLAI";
+      }
+      const elSaudacao = document.getElementById("saudacao-dinamica");
+      if (elSaudacao) {
+        elSaudacao.textContent = saudacao;
+      }
+
+      // 2. Controle das Subtelas (Modais)
+      document.querySelectorAll("[data-modal-abrir]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-modal-abrir");
+          const modal = document.getElementById(id);
+          if (modal) {
+            modal.hidden = false;
+            modal.setAttribute("aria-hidden", "false");
+            const inputBusca = modal.querySelector("input[type='search']");
+            if (inputBusca) {
+              setTimeout(() => inputBusca.focus(), 50);
+            }
+          }
+        });
+      });
+
+      document.querySelectorAll("[data-modal-fechar]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const modal = btn.closest(".modal-overlay");
+          if (modal) {
+            modal.hidden = true;
+            modal.setAttribute("aria-hidden", "true");
+          }
+        });
+      });
+
+      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+        overlay.addEventListener("click", (e) => {
+          if (e.target === overlay) {
+            overlay.hidden = true;
+            overlay.setAttribute("aria-hidden", "true");
+          }
+        });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          document.querySelectorAll(".modal-overlay:not([hidden])").forEach((m) => {
+            m.hidden = true;
+            m.setAttribute("aria-hidden", "true");
+          });
+        }
+      });
+
+      // 3. Busca instantânea no Modal de Alunos (Nome ou Matrícula)
+      const inputBuscaAluno = document.getElementById("busca-aluno-modal");
+      const listaAlunosModal = document.getElementById("lista-alunos-modal");
+      const msgBuscaAlunoVazio = document.getElementById("busca-aluno-vazio");
+
+      if (inputBuscaAluno && listaAlunosModal) {
+        inputBuscaAluno.addEventListener("input", () => {
+          const termo = inputBuscaAluno.value.trim().toLowerCase();
+          const itens = listaAlunosModal.querySelectorAll(".modal-item-card");
+          let visiveis = 0;
+
+          itens.forEach((item) => {
+            const texto = item.getAttribute("data-busca") || "";
+            const combina = termo === "" || texto.includes(termo);
+            item.hidden = !combina;
+            if (combina) visiveis++;
+          });
+
+          if (msgBuscaAlunoVazio) {
+            msgBuscaAlunoVazio.hidden = visiveis > 0;
+          }
+        });
+      }
+
+      // 4. Filtro rápido de status no Modal de Agendamentos
+      const botoesFiltroStatus = document.querySelectorAll("[data-filtro-status]");
+      const listaAgModal = document.getElementById("lista-agendamentos-modal");
+      const msgFiltroAgVazio = document.getElementById("filtro-ag-vazio");
+
+      if (botoesFiltroStatus.length > 0 && listaAgModal) {
+        botoesFiltroStatus.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            botoesFiltroStatus.forEach((b) => b.classList.remove("ativo"));
+            btn.classList.add("ativo");
+
+            const statusAlvo = btn.getAttribute("data-filtro-status");
+            const itens = listaAgModal.querySelectorAll(".modal-item-card");
+            let visiveis = 0;
+
+            itens.forEach((item) => {
+              const st = item.getAttribute("data-status") || "";
+              const combina = statusAlvo === "TODOS" || st === statusAlvo;
+              item.hidden = !combina;
+              if (combina) visiveis++;
+            });
+
+            if (msgFiltroAgVazio) {
+              msgFiltroAgVazio.hidden = visiveis > 0;
+            }
+          });
+        });
+      }
+
+      // 5. Analisador Gráfico Dinâmico
+      const datasets = {
+        cursos: /*[[${chartAlunosPorCurso}]]*/ {},
+        motivos: /*[[${chartMotivosBusca}]]*/ {},
+        documentos: /*[[${chartDocumentosPorTipo}]]*/ {},
+        modalidades: /*[[${chartAtendimentosModalidade}]]*/ {},
+        tipos: /*[[${chartAtendimentosTipo}]]*/ {}
+      };
+
+      const paleta = [
+        "#2563eb", "#16a34a", "#7c3aed", "#ea580c",
+        "#0891b2", "#dc2626", "#ca8a04", "#4f46e5"
+      ];
+
+      const seletorMetrica = document.getElementById("seletor-metrica");
+      const botoesTipo = document.querySelectorAll(".chart-tipo-btn");
+      const container = document.getElementById("chart-container");
+      let tipoAtual = "pizza";
+
+      function escaparHtml(texto) {
+        const div = document.createElement("div");
+        div.textContent = texto;
+        return div.innerHTML;
+      }
+
+      function renderizarGrafico() {
+        const chave = seletorMetrica.value;
+        const mapa = datasets[chave] || {};
+        const entradas = Object.entries(mapa);
+        const total = entradas.reduce((acc, [, v]) => acc + Number(v || 0), 0);
+
+        if (entradas.length === 0 || total === 0) {
+          container.innerHTML =
+            '<div class="estado-vazio"><p>Ainda não há dados suficientes cadastrados para esta categoria.</p></div>';
+          return;
+        }
+
+        if (tipoAtual === "coluna") {
+          const maxValor = Math.max(...entradas.map(([, v]) => Number(v || 0)), 1);
+          const colunasHtml = entradas.map(([label, valor], idx) => {
+            const num = Number(valor || 0);
+            const pct = num > 0 ? Math.max(Math.round((num / maxValor) * 100), 8) : 0;
+            const cor = paleta[idx % paleta.length];
+            return `
+              <div class="coluna-item" title="${escaparHtml(label)}: ${num}">
+                <strong class="coluna-valor">${num}</strong>
+                <div class="coluna-trilho">
+                  <div class="coluna-preenchimento" style="height: ${pct}%; background-color: ${cor};"></div>
+                </div>
+                <span class="coluna-label">${escaparHtml(label)}</span>
+              </div>
+            `;
+          }).join("");
+
+          container.innerHTML = `<div class="colunas-grid">${colunasHtml}</div>`;
+          return;
+        }
+
+        const raio = 54;
+        const circunferencia = 2 * Math.PI * raio;
+        let offsetAcumulado = 0;
+
+        const fatiasSvg = entradas.map(([label, valor], idx) => {
+          const num = Number(valor || 0);
+          if (num <= 0) return "";
+          const fracao = num / total;
+          const comprimento = fracao * circunferencia;
+          const cor = paleta[idx % paleta.length];
+          const circulo = `
+            <circle
+              cx="70" cy="70" r="${raio}"
+              fill="transparent"
+              stroke="${cor}"
+              stroke-width="24"
+              stroke-dasharray="${comprimento} ${circunferencia - comprimento}"
+              stroke-dashoffset="${-offsetAcumulado}"
+              transform="rotate(-90 70 70)">
+              <title>${escaparHtml(label)}: ${num}</title>
+            </circle>
+          `;
+          offsetAcumulado += comprimento;
+          return circulo;
+        }).join("");
+
+        const legendaHtml = entradas.map(([label, valor], idx) => {
+          const num = Number(valor || 0);
+          const pct = Math.round((num / total) * 100);
+          const cor = paleta[idx % paleta.length];
+          return `
+            <li class="pizza-legenda-item">
+              <span class="legenda-cor" style="background-color: ${cor};"></span>
+              <span class="legenda-nome" title="${escaparHtml(label)}">${escaparHtml(label)}</span>
+              <strong class="legenda-valor">${num} (${pct}%)</strong>
+            </li>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="pizza-layout">
+            <div class="pizza-svg-box">
+              <svg viewBox="0 0 140 140" width="148" height="148" aria-label="Gráfico de distribuição">
+                <circle cx="70" cy="70" r="${raio}" fill="transparent" stroke="#f1f5f9" stroke-width="24"></circle>
+                ${fatiasSvg}
+              </svg>
+              <div class="pizza-centro">
+                <strong>${total}</strong>
+                <span>Total</span>
+              </div>
+            </div>
+            <ul class="pizza-legenda">${legendaHtml}</ul>
+          </div>
+        `;
+      }
+
+      seletorMetrica.addEventListener("change", renderizarGrafico);
+      botoesTipo.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          botoesTipo.forEach((b) => b.classList.remove("ativo"));
+          btn.classList.add("ativo");
+          tipoAtual = btn.dataset.tipo;
+          renderizarGrafico();
+        });
+      });
+
+      renderizarGrafico();
+    })();
+  </script>
+  <script>
+    (function () {
+      const chipsHist = document.querySelectorAll('[data-filtro-hist]');
+      const inputHist = document.getElementById('busca-historico-input');
+      const itensHist = document.querySelectorAll('.item-historico-filtro');
+      let catHistAtual = 'TODOS';
+
+      function filtrarHistorico() {
+        const termo = inputHist ? inputHist.value.trim().toLowerCase() : '';
+        itensHist.forEach((item) => {
+          const tipo = item.getAttribute('data-tipo') || '';
+          const texto = item.getAttribute('data-texto') || '';
+          const bateTexto = !termo || texto.includes(termo);
+          let bateCat = true;
+          if (catHistAtual === 'ATENDIMENTOS') {
+            bateCat = ['agendamento', 'realizado', 'cancelado', 'relatorio'].includes(tipo);
+          } else if (catHistAtual === 'DOCUMENTOS') {
+            bateCat = ['estudo', 'pei', 'pea', 'rai', 'plano', 'observacao'].includes(tipo);
+          } else if (catHistAtual === 'ESTUDANTES') {
+            bateCat = tipo === 'aluno';
+          }
+          item.style.display = (bateTexto && bateCat) ? '' : 'none';
+        });
+      }
+
+      chipsHist.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chipsHist.forEach((c) => c.classList.remove('ativo'));
+          chip.classList.add('ativo');
+          catHistAtual = chip.getAttribute('data-filtro-hist') || 'TODOS';
+          filtrarHistorico();
+        });
+      });
+
+      if (inputHist) {
+        inputHist.addEventListener('input', filtrarHistorico);
+      }
+      // Alternar campos Mês / Semestre no modal de Relatório do Período
+      const selPeriodicidade = document.getElementById('rel-periodicidade');
+      const campoMes = document.getElementById('campo-rel-mes');
+      const campoSemestre = document.getElementById('campo-rel-semestre');
+      if (selPeriodicidade && campoMes && campoSemestre) {
+        selPeriodicidade.addEventListener('change', () => {
+          const val = selPeriodicidade.value;
+          campoMes.hidden = val !== 'MENSAL';
+          campoSemestre.hidden = val !== 'SEMESTRAL';
+        });
+      }
+    })();
+  </script>
+
+  
+    <!-- SUBTELA MODAL: EQUIPE CLAI & REDE INSTITUCIONAL -->
+  <div id="modal-equipe-clai" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-equipe">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-equipe">Equipe CLAI e Rede Institucional</h2>
+          <p>Presença em tempo real, status de atendimento e registro de último acesso.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+
+      <div class="modal-corpo" style="display:grid;gap:1.15rem;">
+        <div>
+          <h3 style="margin:0 0 0.55rem 0;font-size:0.96rem;color:#14532d;">Servidores CLAI</h3>
+          <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.55rem;">
+            <li th:each="m : ${equipeClai}" th:style="'padding:0.75rem 0.9rem;border:1px solid #cbd5e1;border-left:4px solid ' + ${m.borderColor} + ';border-radius:8px;background:#f8fafc;'">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <strong th:text="${m.nome}">Servidor</strong>
+                <span th:style="'font-size:0.74rem;font-weight:700;padding:0.18rem 0.6rem;border-radius:999px;background:' + ${m.badgeBg} + ';color:' + ${m.badgeColor} + ';'" th:text="${m.status}">● Online</span>
+              </div>
+              <div style="font-size:0.84rem;color:#475569;margin-top:0.2rem;" th:text="${m.cargo}">Cargo</div>
+              <div th:if="${m.online != 'true'}" style="font-size:0.76rem;color:#64748b;margin-top:0.2rem;">Último acesso: <strong th:text="${m.ultimoAcesso}">—</strong></div>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Coordenadores de Curso (<span th:text="${#lists.size(coordenadoresCurso)}">0</span>)</h3>
+          <p th:if="${#lists.isEmpty(coordenadoresCurso)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum coordenador de curso definido.</p>
+          <ul th:if="${!#lists.isEmpty(coordenadoresCurso)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.45rem;">
+            <li th:each="c : ${coordenadoresCurso}" style="padding:0.65rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong th:text="${c.nome}">Coord</strong> · <small style="color:#475569;" th:text="${c.cargo}">Curso</small>
+                <div style="margin-top:0.25rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span th:style="'font-size:0.72rem;font-weight:700;padding:0.12rem 0.52rem;border-radius:999px;background:' + ${c.badgeBg} + ';color:' + ${c.badgeColor} + ';'" th:text="${c.status}">● Offline</span>
+                  <small th:if="${c.online != 'true'}" style="font-size:0.73rem;color:#64748b;">Último acesso: <strong th:text="${c.ultimoAcesso}">—</strong></small>
+                </div>
+              </div>
+              <form th:action="@{/visao-geral/equipe/{id}/remover-coordenador(id=${c.id})}" method="post" style="margin:0;">
+                <button type="submit" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:0.25rem 0.6rem;font-size:0.76rem;font-weight:600;cursor:pointer;">Remover coordenação</button>
+              </form>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Docentes / Professores (<span th:text="${#lists.size(docentesRede)}">0</span>)</h3>
+          <p th:if="${#lists.isEmpty(docentesRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum docente cadastrado.</p>
+          <ul th:if="${!#lists.isEmpty(docentesRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
+            <li th:each="d : ${docentesRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong th:text="${d.nome}">Docente</strong> · <small style="color:#475569;" th:text="${d.cargo}">Área</small>
+                <div th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></div>
+              </div>
+              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Médicos e Especialistas (<span th:text="${#lists.size(especialistasRede)}">0</span>)</h3>
+          <p th:if="${#lists.isEmpty(especialistasRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum especialista cadastrado.</p>
+          <ul th:if="${!#lists.isEmpty(especialistasRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
+            <li th:each="esp : ${especialistasRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong th:text="${esp.nome}">Especialista</strong> · <small style="color:#475569;" th:text="${esp.cargo}">Especialidade</small>
+                <div th:if="${esp.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${esp.ultimoAcesso}">—</strong></div>
+              </div>
+              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${esp.badgeBg} + ';color:' + ${esp.badgeColor} + ';'" th:text="${esp.status}">● Offline</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBTELA MODAL: GERENCIAR ACESSOS (SOMENTE PENDENTES: DEFERIR / INDEFERIR + VER MAIS) -->
+  <div id="modal-gerenciar-acessos" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-acessos">
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2 id="titulo-modal-acessos">Gerenciar Solicitações Pendentes (<span th:text="${#lists.size(solicitacoesPendentes)}">0</span>)</h2>
+          <p>Defira a conta (liberando o acesso e vinculando o aluno ao sistema) ou indefira informando o motivo.</p>
+        </div>
+        <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(solicitacoesPendentes)}" style="padding:1.25rem;text-align:center;color:#64748b;">
+          Nenhuma solicitação pendente no momento.
+        </div>
+
+        <div th:each="sol : ${solicitacoesPendentes}" style="border:1px solid #cbd5e1;border-radius:10px;padding:0.95rem;margin-bottom:0.9rem;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;flex-wrap:wrap;">
+            <div>
+              <strong th:text="${sol.nome}" style="font-size:1rem;">Nome</strong>
+              <span style="font-size:0.75rem;font-weight:700;padding:0.15rem 0.55rem;border-radius:999px;background:#e0f2fe;color:#0369a1;margin-left:0.4rem;" th:text="${sol.tipoVinculo}">ALUNO</span>
+              <div style="font-size:0.84rem;color:#475569;margin-top:0.25rem;">
+                <span th:text="${sol.login}">email</span>
+                <span th:if="${sol.telefone != null and !#strings.isEmpty(sol.telefone)}"> · Tel.: <span th:text="${sol.telefone}">tel</span></span>
+              </div>
+            </div>
+
+            <form th:action="@{/visao-geral/acessos/{id}/deferir(id=${sol.id})}" method="post" style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem;margin:0;">
+              <div th:if="${sol.tipoVinculo == 'DOCENTE'}" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;font-size:0.8rem;background:#fff;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:7px;">
+                <label style="display:flex;align-items:center;gap:0.3rem;cursor:pointer;font-weight:600;color:#0f172a;">
+                  <input type="checkbox" name="definirCoordenador" value="true" />
+                  Definir como Coordenador de Curso
+                </label>
+                <select name="cursoCoordenado" style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:5px;font-size:0.78rem;">
+                  <option value="">Selecione o curso...</option>
+                  <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+                  <option value="Engenharia Civil">Engenharia Civil</option>
+                  <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                  <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+                  <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado ao Ensino Médio</option>
+                  <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+                  <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado ao Ensino Médio</option>
+                  <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+                  <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado ao Ensino Médio</option>
+                  <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+                  <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)</option>
+                </select>
+              </div>
+              <div th:if="${sol.tipoVinculo == 'ALUNO'}" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;font-size:0.8rem;background:#fff;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:7px;">
+                <label style="font-weight:600;color:#0f172a;">Referência CLAI:</label>
+                <select name="profissionalReferenciaId" style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:5px;font-size:0.78rem;">
+                  <option value="">Definir depois na triagem</option>
+                  <option th:each="srv : ${equipeClai}" th:value="${srv.id}" th:text="${srv.nome}" th:selected="${usuarioLogado != null and srv.id == usuarioLogado.id}">Servidor</option>
+                </select>
+              </div>
+              <button type="submit" style="background:#15803d;color:#fff;border:none;border-radius:7px;padding:0.45rem 0.95rem;font-weight:600;cursor:pointer;">Deferir</button>
+            </form>
+          </div>
+
+          <details style="margin-top:0.65rem;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:0.55rem 0.75rem;">
+            <summary style="cursor:pointer;font-weight:600;font-size:0.84rem;color:#0f172a;">Ver mais</summary>
+            <div style="margin-top:0.55rem;font-size:0.83rem;color:#334155;display:grid;gap:0.3rem;">
+              <div th:if="${sol.matriculaSiape != null and !#strings.isEmpty(sol.matriculaSiape)}"><strong>Matrícula / Registro:</strong> <span th:text="${sol.matriculaSiape}">—</span></div>
+              <div th:if="${sol.cargo != null and !#strings.isEmpty(sol.cargo)}"><strong>Função / Área / Especialidade:</strong> <span th:text="${sol.cargo}">—</span></div>
+              <div th:if="${sol.cpfAluno != null and !#strings.isEmpty(sol.cpfAluno)}"><strong>CPF:</strong> <span th:text="${sol.cpfAluno}">—</span></div>
+              <div th:if="${sol.cursoAluno != null and !#strings.isEmpty(sol.cursoAluno)}"><strong>Curso (Estudante):</strong> <span th:text="${sol.cursoAluno}">—</span> (<span th:text="${sol.periodoIngressoAluno}">—</span> / <span th:text="${sol.periodoLetivoAluno}">—</span>)</div>
+              <div th:if="${sol.motivoBuscaClai != null and !#strings.isEmpty(sol.motivoBuscaClai)}"><strong>O que faz buscar a CLAI:</strong> <span th:text="${sol.motivoBuscaClai}">—</span></div>
+              <div th:if="${sol.nomeResponsavelAluno != null and !#strings.isEmpty(sol.nomeResponsavelAluno)}"><strong>Responsável:</strong> <span th:text="${sol.nomeResponsavelAluno}">—</span> (<span th:text="${sol.parentescoResponsavelAluno}">—</span>) · <span th:text="${sol.telefoneResponsavelAluno}">—</span></div>
+            </div>
+          </details>
+
+          <form th:action="@{/visao-geral/acessos/{id}/indeferir(id=${sol.id})}" method="post" style="margin-top:0.65rem;display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <input type="text" name="motivo" placeholder="Motivo do indeferimento..." required style="flex:1;min-width:200px;padding:0.4rem 0.65rem;border:1px solid #cbd5e1;border-radius:7px;font-size:0.84rem;" />
+            <button type="submit" style="background:#b91c1c;color:#fff;border:none;border-radius:7px;padding:0.42rem 0.85rem;font-weight:600;cursor:pointer;">Indeferir</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.addEventListener("click", function (ev) {
+        const btnFechar = ev.target.closest("[data-modal-fechar], .modal-fechar, .modal-btn-voltar");
+        if (btnFechar) {
+          const modal = btnFechar.closest(".modal-overlay");
+          if (modal) {
+            modal.hidden = true;
+            modal.setAttribute("aria-hidden", "true");
+            document.body.style.overflow = "";
+          }
+          return;
+        }
+        if (ev.target.classList && ev.target.classList.contains("modal-overlay")) {
+          ev.target.hidden = true;
+          ev.target.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          document.querySelectorAll(".modal-overlay:not([hidden])").forEach(function (m) {
+            m.hidden = true;
+            m.setAttribute("aria-hidden", "true");
+          });
+          document.body.style.overflow = "";
+        }
+      });
+    })();
+  </script>
+</body>
 </html>

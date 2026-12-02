@@ -99,7 +99,20 @@
 
             <div class="campo">
               <label for="curso">Curso:</label>
-              <input type="text" id="curso" th:field="*{matricula.curso}" />
+              <select id="curso" th:field="*{matricula.curso}" required>
+                <option value="">Selecione o curso...</option>
+                <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+                <option value="Engenharia Civil">Engenharia Civil</option>
+                <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+                <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado ao Ensino Médio</option>
+                <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+                <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado ao Ensino Médio</option>
+                <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+                <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado ao Ensino Médio</option>
+                <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+                <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)</option>
+              </select>
             </div>
 
             <div class="campo">
@@ -122,6 +135,20 @@
                 placeholder="Ex.: 2026.2"
                 required
               />
+            </div>
+
+
+            <div class="campo">
+              <label for="motivoBuscaClai">O que faz o estudante buscar a CLAI?</label>
+              <select id="motivoBuscaClai" th:field="*{motivoBuscaClai}">
+                <option value="">Selecione uma opção...</option>
+                <option value="Acolhimento psicossocial e escuta">Acolhimento psicossocial e escuta</option>
+                <option value="Adaptação pedagógica ou curricular (PEI / PEA)">Adaptação pedagógica ou curricular (PEI / PEA)</option>
+                <option value="Recursos de acessibilidade ou tecnologia assistiva">Recursos de acessibilidade ou tecnologia assistiva</option>
+                <option value="Orientação educacional e organização de estudos">Orientação educacional e organização de estudos</option>
+                <option value="Acompanhamento de condição de saúde ou neurodivergência">Acompanhamento de condição de saúde ou neurodivergência</option>
+                <option value="Outro motivo">Outro motivo</option>
+              </select>
             </div>
           </fieldset>
 

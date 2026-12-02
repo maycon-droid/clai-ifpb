@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
     <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
+    <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
 </head>
 
 <body>
@@ -130,5 +131,17 @@
 
 </div>
 
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var inputResp = document.getElementById("profissionalResponsavel");
+    var nomeLogado = /*[[${usuarioLogadoNome}]]*/ "";
+    if (inputResp && nomeLogado && !inputResp.value.trim()) {
+      inputResp.value = nomeLogado;
+    }
+  });
+</script>
+
+<script th:src="@{/js/seletor-aluno-busca.js}"></script>
 </body>
 </html>

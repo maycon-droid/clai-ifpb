@@ -27,6 +27,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/planos-acao")
 public class PlanoAcaoController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private static final String VIEW_LISTA = "planos-acao/lista-planos-acao";
     private static final String VIEW_DETALHES = "planos-acao/detalhes-plano-acao";
@@ -62,6 +63,7 @@ public class PlanoAcaoController {
     @GetMapping("/{id}")
     public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("planos-acao", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         PlanoAcao plano = planoAcaoService.buscarPorId(id);
 
         model.addAttribute("plano", plano);
@@ -79,7 +81,7 @@ public class PlanoAcaoController {
         plano.setAlunoId(alunoId);
 
         model.addAttribute("plano", plano);
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
         return VIEW_FORMULARIO;
     }
 
@@ -98,7 +100,7 @@ public class PlanoAcaoController {
             }
         }
 
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
         return VIEW_FORMULARIO;
     }
 

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início — CLAI IFPB</title>
+  <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <link rel="stylesheet" th:href="@{/css/inicio.css?v=9}" />
+</head>
+<body>
+  <div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="container">
+      <div class="estacao-wrapper">
+
+        <header class="estacao-topo">
+          <h1>Início</h1>
+          <p>Central de Acompanhamento e Inclusão — CLAI</p>
+        </header>
+
+        <!-- 1. BANNER NO MESMO ESTILO DA VISÃO GERAL -->
+        <section class="welcome-banner-suave" aria-label="Boas-vindas">
+          <div class="welcome-banner-inner">
+            <div class="welcome-suave-decoracao" aria-hidden="true">
+              <span class="banner-orb orb-1"></span>
+              <span class="banner-orb orb-2"></span>
+              <svg class="banner-formas-svg" viewBox="0 0 420 150" fill="none" preserveAspectRatio="xMaxYMid slice">
+                <path d="M90 155 C 165 95, 240 125, 325 45 C 365 10, 405 18, 435 -5" stroke="#2563eb" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M135 160 C 205 110, 275 135, 355 62 C 390 30, 415 35, 440 15" stroke="#3b82f6" stroke-opacity="0.11" stroke-width="1.2" stroke-dasharray="5 5" stroke-linecap="round"/>
+                <circle cx="245" cy="44" r="22" stroke="#2563eb" stroke-opacity="0.14" stroke-width="1.4"/>
+                <circle cx="245" cy="44" r="11" stroke="#2563eb" stroke-opacity="0.1" stroke-width="1.2"/>
+                <rect x="176" y="74" width="14" height="14" rx="3" transform="rotate(24 176 74)" stroke="#1d4ed8" stroke-opacity="0.15" stroke-width="1.4"/>
+                <path d="M292 98 L314 84" stroke="#2563eb" stroke-opacity="0.18" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M298 106 L312 97" stroke="#2563eb" stroke-opacity="0.12" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="welcome-suave-conteudo">
+              <div>
+                <form th:action="@{/inicio/status-presenca}" method="post" style="margin:0;">
+                  <select name="statusPresenca" onchange="this.form.submit()" class="status-pill-suave" th:classappend="'st-' + ${statusPresencaAtual}">
+                    <option value="DISPONIVEL" th:selected="${statusPresencaAtual == 'DISPONIVEL'}">● Online · Disponível</option>
+                    <option value="EM_ATENDIMENTO" th:selected="${statusPresencaAtual == 'EM_ATENDIMENTO'}">● Em atendimento</option>
+                    <option value="EM_REUNIAO" th:selected="${statusPresencaAtual == 'EM_REUNIAO'}">● Em reunião</option>
+                    <option value="AUSENTE" th:selected="${statusPresencaAtual == 'AUSENTE'}">● Ausente</option>
+                  </select>
+                </form>
+              </div>
+              <h2><span th:text="${saudacao}">Bom dia</span>, <span th:text="${nomeCompleto}">Arthur Feitosa</span>!</h2>
+              <p>💼 <strong th:text="${usuarioLogadoCargo}">Equipe CLAI</strong> · Matrícula: <strong th:text="${matriculaSuap}">—</strong></p>
+              <div class="banner-rodape-info">
+                <span>✨ Vamos fazer a diferença na inclusão!</span>
+              </div>
+            </div>
+
+            <div class="welcome-suave-direita">
+              <span class="welcome-suave-data">
+                <img th:src="@{/icons/calendar-clock.svg}" alt="" width="14" height="14" />
+                <span th:text="${dataExtenso}">1 de dezembro de 2026</span>
+              </span>
+              <div class="seu-dia-card-suave">
+                <strong>✨ Seu dia hoje</strong>
+                <div class="seu-dia-linha">📅 <span th:text="${#lists.size(agendaDiaria) + ' atendimento(s)'}">0 atendimentos</span></div>
+                <div class="seu-dia-linha">⏰ <span th:text="${totalPendencias + ' pendência(s) na carteira'}">0 pendências</span></div>
+                <div class="seu-dia-linha">📋 <span th:text="${#lists.size(solicitacoesPendentes) + ' solicitação(ões) aguardando'}">0 solicitações</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. QUATRO CARDS KPI (ESTUDANTES ACOMPANHADOS EM 1º LUGAR) -->
+        <section class="kpis-grid" aria-label="Resumo operacional">
+          <div class="kpi-v-card kpi-verde-card">
+            <div class="kpi-v-head">
+              <span class="kpi-v-ico bg-ico-verde">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span>Estudantes Acompanhados</span>
+            </div>
+            <div class="kpi-v-meio">
+              <div class="kpi-v-valor"><span th:text="${totalMinhaCarteira}">0</span><small>ativos</small></div>
+              <button type="button" class="kpi-seta-btn" data-modal-abrir="modal-minha-carteira" title="Abrir carteira">→</button>
+            </div>
+            <div class="kpi-barra"><span style="width:72%;background:#16a34a;"></span></div>
+            <div class="kpi-compartilhado-cinza">Acesso compartilhado: <span th:text="${totalCompartilhados}">0</span></div>
+          </div>
+
+          <div class="kpi-v-card">
+            <div class="kpi-v-head">
+              <span class="kpi-v-ico bg-ico-azul">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span>Meus Atendimentos</span>
+            </div>
+            <div class="kpi-v-meio">
+              <div class="kpi-v-valor"><span th:text="${atendimentosMes}">0</span><small>no mês</small></div>
+              <button type="button" class="kpi-seta-btn" data-modal-abrir="modal-meus-atendimentos" title="Ver atendimentos">→</button>
+            </div>
+            <div class="kpi-barra"><span style="width:65%;background:#2563eb;"></span></div>
+            <div class="kpi-v-rodape"><span th:text="${countFinalizados}">0</span> realizados · <span th:text="${countAgendados}">0</span> agendados</div>
+          </div>
+
+          <div class="kpi-v-card kpi-amber-bg">
+            <div class="kpi-v-head">
+              <span class="kpi-v-ico bg-ico-amber">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </span>
+              <span>Alertas &amp; Retornos Próximos</span>
+            </div>
+            <div class="kpi-v-meio">
+              <div class="kpi-v-valor"><span th:text="${totalPendencias}">0</span><small>ações</small></div>
+              <button type="button" class="kpi-seta-btn" data-modal-abrir="modal-alertas-inicio" title="Ver alertas">→</button>
+            </div>
+            <div class="kpi-barra"><span style="width:45%;background:#ea580c;"></span></div>
+            <div class="kpi-v-rodape">Pendências e PEIs a elaborar</div>
+          </div>
+
+          <div class="kpi-v-card kpi-roxo-card">
+            <div class="kpi-v-head">
+              <span class="kpi-v-ico bg-ico-roxo">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              </span>
+              <span>Documentos Produzidos</span>
+            </div>
+            <div class="kpi-v-meio">
+              <div class="kpi-v-valor"><span th:text="${totalDocumentosCarteira}">0</span><small>no período</small></div>
+              <button type="button" class="kpi-seta-btn" data-modal-abrir="modal-docs-carteira" title="Ver documentos">→</button>
+            </div>
+            <div class="kpi-barra"><span style="width:80%;background:#7c3aed;"></span></div>
+            <div class="kpi-v-rodape">PEI, PEA, RAI, Estudo e Planos</div>
+          </div>
+        </section>
+
+        <!-- 3. ACESSO RÁPIDO: 7 CARDS EM LINHA COM O ESTILO VISUAL DA REFERÊNCIA -->
+        <section class="acesso-rapido-wrap" aria-labelledby="titulo-acessos">
+          <h2 id="titulo-acessos" class="titulo-bloco">Acesso rápido</h2>
+          <div class="ar-7-grid">
+            <a class="ar-card-ref" th:href="@{/alunos/novo}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              <span>Novo Aluno</span>
+              <span class="ar-circ-seta">→</span>
+            </a>
+
+            <a class="ar-card-ref" th:href="@{/agendamentos/novo}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>
+              <span>Novo Atendimento</span>
+              <span class="ar-circ-seta">→</span>
+            </a>
+
+            <a class="ar-card-ref" th:href="@{/relatorios-atendimento}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg>
+              <span>Relatórios</span>
+              <span class="ar-circ-seta">→</span>
+            </a>
+
+            <a class="ar-card-ref" th:href="@{/estudos-de-caso}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>Estudos de Caso</span>
+              <span class="ar-circ-seta">→</span>
+            </a>
+
+            <a class="ar-card-ref" th:href="@{/peis}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+              <span>PEIs</span>
+              <span class="ar-circ-seta">→</span>
+            </a>
+
+            <button type="button" class="ar-card-ref" data-modal-abrir="modal-outros-docs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <span>Outros Documentos</span>
+              <span class="ar-circ-seta">→</span>
+            </button>
+
+            <button type="button" class="ar-card-ref" data-modal-abrir="modal-acessos-inicio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Gerir Acessos <span class="ar-badge-count" th:text="${#lists.size(solicitacoesPendentes)}">0</span></span>
+              <span class="ar-circ-seta">→</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. AGENDA (DIÁRIO PADRÃO + SEMANAL 7 DIAS) + PENDÊNCIAS PRIORITÁRIAS -->
+        <section class="grid-meio">
+          <div class="card-branco">
+            <div class="card-head-flex">
+              <h2>📅 Minha Agenda</h2>
+              <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+                <div class="toggle-agenda">
+                  <button type="button" class="btn-tg-ag ativo" data-modo-ag="diario">Diário</button>
+                  <button type="button" class="btn-tg-ag" data-modo-ag="semana">Semanal</button>
+                </div>
+                <a th:href="@{/atendamentos}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Ver agenda completa →</a>
+              </div>
+            </div>
+
+            <div id="box-agenda-diario" class="lista-diaria-box">
+              <div th:if="${#lists.isEmpty(agendaDiaria)}" class="vazio-sm">Nenhum atendimento agendado para hoje ou próximos dias.</div>
+              <div th:each="ag : ${agendaDiaria}" class="item-diario-cor">
+                <div style="display:flex;align-items:center;gap:0.65rem;">
+                  <span class="ponto-cor"></span>
+                  <div>
+                    <strong style="font-size:0.86rem;color:#0f172a;display:block;" th:text="${ag.horaInicio + ' · ' + ag.nomeAluno}">09:00 · Aluno</strong>
+                    <small style="font-size:0.75rem;color:#64748b;" th:text="${ag.data + ' · ' + ag.curso + ' · ' + ag.modalidade}">Data</small>
+                  </div>
+                </div>
+                <a th:href="@{/agendamentos/{id}(id=${ag.id})}" style="font-size:0.76rem;font-weight:700;color:#2563eb;text-decoration:none;white-space:nowrap;">Detalhes →</a>
+              </div>
+            </div>
+
+            <div id="box-agenda-semana" hidden>
+              <div class="grade-semana-7">
+                <div th:each="col : ${semanaCols}" class="col-dia-7" th:classappend="${col.hoje ? 'hoje' : ''}">
+                  <div class="col-dia-topo">
+                    <strong th:text="${col.diaCurto}">Seg</strong>
+                    <span th:text="${col.dataCurta}">01/12</span>
+                  </div>
+                  <div class="col-dia-corpo">
+                    <div th:each="ev : ${col.eventos}" class="sem-evento-item">
+                      <span class="ponto-cor"></span>
+                      <div style="min-width:0;">
+                        <strong style="display:block;font-size:0.72rem;color:#0f172a;" th:text="${ev.horaInicio}">09:00</strong>
+                        <span class="sem-evento-nome" th:text="${ev.nomeAluno}">Aluno</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="legenda-agenda">
+              <span class="legenda-item"><span class="ponto-cor"></span> Atendimento</span>
+              <span class="legenda-item"><span class="ponto-cor verde"></span> Estudo de Caso</span>
+              <span class="legenda-item"><span class="ponto-cor roxo"></span> Documento</span>
+              <span class="legenda-item"><span class="ponto-cor laranja"></span> Reunião</span>
+            </div>
+          </div>
+
+          <div class="card-pendencias-v">
+            <div class="card-head-flex">
+              <h2 style="color:#991b1b;">▲ Pendências Prioritárias</h2>
+              <span class="badge-red" th:text="${totalPendencias}">0</span>
+            </div>
+            <div th:if="${#lists.isEmpty(pendencias)}" class="vazio-sm" style="background:#fff;">Tudo em dia! Nenhuma pendência urgente.</div>
+            <a th:each="p : ${pendencias}" class="pend-row-v" th:href="@{${p.link}}">
+              <strong th:text="${p.titulo}">Pendência</strong>
+              <span class="pill-tag-red" th:text="${p.tag}">Atrasado</span>
+            </a>
+            <button type="button" th:if="${!#lists.isEmpty(pendencias)}" class="btn-red-full" style="width:100%;border:none;cursor:pointer;" data-modal-abrir="modal-alertas-inicio">Resolver agora →</button>
+          </div>
+        </section>
+
+        <!-- 5. RODAPÉ: HISTÓRICO INDIVIDUAL + CARD 4 QUADRANTE VIBRANTE -->
+        <section class="grid-rodape">
+          <div class="card-branco">
+            <div class="card-head-flex">
+              <h2>🕘 Meu Histórico Individual de Atividades</h2>
+              <button type="button" style="border:none;background:none;color:#2563eb;font-size:0.78rem;font-weight:700;cursor:pointer;" data-modal-abrir="modal-historico-indiv">Ver histórico completo →</button>
+            </div>
+            <div th:if="${#lists.isEmpty(historicoIndividual)}" class="vazio-sm">Nenhuma atividade individual registrada recentemente.</div>
+            <a th:each="h, st : ${historicoIndividual}" th:if="${st.index &lt; 4}" class="hist-row-v" th:href="@{${h.link}}">
+              <div>
+                <strong th:text="${h.titulo}">Título</strong>
+                <small th:text="${h.descricao}">Descrição</small>
+              </div>
+              <span style="font-size:0.72rem;color:#94a3b8;white-space:nowrap;" th:text="${h.dataHora}">Data</span>
+            </a>
+          </div>
+
+          <div class="card-branco">
+            <div class="card-head-flex">
+              <h2>📊 Meus Atendimentos por Situação</h2>
+            </div>
+            <div class="quadrantes-4-vivos">
+              <div class="quad-card q-azul">
+                <div class="quad-topo"><span>Agendados</span><span>🗓</span></div>
+                <div class="quad-num" th:text="${countAgendados}">0</div>
+                <div class="quad-sub">Sessões futuras</div>
+              </div>
+              <div class="quad-card q-amarelo">
+                <div class="quad-topo"><span>Pendentes</span><span>⏳</span></div>
+                <div class="quad-num" th:text="${countPendentes}">0</div>
+                <div class="quad-sub">Aguardando relatório</div>
+              </div>
+              <div class="quad-card q-verde">
+                <div class="quad-topo"><span>Finalizados</span><span>✅</span></div>
+                <div class="quad-num" th:text="${countFinalizados}">0</div>
+                <div class="quad-sub">Atendimentos concluídos</div>
+              </div>
+              <div class="quad-card q-vermelho">
+                <div class="quad-topo"><span>Cancelados</span><span>✖</span></div>
+                <div class="quad-num" th:text="${countCancelados}">0</div>
+                <div class="quad-sub">Sessões canceladas</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAIS -->
+  <div id="modal-outros-docs" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header">
+        <div>
+          <h2>Outros Documentos da CLAI</h2>
+          <p style="margin:0.2rem 0 0;font-size:0.78rem;color:#64748b;">Acesso rápido aos documentos complementares de acompanhamento e ensino.</p>
+        </div>
+        <button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+      <div class="modal-corpo">
+        <div class="outros-docs-grid">
+          <a class="outro-doc-card" th:href="@{/peas}">
+            <span class="outro-doc-ico" style="background:#ecfdf5;color:#059669;">PEA</span>
+            <div>
+              <strong style="display:block;font-size:0.86rem;">Plano de Ensino Adaptado</strong>
+              <small style="color:#64748b;font-size:0.75rem;line-height:1.3;display:block;margin-top:2px;">Adaptações curriculares por componente/disciplina com docentes.</small>
+            </div>
+          </a>
+
+          <a class="outro-doc-card" th:href="@{/rais}">
+            <span class="outro-doc-ico" style="background:#eff6ff;color:#2563eb;">RAI</span>
+            <div>
+              <strong style="display:block;font-size:0.86rem;">Relatório de Acompanhamento Individual</strong>
+              <small style="color:#64748b;font-size:0.75rem;line-height:1.3;display:block;margin-top:2px;">Evolução periódica e parecer consolidado do estudante.</small>
+            </div>
+          </a>
+
+          <a class="outro-doc-card" th:href="@{/planos-acao}">
+            <span class="outro-doc-ico" style="background:#fef3c7;color:#d97706;">PA</span>
+            <div>
+              <strong style="display:block;font-size:0.86rem;">Planos de Ação</strong>
+              <small style="color:#64748b;font-size:0.75rem;line-height:1.3;display:block;margin-top:2px;">Metas institucionais, encaminhamentos e intervenções.</small>
+            </div>
+          </a>
+
+          <a class="outro-doc-card" th:href="@{/relatorios-observacao}">
+            <span class="outro-doc-ico" style="background:#f3e8ff;color:#7c3aed;">RO</span>
+            <div>
+              <strong style="display:block;font-size:0.86rem;">Relatórios de Observação</strong>
+              <small style="color:#64748b;font-size:0.75rem;line-height:1.3;display:block;margin-top:2px;">Registros de observação em sala de aula e rotina acadêmica.</small>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-minha-carteira" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Estudantes Acompanhados</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(meusAlunosLista)}" class="vazio-sm">Nenhum estudante vinculado.</div>
+        <div th:each="al : ${meusAlunosLista}" class="modal-item">
+          <div><strong th:text="${al.nome}">Aluno</strong><div style="font-size:0.78rem;color:#64748b;" th:text="${al.curso + ' · ' + al.papel}">Curso</div></div>
+          <a th:href="@{/alunos/{id}(id=${al.id})}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Abrir Ficha →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-meus-atendimentos" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Meus Atendimentos</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(meusAtendimentosModal)}" class="vazio-sm">Nenhum atendimento registrado.</div>
+        <div th:each="at : ${meusAtendimentosModal}" class="modal-item">
+          <div><strong th:text="${at.nomeAluno}">Aluno</strong><div style="font-size:0.78rem;color:#64748b;" th:text="${at.data + ' às ' + at.horaInicio + ' · ' + at.status}">Info</div></div>
+          <a th:href="@{/agendamentos/{id}(id=${at.id})}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Visualizar →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-alertas-inicio" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Alertas &amp; Retornos Próximos</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(pendencias)}" class="vazio-sm">Nenhuma pendência encontrada.</div>
+        <div th:each="p : ${pendencias}" class="modal-item">
+          <strong th:text="${p.titulo}">Pendência</strong>
+          <a th:href="@{${p.link}}" style="font-size:0.78rem;font-weight:700;color:#dc2626;text-decoration:none;">Resolver →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-docs-carteira" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Documentos Produzidos</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(docsLista)}" class="vazio-sm">Nenhum documento emitido para sua carteira.</div>
+        <div th:each="d : ${docsLista}" class="modal-item">
+          <div><strong th:text="${d.tipo}">PEI</strong> — <span th:text="${d.nomeAluno}">Aluno</span></div>
+          <a th:href="@{${d.link}}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Abrir →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-historico-indiv" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Meu Histórico Individual</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(historicoIndividual)}" class="vazio-sm">Sem movimentações registradas.</div>
+        <div th:each="h : ${historicoIndividual}" class="modal-item">
+          <div><strong th:text="${h.titulo}">Ação</strong><div style="font-size:0.76rem;color:#64748b;" th:text="${h.descricao + ' · ' + h.dataHora}">Detalhes</div></div>
+          <a th:href="@{${h.link}}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Ir →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-acessos-inicio" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Gerir Solicitações de Acesso (<span th:text="${#lists.size(solicitacoesPendentes)}">0</span>)</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${#lists.isEmpty(solicitacoesPendentes)}" class="vazio-sm">Nenhuma solicitação pendente.</div>
+        <div th:each="sol : ${solicitacoesPendentes}" style="border:1px solid #cbd5e1;border-radius:10px;padding:0.85rem;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <div><strong th:text="${sol.nome}">Nome</strong> <span style="font-size:0.74rem;padding:0.1rem 0.45rem;border-radius:999px;background:#dbeafe;color:#1d4ed8;" th:text="${sol.tipoVinculo}">ALUNO</span><div style="font-size:0.78rem;color:#64748b;" th:text="${sol.login}">email</div></div>
+            <form th:action="@{/inicio/acessos/{id}/deferir(id=${sol.id})}" method="post" style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;margin:0;">
+              <select th:if="${sol.tipoVinculo == 'ALUNO'}" name="profissionalReferenciaId" style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.76rem;">
+                <option value="">Definir referência depois</option>
+                <option th:each="srv : ${equipeClai}" th:value="${srv.id}" th:text="${srv.nome}" th:selected="${usuarioLogado != null and srv.id == usuarioLogado.id}">Servidor</option>
+              </select>
+              <button type="submit" style="background:#15803d;color:#fff;border:none;border-radius:7px;padding:0.38rem 0.8rem;font-weight:700;cursor:pointer;">Deferir</button>
+            </form>
+          </div>
+          <form th:action="@{/inicio/acessos/{id}/indeferir(id=${sol.id})}" method="post" style="margin-top:0.55rem;display:flex;gap:0.4rem;">
+            <input type="text" name="motivo" placeholder="Motivo do indeferimento..." required style="flex:1;padding:0.35rem 0.6rem;border:1px solid #cbd5e1;border-radius:7px;font-size:0.8rem;" />
+            <button type="submit" style="background:#b91c1c;color:#fff;border:none;border-radius:7px;padding:0.35rem 0.75rem;font-weight:700;cursor:pointer;">Indeferir</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/sidebar.js}"></script>
+  <script>
+    (function () {
+      document.querySelectorAll("[data-modo-ag]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const modo = btn.getAttribute("data-modo-ag");
+          document.querySelectorAll("[data-modo-ag]").forEach(function (b) { b.classList.remove("ativo"); });
+          btn.classList.add("ativo");
+          document.getElementById("box-agenda-diario").hidden = (modo !== "diario");
+          document.getElementById("box-agenda-semana").hidden = (modo !== "semana");
+        });
+      });
+
+      document.querySelectorAll("[data-modal-abrir]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const m = document.getElementById(btn.getAttribute("data-modal-abrir"));
+          if (m) m.hidden = false;
+        });
+      });
+
+      document.addEventListener("click", function (ev) {
+        const fechar = ev.target.closest("[data-modal-fechar]");
+        if (fechar) {
+          const m = fechar.closest(".modal-overlay");
+          if (m) m.hidden = true;
+        } else if (ev.target.classList && ev.target.classList.contains("modal-overlay")) {
+          ev.target.hidden = true;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

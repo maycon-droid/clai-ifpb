@@ -9,6 +9,7 @@
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
     <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
+    <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
 </head>
 
 <body>
@@ -56,6 +57,7 @@
                         <option value="">Selecione o aluno</option>
                         <option th:each="a : ${alunos}"
                                 th:value="${a.id}"
+                                th:attr="data-curso=${a.matricula != null ? a.matricula.curso : ''},data-periodo=${a.matricula != null ? a.matricula.periodoLetivo : ''},data-turma=${a.matricula != null ? a.matricula.periodoIngresso : ''}"
                                 th:text="${a.matricula != null ? a.nome + ' — ' + a.matricula.numeroMatricula : a.nome}">
                             Nome — 000000
                         </option>
@@ -85,7 +87,7 @@
 
                 <div class="campo">
                     <label for="profissional">Profissional responsável *</label>
-                    <input type="text" id="profissional" th:field="*{dadosAcademicos.profissionalResponsavel}" maxlength="255">
+                    <input type="text" id="profissional" th:field="*{dadosAcademicos.profissionalResponsavel}" th:value="${(pei.dadosAcademicos != null and pei.dadosAcademicos.profissionalResponsavel != null and !#strings.isEmpty(pei.dadosAcademicos.profissionalResponsavel)) ? pei.dadosAcademicos.profissionalResponsavel : usuarioLogadoNome}" maxlength="255" readonly style="background:#f1f5f9;color:#334155;font-weight:600;">
                 </div>
 
                 <div class="campo">
@@ -216,5 +218,49 @@
 
 <script th:src="@{/js/pei-form.js}"></script>
 
+
+<script th:inline="javascript">
+  document.addEventListener("DOMContentLoaded", function () {
+    var inputResp = document.getElementById("profissional");
+    var nomeLogado = /*[[${usuarioLogadoNome}]]*/ "";
+    if (inputResp && nomeLogado && !inputResp.value.trim()) {
+      inputResp.value = nomeLogado;
+    }
+  });
+</script>
+
+
+<script th:inline="javascript">
+  (function () {
+    const selAluno = document.getElementById("aluno-id");
+    const inpCurso = document.getElementById("curso");
+    const inpPeriodo = document.getElementById("periodo");
+    const inpTurma = document.getElementById("turma");
+    const inpProf = document.getElementById("profissional");
+    const usuarioNome = /*[[${usuarioLogadoNome}]]*/ "";
+
+    if (inpProf && !inpProf.value.trim() && usuarioNome) {
+      inpProf.value = usuarioNome;
+    }
+
+    function preencherDadosAluno() {
+      if (!selAluno) return;
+      const opt = selAluno.options[selAluno.selectedIndex];
+      if (!opt || !opt.value) return;
+      const curso = opt.getAttribute("data-curso") || "";
+      const periodo = opt.getAttribute("data-periodo") || "";
+      const turma = opt.getAttribute("data-turma") || "";
+      if (inpCurso) inpCurso.value = curso;
+      if (inpPeriodo) inpPeriodo.value = periodo;
+      if (inpTurma && !inpTurma.value.trim()) inpTurma.value = turma || periodo;
+    }
+
+    if (selAluno) {
+      selAluno.addEventListener("change", preencherDadosAluno);
+      if (selAluno.value) preencherDadosAluno();
+    }
+  })();
+</script>
+<script th:src="@{/js/seletor-aluno-busca.js}"></script>
 </body>
 </html>

@@ -3,137 +3,364 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Detalhes do Aluno</title>
+    <title th:text="${aluno.nome + ' — Prontuário CLAI'}">Prontuário do Aluno — CLAI IFPB</title>
     <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
     <link rel="stylesheet" th:href="@{/css/global.css}" />
     <link rel="stylesheet" th:href="@{/css/detalhes.css}" />
+    <style>
+      .prontuario-corrido { display: flex; flex-direction: column; gap: 1.15rem; }
+      .btn-encerrar-caso {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 9px 15px; border-radius: 7px;
+        border: 1px solid #86efac; background: #dcfce7; color: #166534;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        transition: background .2s ease, border-color .2s ease, transform .15s ease;
+      }
+      .btn-encerrar-caso:hover { background: #bbf7d0; border-color: #4ade80; transform: translateY(-1px); }
+      .btn-reabrir-caso {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 9px 15px; border-radius: 7px; border: none;
+        background: #2563eb; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      .btn-reabrir-caso:hover { background: #1d4ed8; }
+
+      .atend-resumo-badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.65rem 0 0.85rem; }
+      .atend-pill {
+        padding: 4px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+        background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      }
+      .atend-lista-compacta { display: flex; flex-direction: column; gap: 8px; }
+      .atend-row {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 9px 12px; border-radius: 9px; background: #f8fafc; border: 1px solid #e2e8f0;
+        font-size: 13px; color: #334155;
+      }
+      .atend-status-tag {
+        padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      }
+      .st-REALIZADO { background: #dbeafe; color: #1d4ed8; }
+      .st-AGENDADO { background: #e0f2fe; color: #0369a1; }
+      .st-CANCELADO { background: #f1f5f9; color: #64748b; }
+
+      .doc-accordion-lista { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; }
+      .doc-accordion-item {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(15,23,42,.03);
+      }
+      .doc-accordion-header {
+        width: 100%;
+        background: #fff;
+        border: none;
+        padding: 0.9rem 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        cursor: pointer;
+        text-align: left;
+        transition: background .15s;
+      }
+      .doc-accordion-header:hover { background: #f8fafc; }
+      .doc-accordion-titulo { font-size: 0.96rem; font-weight: 800; color: #1e293b; }
+      .doc-accordion-meta { display: flex; align-items: center; gap: 0.65rem; }
+      .doc-accordion-badge {
+        padding: 0.2rem 0.62rem;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .doc-accordion-seta {
+        font-size: 1rem;
+        color: #2563eb;
+        transition: transform .2s ease;
+        display: inline-block;
+      }
+      .doc-accordion-item.aberto .doc-accordion-seta { transform: rotate(180deg); }
+      .doc-accordion-body {
+        display: none;
+        padding: 0.85rem 1.1rem 1.1rem;
+        background: #f8fafc;
+        border-top: 1px solid #e2e8f0;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .doc-accordion-item.aberto .doc-accordion-body { display: flex; }
+      .doc-subcard {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+      .doc-subcard-info { flex: 1; min-width: 230px; }
+      .doc-subcard-info strong { display: block; font-size: 0.9rem; color: #1e293b; }
+      .doc-subcard-info small { display: block; font-size: 0.78rem; color: #64748b; margin-top: 0.15rem; }
+      .doc-subcard-info p { font-size: 0.82rem; color: #334155; margin: 0.4rem 0 0; line-height: 1.4; }
+      .doc-subcard-acoes { display: flex; gap: 0.45rem; }
+      .btn-doc-ver {
+        padding: 0.42rem 0.85rem; border-radius: 8px; background: #2563eb; color: #fff;
+        font-size: 0.78rem; font-weight: 700; text-decoration: none;
+      }
+      .btn-doc-ver:hover { background: #1d4ed8; }
+      .btn-doc-editar {
+        padding: 0.42rem 0.85rem; border-radius: 8px; background: #eff6ff; color: #1d4ed8;
+        border: 1px solid #bfdbfe; font-size: 0.78rem; font-weight: 700; text-decoration: none;
+      }
+      .modal-backdrop-clai {
+        display: none; position: fixed; inset: 0; background: rgba(15,23,42,.55);
+        z-index: 120; align-items: center; justify-content: center; padding: 1rem;
+      }
+      .modal-backdrop-clai.aberto { display: flex; }
+      .modal-box-clai {
+        background: #fff; border-radius: 14px; max-width: 500px; width: 100%;
+        padding: 1.35rem; box-shadow: 0 20px 45px rgba(15,23,42,.22);
+      }
+    </style>
   </head>
   <body>
     <div class="app-layout">
       <div th:replace="~{fragments/sidebar :: sidebar}"></div>
       <main class="container">
+        <div th:if="${mensagemSucesso != null}" style="margin:1rem 0;padding:0.75rem 1rem;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font-weight:600;" th:text="${mensagemSucesso}"></div>
+        <div th:if="${mensagemErro != null}" style="margin:1rem 0;padding:0.75rem 1rem;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-weight:600;" th:text="${mensagemErro}"></div>
+
         <section class="page-header">
           <div class="titulo-pagina">
-            <p>visualizar Aluno</p>
-            <h1>Detalhes do Aluno</h1>
+            <p>Prontuário Individual do Estudante</p>
+            <h1 th:text="${aluno.nome}">Nome do Aluno</h1>
+            <div style="margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span style="display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;"
+                    th:style="|display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:${etapaAtualBg};color:${etapaAtualCor};|"
+                    th:text="'Status atual: ' + ${etapaAtualLabel}">Status atual: 1 · Acolhimento</span>
+            </div>
           </div>
-          <div class="aluno-acoes" th:if="${podeEditar}">
-            <a th:href="@{/alunos/{id}/editar(id=${aluno.id})}">Editar</a>
-            <form
-              th:action="@{/alunos/{id}/excluir(id=${aluno.id})}"
-              method="post"
-              onsubmit="
-                return confirm('Tem certeza que deseja excluir este aluno?');
-              "
-            >
-              <button type="submit">Excluir</button>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <span th:if="${aluno.encerrado}" style="padding:0.38rem 0.8rem;border-radius:999px;background:#e2e8f0;border:1px solid #94a3b8;color:#334155;font-size:0.8rem;font-weight:800;">
+              Acompanhamento Encerrado
+            </span>
+            <span th:if="${!temVinculoComAluno}" style="padding:0.38rem 0.8rem;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;font-size:0.8rem;font-weight:700;">
+              Modo Observação · Sem vínculo de acompanhamento
+            </span>
+
+            <a th:href="@{/historico/{id}(id=${aluno.id})}"
+               style="padding:9px 15px;border-radius:7px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:600;text-decoration:none;">
+              Linha do Tempo
+            </a>
+
+            <button type="button"
+                    class="btn-encerrar-caso"
+                    th:if="${temVinculoComAluno and !aluno.encerrado}"
+                    onclick="document.getElementById('modal-encerrar-caso').classList.add('aberto')">
+              Encerrar Acompanhamento
+            </button>
+
+            <form th:if="${temVinculoComAluno and aluno.encerrado}"
+                  th:action="@{/alunos/{id}/reabrir(id=${aluno.id})}"
+                  method="post"
+                  style="margin:0;"
+                  onsubmit="return confirm('Deseja reabrir o acompanhamento deste estudante?');">
+              <button type="submit" class="btn-reabrir-caso">
+                Reabrir Acompanhamento
+              </button>
+            </form>
+
+            <div class="aluno-acoes" th:if="${podeAlterarCaso}">
+              <a th:href="@{/alunos/{id}/editar(id=${aluno.id})}">Editar</a>
+              <form th:action="@{/alunos/{id}/excluir(id=${aluno.id})}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir este aluno?');">
+                <button type="submit">Excluir</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- BANNER DE ENCERRAMENTO QUANDO O CASO ESTIVER CONCLUÍDO -->
+        <div th:if="${aluno.encerrado}" class="card" style="margin-bottom:1.15rem;border-left:4px solid #475569;background:#f8fafc;">
+          <h3 style="margin-bottom:0.35rem;color:#0f172a;">Registro de Encerramento do Acompanhamento</h3>
+          <p style="font-size:0.85rem;color:#334155;margin:0.2rem 0;">
+            <strong>Motivo:</strong> <span th:text="${aluno.motivoEncerramento}">Conclusão</span>
+            · <strong>Data:</strong> <span th:text="${aluno.dataEncerramento != null ? #temporals.format(aluno.dataEncerramento, 'dd/MM/yyyy') : '-'}"></span>
+            · <strong>Responsável:</strong> <span th:text="${aluno.responsavelEncerramento}">Servidor</span>
+          </p>
+          <p th:if="${aluno.parecerEncerramento != null && !aluno.parecerEncerramento.isBlank()}"
+             style="font-size:0.85rem;color:#475569;margin:0.45rem 0 0;"
+             th:text="${aluno.parecerEncerramento}"></p>
+        </div>
+
+        <div class="prontuario-corrido">
+          <!-- 1. PROFISSIONAIS QUE ACOMPANHAM O ESTUDANTE -->
+          <div class="card" style="border-left:4px solid #2563eb;">
+            <h3>Equipe de Acompanhamento CLAI</h3>
+            <p style="font-size:0.84rem;color:#475569;margin-bottom:0.75rem;">
+              Profissionais vinculados ao acompanhamento deste estudante. Demais servidores da CLAI visualizam este prontuário em Modo Observação.
+            </p>
+            <div th:if="${#lists.isEmpty(profissionaisVinculados)}" style="padding:0.65rem 0.85rem;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:0.84rem;margin-bottom:0.75rem;">
+              Este estudante ainda não possui profissional de referência vinculado.
+            </div>
+            <div th:if="${!#lists.isEmpty(profissionaisVinculados)}" style="display:grid;gap:0.5rem;margin-bottom:0.9rem;">
+              <div th:each="prof : ${profissionaisVinculados}" style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;padding:0.55rem 0.8rem;border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;">
+                <div>
+                  <strong style="color:#0f172a;font-size:0.9rem;" th:text="${prof.nome}"></strong>
+                  <span th:if="${prof.id == aluno.profissionalReferenciaId}" style="margin-left:0.4rem;font-size:0.72rem;font-weight:700;padding:0.12rem 0.55rem;border-radius:999px;background:#dbeafe;color:#1d4ed8;">Referência Principal</span>
+                  <span th:if="${prof.id != aluno.profissionalReferenciaId}" style="margin-left:0.4rem;font-size:0.72rem;font-weight:700;padding:0.12rem 0.55rem;border-radius:999px;background:#e2e8f0;color:#334155;">Co-acompanhante</span>
+                  <div style="font-size:0.78rem;color:#64748b;" th:text="${prof.cargo}"></div>
+                </div>
+                <form th:if="${podeGerenciarVinculos}" th:action="@{/alunos/{id}/remover-vinculo(id=${aluno.id})}" method="post" style="margin:0;">
+                  <input type="hidden" name="profissionalId" th:value="${prof.id}" />
+                  <button type="submit" style="padding:0.3rem 0.65rem;border-radius:7px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:0.78rem;font-weight:600;cursor:pointer;">Remover</button>
+                </form>
+              </div>
+            </div>
+            <form th:if="${podeGerenciarVinculos and !#lists.isEmpty(servidoresParaCompartilhar)}" th:action="@{/alunos/{id}/compartilhar(id=${aluno.id})}" method="post" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+              <select name="destinatarioUsuarioId" required style="flex:1;min-width:220px;padding:0.48rem 0.7rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.85rem;">
+                <option value="">Compartilhar acompanhamento com outro servidor da CLAI...</option>
+                <option th:each="srv : ${servidoresParaCompartilhar}" th:value="${srv.id}" th:text="${srv.nome + ' (' + srv.cargo + ')'}"></option>
+              </select>
+              <button type="submit" style="padding:0.5rem 0.95rem;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;font-size:0.84rem;cursor:pointer;">Compartilhar Aluno</button>
             </form>
           </div>
-        </section>
-        <section class="detalhes-aluno">
-          <div class="aluno-header card">
-            <h2 th:text="${aluno.nome}">Maria</h2>
-            <p>
-              Matrícula:
-              <span
-                th:text="${aluno.matricula != null ? aluno.matricula.numeroMatricula : '-'}"
-                >202610023</span
-              >
-            </p>
-            <p>
-              <strong>Curso:</strong>
-              <span
-                th:text="${aluno.matricula != null ? aluno.matricula.curso : '-'}"
-                >Engenharia de Software</span
-              >
-            </p>
-          </div>
+
+          <!-- 2. DADOS PESSOAIS, ACADÊMICOS E RESPONSÁVEL -->
           <div class="dados-pessoais card">
             <h3>Dados pessoais</h3>
-            <p>
-              <strong>CPF:</strong>
-              <span th:text="${aluno.cpf}">123.456.789-00</span>
-            </p>
-            <p>
-              <strong>Data de nascimento:</strong>
-              <span
-                th:text="${aluno.dataNascimento != null ? #temporals.format(aluno.dataNascimento, 'dd/MM/yyyy') : '-'}"
-              ></span>
-            </p>
-            <p>
-              <strong>Telefone:</strong>
-              <span
-                th:text="${aluno.contatoAluno != null ? aluno.contatoAluno.telefone : '-'}"
-              >
-                (11) 1234-5678</span
-              >
-            </p>
-            <p>
-              <strong>E-mail:</strong>
-              <span
-                th:text="${aluno.contatoAluno != null && aluno.contatoAluno.email != null ? aluno.contatoAluno.email : '-'}"
-              >
-                maria.silva@example.com</span
-              >
+            <p><strong>CPF:</strong> <span th:text="${aluno.cpf}"></span></p>
+            <p><strong>Data de nascimento:</strong> <span th:text="${aluno.dataNascimento != null ? #temporals.format(aluno.dataNascimento, 'dd/MM/yyyy') : '-'}"></span></p>
+            <p><strong>Telefone:</strong> <span th:text="${aluno.contatoAluno != null ? aluno.contatoAluno.telefone : '-'}"></span></p>
+            <p><strong>E-mail:</strong> <span th:text="${aluno.contatoAluno != null && aluno.contatoAluno.email != null ? aluno.contatoAluno.email : '-'}"></span></p>
+            <p th:if="${aluno.motivoBuscaClai != null && !aluno.motivoBuscaClai.isBlank()}">
+              <strong>Motivo de busca da CLAI:</strong> <span th:text="${aluno.motivoBuscaClai}"></span>
             </p>
           </div>
+
           <div class="dados-academicos card">
             <h3>Dados acadêmicos</h3>
-            <p>
-              <strong>Matrícula:</strong>
-              <span
-                th:text="${aluno.matricula.numeroMatricula != null ? aluno.matricula.numeroMatricula : '-'}"
-                >202610023</span
-              >
-            </p>
-            <p>
-              <strong>Período:</strong>
-              <span
-                th:text="${aluno.matricula.periodoLetivo != null ? aluno.matricula.periodoLetivo : '-'}"
-                >1º período</span
-              >
-            </p>
-            <p>
-              <strong>Curso:</strong>
-              <span
-                th:text="${aluno.matricula.curso != null ? aluno.matricula.curso : '-'}"
-                >Engenharia de Software</span
-              >
-            </p>
-            <p>
-              <strong>Ingresso:</strong>
-              <span
-                th:text="${aluno.matricula.periodoIngresso != null ? aluno.matricula.periodoIngresso : '-'}"
-                >01/01/2023</span
-              >
-            </p>
+            <p><strong>Matrícula:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.numeroMatricula : '-'}"></span></p>
+            <p><strong>Curso:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.curso : '-'}"></span></p>
+            <p><strong>Período de ingresso:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.periodoIngresso : '-'}"></span></p>
+            <p><strong>Período letivo:</strong> <span th:text="${aluno.matricula != null ? aluno.matricula.periodoLetivo : '-'}"></span></p>
           </div>
+
           <div class="responsavel card">
             <h3>Responsável</h3>
-            <p>
-              <strong>Nome:</strong>
-              <span
-                th:text="${aluno.dadosResponsavel != null ? aluno.dadosResponsavel.nome : '-'}"
-                >João Silva</span
-              >
-            </p>
-            <p>
-              <strong>Telefone:</strong>
-              <span
-                th:text="${aluno.dadosResponsavel != null && aluno.dadosResponsavel.contatoDoResponsavel != null ? aluno.dadosResponsavel.contatoDoResponsavel.telefone : '-'}"
-                >(11) 9876-5432</span
-              >
-            </p>
-            <p>
-              <strong>E-mail:</strong>
-              <span
-                th:text="${aluno.dadosResponsavel != null && aluno.dadosResponsavel.contatoDoResponsavel != null ? aluno.dadosResponsavel.contatoDoResponsavel.email : '-'}"
-              >
-              </span>
-            </p>
+            <p><strong>Nome:</strong> <span th:text="${aluno.dadosResponsavel != null ? aluno.dadosResponsavel.nome : '-'}"></span></p>
+            <p><strong>Parentesco:</strong> <span th:text="${aluno.dadosResponsavel != null ? aluno.dadosResponsavel.parentesco : '-'}"></span></p>
+            <p><strong>Telefone:</strong> <span th:text="${aluno.dadosResponsavel != null && aluno.dadosResponsavel.contatoDoResponsavel != null ? aluno.dadosResponsavel.contatoDoResponsavel.telefone : '-'}"></span></p>
+            <p><strong>E-mail:</strong> <span th:text="${aluno.dadosResponsavel != null && aluno.dadosResponsavel.contatoDoResponsavel != null ? aluno.dadosResponsavel.contatoDoResponsavel.email : '-'}"></span></p>
           </div>
-        </section>
+
+          <!-- 3. ATENDIMENTOS (AGENDA E FREQUÊNCIA DE SESSÕES) -->
+          <div class="card" style="border-left:4px solid #0284c7;">
+            <h3>Atendimentos</h3>
+            <div class="atend-resumo-badges">
+              <span class="atend-pill" th:text="'Total agendado/registrado: ' + ${totalAtendimentosAluno}">Total: 0</span>
+              <span class="atend-pill" th:text="'Concluídos: ' + ${totalAtendimentosRealizados}">Concluídos: 0</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(atendimentosAluno)}" style="font-size:0.84rem;color:#64748b;">
+              Nenhum atendimento agendado ou realizado para este estudante até o momento.
+            </div>
+
+            <div class="atend-lista-compacta" th:if="${!#lists.isEmpty(atendimentosAluno)}">
+              <div class="atend-row" th:each="at : ${atendimentosAluno}">
+                <div>
+                  <strong th:text="${at.data}">14/12/2026</strong>
+                  <span th:if="${!#strings.isEmpty(at.horario)}" th:text="' · ' + ${at.horario}"> · 10:00</span>
+                  <span style="color:#2563eb;font-weight:700;" th:text="' · ' + ${at.modalidade}"> · Presencial</span>
+                  <div style="font-size:12px;color:#64748b;" th:text="'Profissional: ' + ${at.profissional}">Profissional</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="atend-status-tag"
+                        th:classappend="' st-' + ${at.status}"
+                        th:text="${at.statusLabel}">Realizado</span>
+                  <a th:href="@{/agendamentos/{id}(id=${at.id})}"
+                     style="font-size:12px;font-weight:700;color:#2563eb;text-decoration:none;">Ver</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. DOCUMENTOS ANEXADOS (SOMENTE OS QUE O ALUNO POSSUI, EM ORDEM PEDAGÓGICA FIXA) -->
+          <div class="card">
+            <h3>Documentos Anexados ao Prontuário</h3>
+            <p style="font-size:0.84rem;color:#64748b;margin:0.2rem 0 0;">
+              Organizados pela ordem pedagógica institucional. Clique na seta para expandir e consultar os registros sem sair desta página.
+            </p>
+
+            <div th:if="${#lists.isEmpty(secoesDocumentos)}" style="margin-top:0.85rem;padding:0.9rem 1rem;border-radius:10px;background:#f8fafc;border:1px dashed #cbd5e1;color:#64748b;font-size:0.85rem;">
+              Nenhum documento pedagógico foi anexado a este estudante até o momento.
+            </div>
+
+            <div class="doc-accordion-lista" th:if="${!#lists.isEmpty(secoesDocumentos)}">
+              <div class="doc-accordion-item"
+                   th:each="sec : ${secoesDocumentos}"
+                   th:style="|border-left: 4px solid ${sec.cor};|">
+                <button type="button" class="doc-accordion-header" onclick="this.parentElement.classList.toggle('aberto')">
+                  <span class="doc-accordion-titulo" th:text="${sec.titulo}">1. Estudo de Caso</span>
+                  <span class="doc-accordion-meta">
+                    <span class="doc-accordion-badge"
+                          th:text="${sec.quantidade == 1 ? '1 registro' : sec.quantidade + ' registros'}">1 registro</span>
+                    <span class="doc-accordion-seta">▾</span>
+                  </span>
+                </button>
+
+                <div class="doc-accordion-body">
+                  <div class="doc-subcard" th:each="item : ${sec.itens}">
+                    <div class="doc-subcard-info">
+                      <strong th:text="${item.titulo}">Título do Documento</strong>
+                      <small th:text="${item.subtitulo}">Responsável</small>
+                      <p th:if="${item.resumo != null and !#strings.isEmpty(item.resumo)}" th:text="${item.resumo}">Resumo</p>
+                    </div>
+                    <div class="doc-subcard-acoes">
+                      <a class="btn-doc-ver" th:href="@{${item.urlVer}}">Visualizar</a>
+                      <a class="btn-doc-editar" th:if="${podeAlterarCaso}" th:href="@{${item.urlEditar}}">Editar</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </main>
     </div>
+
+    <!-- MODAL DE ENCERRAMENTO DE CASO -->
+    <div id="modal-encerrar-caso" class="modal-backdrop-clai" th:if="${temVinculoComAluno and !aluno.encerrado}">
+      <div class="modal-box-clai">
+        <h3 style="margin:0 0 0.35rem;color:#1e293b;">Encerrar Acompanhamento</h3>
+        <p style="font-size:0.84rem;color:#64748b;margin:0 0 1rem;">
+          O prontuário e todos os documentos serão preservados em modo somente leitura. Caso necessário, o acompanhamento poderá ser reaberto futuramente.
+        </p>
+        <form th:action="@{/alunos/{id}/encerrar(id=${aluno.id})}" method="post" style="display:flex;flex-direction:column;gap:0.85rem;">
+          <div>
+            <label style="display:block;font-size:0.83rem;font-weight:700;color:#1e293b;margin-bottom:0.3rem;">Motivo do encerramento *</label>
+            <select name="motivoEncerramento" required style="width:100%;padding:0.6rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.88rem;">
+              <option value="Alcance dos objetivos pedagógicos e autonomia">Alcance dos objetivos pedagógicos e autonomia</option>
+              <option value="Conclusão de curso / Formatura">Conclusão de curso / Formatura</option>
+              <option value="Transferência ou desligamento institucional">Transferência ou desligamento institucional</option>
+              <option value="Desligamento a pedido do estudante ou família">Desligamento a pedido do estudante ou família</option>
+              <option value="Outro motivo institucional">Outro motivo institucional</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.83rem;font-weight:700;color:#1e293b;margin-bottom:0.3rem;">Parecer conclusivo da equipe *</label>
+            <textarea name="parecerEncerramento" rows="4" required placeholder="Descreva a evolução do estudante e as considerações finais do acompanhamento..." style="width:100%;padding:0.65rem 0.75rem;border:1px solid #cbd5e1;border-radius:8px;font-size:0.88rem;"></textarea>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.25rem;">
+            <button type="button" onclick="document.getElementById('modal-encerrar-caso').classList.remove('aberto')" style="padding:0.55rem 0.95rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;cursor:pointer;">Cancelar</button>
+            <button type="submit" style="padding:0.55rem 1rem;border-radius:8px;border:none;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;">Confirmar Encerramento</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script th:src="@{/js/sidebar.js}"></script>
   </body>
 </html>

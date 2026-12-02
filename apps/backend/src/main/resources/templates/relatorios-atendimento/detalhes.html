@@ -22,10 +22,10 @@
         </section>
 
             <div class="relatorio-detalhes-acoes">
-                <a th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
+                <th:block th:if="${podeEditar == null or podeEditar}"><a th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
                    class="relatorios-btn-cadastrar">
                     Editar relatório
-                </a>
+                </a></th:block>
 
                 <a th:href="@{/relatorios-atendimento}"
                    class="relatorio-btn-voltar">
@@ -206,12 +206,12 @@
                 Voltar para o histórico
               </a>
             </div>
-            <a
+            <th:block th:if="${podeEditar == null or podeEditar}"><a
               th:href="@{/relatorios-atendimento/{id}/editar(id=${relatorio.id})}"
               class="relatorios-btn-cadastrar"
             >
               Editar relatório
-            </a>
+            </a></th:block>
 
             <a
               th:href="@{/relatorios-atendimento}"

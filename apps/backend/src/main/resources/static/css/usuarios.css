@@ -90,6 +90,11 @@
     color: #991b1b;
 }
 
+.status-pendente {
+    background: #fef3c7;
+    color: #92400e;
+}
+
 .mensagem-vazia {
     padding: 20px;
     color: #64748b;

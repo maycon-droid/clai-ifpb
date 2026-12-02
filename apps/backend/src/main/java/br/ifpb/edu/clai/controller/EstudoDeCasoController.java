@@ -26,6 +26,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/estudos-de-caso")
 public class EstudoDeCasoController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private final EstudoDeCasoService estudoService;
     private final AlunoService alunoService;
@@ -53,6 +54,7 @@ public class EstudoDeCasoController {
             @PathVariable String id,
             @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("estudos-de-caso", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         EstudoDeCaso estudo = estudoService.buscarPorId(id);
 
         model.addAttribute("estudo", estudo);

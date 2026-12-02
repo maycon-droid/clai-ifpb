@@ -2,10 +2,12 @@ package br.ifpb.edu.clai.controller;
 
 import br.ifpb.edu.clai.model.PerfilUsuario;
 import br.ifpb.edu.clai.model.Usuario;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
 import br.ifpb.edu.clai.service.UsuarioService;
+import br.ifpb.edu.clai.service.VinculoAcompanhamentoService;
+import br.ifpb.edu.clai.service.PresencaEquipeService;
 
 import org.junit.jupiter.api.Test;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -17,18 +19,18 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(UsuarioController.class)
 @AutoConfigureMockMvc(addFilters = false)
-@TestPropertySource(
-        properties = "clai.usuarios.admin.enabled=true"
-)
+@TestPropertySource(properties = "clai.usuarios.admin.enabled=true")
 class UsuarioControllerMvcTest {
 
     @Autowired
@@ -37,9 +39,17 @@ class UsuarioControllerMvcTest {
     @MockitoBean
     private UsuarioService usuarioService;
 
+    @MockitoBean
+    private UsuarioRepository usuarioRepository;
+
+    @MockitoBean
+    private VinculoAcompanhamentoService vinculoAcompanhamentoService;
+
+    @MockitoBean
+    private PresencaEquipeService presencaEquipeService;
+
     @Test
     void deveRenderizarListagemDeUsuarios() throws Exception {
-
         Usuario usuario = new Usuario();
         usuario.setId("u1");
         usuario.setNome("Ana");
@@ -53,19 +63,16 @@ class UsuarioControllerMvcTest {
         mockMvc.perform(get("/usuarios"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("usuarios/lista"))
+                .andExpect(model().attribute("equipeClai", hasSize(1)))
+                .andExpect(model().attribute("pendentes", empty()))
                 .andExpect(content().string(
-                        containsString("Ana")))
+                        containsString("Equipe CLAI")))
                 .andExpect(content().string(
-                        containsString("Ativo")))
-                .andExpect(content().string(
-                        containsString("/usuarios/u1/editar")))
-                .andExpect(content().string(
-                        containsString("/usuarios/u1/desativar")));
+                        containsString("Ana")));
     }
 
     @Test
     void deveRenderizarFormularioDeCadastro() throws Exception {
-
         mockMvc.perform(get("/usuarios/novo"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("usuarios/form"))
@@ -79,7 +86,6 @@ class UsuarioControllerMvcTest {
 
     @Test
     void deveRenderizarFormularioDeEdicao() throws Exception {
-
         Usuario usuario = new Usuario();
         usuario.setId("u1");
         usuario.setNome("Ana Silva");
@@ -100,26 +106,17 @@ class UsuarioControllerMvcTest {
     }
 
     @Test
-    void deveRenderizarFormularioDeRedefinicaoSenha()
-            throws Exception {
+    void deveAceitarSolicitacaoDeAcesso() throws Exception {
+        mockMvc.perform(post("/usuarios/u1/aceitar"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/usuarios"));
 
-        Usuario usuario = new Usuario();
-        usuario.setId("u1");
-        usuario.setNome("Ana");
-
-        when(usuarioService.buscarPorId("u1"))
-                .thenReturn(Optional.of(usuario));
-
-        mockMvc.perform(get("/usuarios/u1/senha"))
-                .andExpect(status().isOk())
-                .andExpect(view().name("usuarios/senha"))
-                .andExpect(content().string(
-                        containsString("Redefinir senha")));
+        verify(usuarioService).aceitarSolicitacao("u1");
     }
 
-        @Test
-        void deveExibirMensagemQuandoNaoExistiremUsuarios()
-                throws Exception {
+    @Test
+    void deveExibirMensagemQuandoNaoExistiremUsuarios()
+            throws Exception {
 
         when(usuarioService.listarTodos())
                 .thenReturn(List.of());
@@ -127,14 +124,22 @@ class UsuarioControllerMvcTest {
         mockMvc.perform(get("/usuarios"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("usuarios/lista"))
+                .andExpect(model().attribute("pendentes", empty()))
+                .andExpect(model().attribute("equipeClai", empty()))
+                .andExpect(model().attribute("docentes", empty()))
+                .andExpect(model().attribute("coordenadores", empty()))
+                .andExpect(model().attribute(
+                        "profissionaisExternos", empty()))
+                .andExpect(model().attribute("responsaveis", empty()))
+                .andExpect(model().attribute(
+                        "alunosVinculados", empty()))
                 .andExpect(content().string(
-                        containsString("Nenhum usuário cadastrado.")));
-        }
+                        containsString(
+                                "Não há solicitações pendentes no momento.")));
+    }
 
-        @Test
-        void deveCadastrarUsuarioComDadosValidos()
-                throws Exception {
-
+    @Test
+    void deveCadastrarUsuarioComDadosValidos() throws Exception {
         mockMvc.perform(post("/usuarios/salvar")
                 .param("nome", "Ana")
                 .param("login", "ana")
@@ -149,12 +154,10 @@ class UsuarioControllerMvcTest {
                 "senhaSegura123",
                 PerfilUsuario.EDICAO
         );
-        }
+    }
 
-        @Test
-        void naoDeveCadastrarUsuarioComNomeVazio()
-                throws Exception {
-
+    @Test
+    void naoDeveCadastrarUsuarioComNomeVazio() throws Exception {
         mockMvc.perform(post("/usuarios/salvar")
                 .param("nome", "")
                 .param("login", "ana")
@@ -166,5 +169,5 @@ class UsuarioControllerMvcTest {
                         "form", "nome"));
 
         verifyNoInteractions(usuarioService);
-        }
+    }
 }

@@ -31,13 +31,13 @@
             >Voltar para listagem</a
           >
 
-          <a
+          <th:block th:if="${podeEditar == null or podeEditar}"><a
             th:if="${podeEditar}"
             th:href="@{/relatorios-observacao/{id}/editar(id=${relatorio.id})}"
             class="btn-cadastrar"
           >
             Editar relatório
-          </a>
+          </a></th:block>
         </div>
 
         <section class="detalhe-secao">

@@ -8,7 +8,8 @@ public record UsuarioListagemDTO(
         String nome,
         String login,
         PerfilUsuario perfil,
-        boolean ativo
+        boolean ativo,
+        String statusAprovacao
 ) {
 
     public static UsuarioListagemDTO de(Usuario usuario) {
@@ -17,7 +18,8 @@ public record UsuarioListagemDTO(
                 usuario.getNome(),
                 usuario.getLogin(),
                 usuario.getPerfil(),
-                usuario.isAtivo()
+                usuario.isAtivo(),
+                usuario.getStatusAprovacao()
         );
     }
 }

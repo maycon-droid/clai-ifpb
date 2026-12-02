@@ -1,5 +1,9 @@
 package br.ifpb.edu.clai.config;
 
+import br.ifpb.edu.clai.model.Usuario;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
+import java.time.LocalDateTime;
+import java.util.Locale;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -15,28 +19,33 @@ public class SegurancaConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return PasswordEncoderFactories
-                .createDelegatingPasswordEncoder();
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            UsuarioRepository usuarioRepository) throws Exception {
 
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/login",
+                    "/solicitar-acesso",
+                    "/inicio-aluno",
+                    "/inicio-docente",
+                    "/inicio-coordenador",
+                    "/inicio-especialista",
+                    "/inicio-responsavel",
+                    "/em-construcao-perfil",
                     "/css/**",
                     "/favicon.ico",
                     "/error"
                 ).permitAll()
-
                 .requestMatchers(
                     "/usuarios",
                     "/usuarios/**"
-                ).denyAll()
-
+                ).hasRole("EDICAO")
                 .requestMatchers(
                     HttpMethod.GET,
                     "/alunos/novo",
@@ -57,7 +66,6 @@ public class SegurancaConfig {
                     "/agendamentos/{id}/editar",
                     "/agendamentos/{id}/finalizar"
                 ).hasRole("EDICAO")
-
                 .requestMatchers(
                     HttpMethod.POST,
                     "/alunos/**",
@@ -69,7 +77,6 @@ public class SegurancaConfig {
                     "/relatorios-observacao/**",
                     "/agendamentos/**"
                 ).hasRole("EDICAO")
-
                 .requestMatchers(
                     HttpMethod.PUT,
                     "/alunos/**",
@@ -79,8 +86,8 @@ public class SegurancaConfig {
                     "/rais/**",
                     "/planos-acao/**",
                     "/relatorios-observacao/**",
-                    "/agendamentos/**").hasRole("EDICAO")
-
+                    "/agendamentos/**"
+                ).hasRole("EDICAO")
                 .requestMatchers(
                     HttpMethod.PATCH,
                     "/alunos/**",
@@ -90,8 +97,8 @@ public class SegurancaConfig {
                     "/rais/**",
                     "/planos-acao/**",
                     "/relatorios-observacao/**",
-                    "/agendamentos/**").hasRole("EDICAO")
-
+                    "/agendamentos/**"
+                ).hasRole("EDICAO")
                 .requestMatchers(
                     HttpMethod.DELETE,
                     "/alunos/**",
@@ -101,21 +108,58 @@ public class SegurancaConfig {
                     "/rais/**",
                     "/planos-acao/**",
                     "/relatorios-observacao/**",
-                    "/agendamentos/**").hasRole("EDICAO")
-
+                    "/agendamentos/**"
+                ).hasRole("EDICAO")
                 .anyRequest().authenticated()
             )
-
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
-                .defaultSuccessUrl("/", true)
-                .failureUrl("/login?error")
+                .successHandler((request, response, authentication) -> {
+    String destino = "/";
+
+    if (authentication != null && authentication.getName() != null) {
+        String email = authentication.getName()
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        var optUsuario = usuarioRepository.findByLogin(email);
+
+        if (optUsuario.isPresent()) {
+            Usuario u = optUsuario.get();
+
+            u.setUltimoAcesso(LocalDateTime.now());
+
+            if (u.getStatusPresenca() == null
+                    || u.getStatusPresenca().isBlank()) {
+                u.setStatusPresenca("ONLINE");
+            }
+
+            usuarioRepository.save(u);
+
+            String vinculo = u.getTipoVinculo() != null
+                    ? u.getTipoVinculo().trim().toUpperCase(Locale.ROOT)
+                    : "SERVIDOR_CLAI";
+
+            destino = switch (vinculo) {
+                case "ALUNO" -> "/inicio-aluno";
+                case "DOCENTE" -> "/inicio-docente";
+                case "COORDENADOR_CURSO" -> "/inicio-coordenador";
+                case "MEDICO_ESPECIALISTA" -> "/inicio-especialista";
+                case "RESPONSAVEL_ALUNO" -> "/inicio-responsavel";
+                default -> "/";
+            };
+        }
+    }
+
+    response.sendRedirect(request.getContextPath() + destino);
+})
+                                .failureUrl("/login?error")
                 .permitAll()
             )
-
             .logout(logout -> logout
                 .logoutUrl("/logout")
+                .addLogoutHandler((req, res, auth) -> { if (auth != null) { var ctx = org.springframework.web.context.support.WebApplicationContextUtils.getWebApplicationContext(req.getServletContext()); if (ctx != null) ctx.getBean(br.ifpb.edu.clai.service.PresencaEquipeService.class).registrarSaida(auth.getName()); } })
                 .logoutSuccessUrl("/login?logout")
                 .invalidateHttpSession(true)
                 .deleteCookies("JSESSIONID")

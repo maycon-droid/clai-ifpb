@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Área em Construção — CLAI IFPB</title>
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .card-em-construcao {
+      max-width: 520px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-top: 5px solid #15803d;
+      border-radius: 14px;
+      padding: 1.75rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .badge-aviso {
+      display: inline-block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+    h1 {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.35rem;
+    }
+    p {
+      margin: 0 0 1.25rem 0;
+      color: #475569;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+    .acoes {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn-voltar {
+      background: #15803d;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main class="card-em-construcao">
+    <span class="badge-aviso">Interface em definição</span>
+    <h1>Visão para esse usuário ainda não foi definida.</h1>
+    <p>
+      Olá, <strong th:text="${usuarioLogadoNome}">Usuário</strong>. Sua conta foi validada,
+      porém a interface dedicada a este tipo de vínculo ainda não foi definida pela equipe.
+    </p>
+    <div class="acoes">
+      <form th:action="@{/logout}" method="post" style="margin: 0;">
+        <button type="submit" class="btn-voltar">Sair e voltar ao login</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

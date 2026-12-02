@@ -77,7 +77,7 @@
 
                     <article class="calendario-dia"
                              th:each="dia : ${diasCalendario}"
-                             th:classappend="${dia.monthValue != mesAtual.monthValue} ? ' dia-fora-mes' : (${dia.equals(T(java.time.LocalDate).now())} ? ' dia-hoje' : '')">
+                             th:classappend="${dia.monthValue != mesAtual.monthValue} ? ' dia-fora-mes' : (${dia.equals(hoje)} ? ' dia-hoje' : '')">
 
                         <span class="calendario-numero-dia"
                               th:text="${dia.dayOfMonth}">1</span>
@@ -91,7 +91,10 @@
 
                                 <strong th:text="${#temporals.format(agendamento.horaInicio, 'HH:mm')}">09:00</strong>
                                 <span th:text="${nomesAlunos[agendamento.alunoId] != null ? nomesAlunos[agendamento.alunoId] : 'Aluno não identificado'}">Nome do aluno</span>
-                                <small th:text="${agendamento.status}">AGENDADO</small>
+                                <small style="display:block;font-size:0.68rem;color:#334155;font-weight:600;" th:text="'Prof.: ' + ${agendamento.profissionalResponsavel}">Profissional</small>
+                                <small th:with="pendente=${agendamento.status.name() == 'AGENDADO' and agendamento.data.isBefore(hoje)}"
+                                       th:text="${pendente ? 'PENDENTE' : agendamento.status}"
+                                       th:style="${pendente ? 'color:#b45309;font-weight:800;' : ''}">AGENDADO</small>
                             </a>
                         </div>
                     </article>

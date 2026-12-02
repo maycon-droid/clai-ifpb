@@ -102,7 +102,7 @@ class HistoricoAlunoServiceTest {
                 List<EventoHistorico> historico = service.buscarHistoricoAluno("a1");
 
                 assertEquals(2, historico.size());
-                assertEquals("Estudo de Caso", historico.get(0).getTipo());
+                assertEquals("estudos-de-caso", historico.get(0).getTipo());
                 assertEquals("e1", historico.get(0).getOrigemId());
         }
 
@@ -126,7 +126,7 @@ class HistoricoAlunoServiceTest {
                 List<EventoHistorico> historico = service.buscarHistoricoAluno("a1");
 
                 assertEquals(1, historico.size());
-                assertEquals("Relatório de Atendimento", historico.get(0).getTipo());
+                assertEquals("relatorios-atendimento", historico.get(0).getTipo());
                 assertEquals("r1", historico.get(0).getOrigemId());
                 assertEquals("Acompanhar o desenvolvimento do aluno",
                                 historico.get(0).getDescricao());

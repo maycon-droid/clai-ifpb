@@ -12,6 +12,8 @@ import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.validator.constraints.br.CPF;
 
 @Getter
@@ -50,6 +52,22 @@ public class Aluno {
     @Valid
     @NotNull
     private DadosResponsavel dadosResponsavel;
+
+    private String motivoBuscaClai;
+    private String profissionalReferencia;
+    private String profissionalReferenciaId;
+    private List<String> profissionaisVinculadosIds = new ArrayList<>();
+
+    private String statusAcompanhamento = "EM_ACOMPANHAMENTO";
+    private String motivoEncerramento;
+    private String parecerEncerramento;
+    private LocalDate dataEncerramento;
+    private String responsavelEncerramento;
+
+    public boolean isEncerrado() {
+        return "ENCERRADO".equalsIgnoreCase(statusAcompanhamento);
+    }
+
 
     //classes auxiliares
     @Getter
@@ -110,4 +128,26 @@ public class Aluno {
         private Contato contatoDoResponsavel;
     }
 
+
+    public String getProfissionalReferenciaId() { return profissionalReferenciaId; }
+    public void setProfissionalReferenciaId(String id) { this.profissionalReferenciaId = id; }
+    public List<String> getProfissionaisVinculadosIds() {
+        if (profissionaisVinculadosIds == null) profissionaisVinculadosIds = new ArrayList<>();
+        return profissionaisVinculadosIds;
+    }
+    public void setProfissionaisVinculadosIds(List<String> ids) {
+        this.profissionaisVinculadosIds = ids != null ? new ArrayList<>(ids) : new ArrayList<>();
+    }
+    public void vincularProfissional(String usuarioId, boolean comoReferencia) {
+        if (usuarioId == null || usuarioId.isBlank()) return;
+        if (comoReferencia || profissionalReferenciaId == null || profissionalReferenciaId.isBlank()) profissionalReferenciaId = usuarioId;
+        if (!getProfissionaisVinculadosIds().contains(usuarioId)) getProfissionaisVinculadosIds().add(usuarioId);
+    }
+    public void desvincularProfissional(String usuarioId) {
+        if (usuarioId == null || usuarioId.isBlank()) return;
+        getProfissionaisVinculadosIds().remove(usuarioId);
+        if (usuarioId.equals(profissionalReferenciaId)) {
+            profissionalReferenciaId = getProfissionaisVinculadosIds().isEmpty() ? null : getProfissionaisVinculadosIds().get(0);
+        }
+    }
 }

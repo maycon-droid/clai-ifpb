@@ -58,8 +58,10 @@ public class HistoricoAlunoService {
                     evento.setData(data);
                     evento.setTipo("estudos-de-caso");
                     evento.setTitulo("Atendimento de Anamnese");
-                    evento.setDescricao(estudo.getEncaminhamento().getMotivoPrincipal() != null
-                            ? estudo.getEncaminhamento().getMotivoPrincipal()
+                    var encaminhamento = estudo.getEncaminhamento();
+                    evento.setDescricao(encaminhamento != null
+                            && encaminhamento.getMotivoPrincipal() != null
+                            ? encaminhamento.getMotivoPrincipal()
                             : "Atendimento de anamnese sem descrição definida.");
                     evento.setOrigemId(estudo.getId());
                     evento.setResponsavel(estudo.getProfissionalResponsavel());
