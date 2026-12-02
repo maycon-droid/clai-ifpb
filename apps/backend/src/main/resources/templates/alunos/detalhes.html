@@ -182,19 +182,6 @@
           </div>
         </section>
 
-        <!-- BANNER DE ENCERRAMENTO QUANDO O CASO ESTIVER CONCLUÍDO -->
-        <div th:if="${aluno.encerrado}" class="card" style="margin-bottom:1.15rem;border-left:4px solid #475569;background:#f8fafc;">
-          <h3 style="margin-bottom:0.35rem;color:#0f172a;">Registro de Encerramento do Acompanhamento</h3>
-          <p style="font-size:0.85rem;color:#334155;margin:0.2rem 0;">
-            <strong>Motivo:</strong> <span th:text="${aluno.motivoEncerramento}">Conclusão</span>
-            · <strong>Data:</strong> <span th:text="${aluno.dataEncerramento != null ? #temporals.format(aluno.dataEncerramento, 'dd/MM/yyyy') : '-'}"></span>
-            · <strong>Responsável:</strong> <span th:text="${aluno.responsavelEncerramento}">Servidor</span>
-          </p>
-          <p th:if="${aluno.parecerEncerramento != null && !aluno.parecerEncerramento.isBlank()}"
-             style="font-size:0.85rem;color:#475569;margin:0.45rem 0 0;"
-             th:text="${aluno.parecerEncerramento}"></p>
-        </div>
-
         <div class="prontuario-corrido">
           <!-- 1. PROFISSIONAIS QUE ACOMPANHAM O ESTUDANTE -->
           <div class="card" style="border-left:4px solid #2563eb;">
@@ -327,6 +314,22 @@
               </div>
             </div>
           </div>
+
+          <!-- 5. PARECER E REGISTRO DE ENCERRAMENTO (ÚLTIMO TÓPICO DO PRONTUÁRIO) -->
+          <div th:if="${aluno.encerrado}" class="card" style="border-left:4px solid #16a34a;background:#f8fafc;">
+            <h3 style="margin-bottom:0.4rem;color:#0f172a;">Parecer e Encerramento do Acompanhamento</h3>
+            <p style="font-size:0.86rem;color:#334155;margin:0.25rem 0;">
+              <strong>Motivo:</strong> <span th:text="${aluno.motivoEncerramento}">Conclusão</span>
+              · <strong>Data:</strong> <span th:text="${aluno.dataEncerramento != null ? #temporals.format(aluno.dataEncerramento, 'dd/MM/yyyy') : '-'}"></span>
+              · <strong>Responsável:</strong> <span th:text="${aluno.responsavelEncerramento}">Servidor</span>
+            </p>
+            <div th:if="${aluno.parecerEncerramento != null && !aluno.parecerEncerramento.isBlank()}"
+                 style="margin-top:0.65rem;padding:0.85rem 1rem;border-radius:9px;background:#ffffff;border:1px solid #e2e8f0;font-size:0.88rem;color:#1e293b;line-height:1.5;">
+              <strong style="display:block;font-size:0.78rem;text-transform:uppercase;letter-spacing:0.03em;color:#64748b;margin-bottom:0.3rem;">Parecer Conclusivo</strong>
+              <span th:text="${aluno.parecerEncerramento}"></span>
+            </div>
+          </div>
+
         </div>
       </main>
     </div>

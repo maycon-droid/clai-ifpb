@@ -38,23 +38,18 @@ public class Pea {
     @Size(max = 255, message = "O docente deve ter no máximo 255 caracteres")
     private String docente;
 
-    @NotBlank(message = "O objetivo geral é obrigatório")
     @Size(max = 5000, message = "O objetivo geral deve ter no máximo 5000 caracteres")
     private String objetivoGeral;
 
-    @NotBlank(message = "Os objetivos específicos são obrigatórios")
     @Size(max = 5000, message = "Os objetivos específicos devem ter no máximo 5000 caracteres")
     private String objetivosEspecificos;
 
-    @NotBlank(message = "Os conteúdos programáticos são obrigatórios")
     @Size(max = 5000, message = "Os conteúdos programáticos devem ter no máximo 5000 caracteres")
     private String conteudosProgramaticos;
 
-    @NotBlank(message = "A metodologia é obrigatória")
     @Size(max = 5000, message = "A metodologia deve ter no máximo 5000 caracteres")
     private String metodologia;
 
-    @NotBlank(message = "A avaliação é obrigatória")
     @Size(max = 5000, message = "A avaliação deve ter no máximo 5000 caracteres")
     private String avaliacao;
 
@@ -64,7 +59,6 @@ public class Pea {
     @Size(max = 5000, message = "A bibliografia complementar deve ter no máximo 5000 caracteres")
     private String bibliografiaComplementar;
 
-    @NotNull(message = "A data de elaboração é obrigatória")
     @PastOrPresent(message = "A data de elaboração não pode ser futura")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dataElaboracao;

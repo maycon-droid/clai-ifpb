@@ -22,6 +22,10 @@ import br.ifpb.edu.clai.model.Pea;
 import br.ifpb.edu.clai.model.Pei;
 import br.ifpb.edu.clai.service.AlunoService;
 import br.ifpb.edu.clai.service.PeaService;
+import br.ifpb.edu.clai.model.Usuario;
+import br.ifpb.edu.clai.repository.UsuarioRepository;
+import br.ifpb.edu.clai.service.DisciplinaService;
+import br.ifpb.edu.clai.service.NotificacaoClaiService;
 import br.ifpb.edu.clai.service.PeiService;
 import jakarta.validation.Valid;
 
@@ -29,6 +33,9 @@ import jakarta.validation.Valid;
 @RequestMapping("/peas")
 public class PeaController {
     @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
+    @org.springframework.beans.factory.annotation.Autowired private UsuarioRepository usuarioRepository;
+    @org.springframework.beans.factory.annotation.Autowired private DisciplinaService disciplinaService;
+    @org.springframework.beans.factory.annotation.Autowired private NotificacaoClaiService notificacaoService;
 
     private static final String VIEW_LISTA = "peas/lista-peas";
     private static final String VIEW_DETALHES = "peas/detalhes-pea";
@@ -78,8 +85,10 @@ public class PeaController {
         Pei pei = peiService.buscarPorId(pea.getPeiId());
 
         model.addAttribute("pea", pea);
+        marcarPerfilDocente(model);
         model.addAttribute("pei", pei);
         model.addAttribute("aluno", buscarAluno(pei.getAlunoId()));
+        marcarPerfilDocente(model);
         model.addAttribute("voltarHistorico", "historico".equalsIgnoreCase(origem));
 
         return VIEW_DETALHES;
@@ -94,6 +103,7 @@ public class PeaController {
         pea.setPeiId(peiId);
 
         model.addAttribute("pea", pea);
+        marcarPerfilDocente(model);
         prepararSelecaoPeis(model);
 
         return VIEW_FORMULARIO;
@@ -106,7 +116,14 @@ public class PeaController {
             Model model) {
 
         if (!resultado.hasErrors()) {
-            peaService.criar(pea.getPeiId(), pea);
+            Pea criado = peaService.criar(pea.getPeiId(), pea);
+            Pei peiVinculado = peiService.buscarPorId(pea.getPeiId());
+            Aluno al = buscarAluno(peiVinculado.getAlunoId());
+            if (criado.getDocente() != null && !criado.getDocente().isBlank()) {
+                notificacaoService.registrar("PEA_ATRIBUIDO", "Colaboração solicitada no PEA",
+                    "A equipe CLAI selecionou Prof. " + criado.getDocente() + " para colaborar no PEA de " + criado.getComponenteCurricular() + " do(a) estudante " + al.getNome() + ".",
+                    "Equipe CLAI", "Servidor CLAI", al.getId(), al.getNome(), "/docente/peas/" + criado.getId() + "/editar");
+            }
             return "redirect:/peas";
         }
 
@@ -123,8 +140,10 @@ public class PeaController {
         Pei pei = peiService.buscarPorId(pea.getPeiId());
 
         model.addAttribute("pea", pea);
+        marcarPerfilDocente(model);
         model.addAttribute("pei", pei);
         model.addAttribute("aluno", buscarAluno(pei.getAlunoId()));
+        carregarDocentesEDisciplinas(model);
 
         return VIEW_FORMULARIO;
     }
@@ -139,6 +158,9 @@ public class PeaController {
         Pea existente = peaService.buscarPorId(id);
         pea.setId(id);
         pea.setPeiId(existente.getPeiId());
+        if (pea.getComponenteCurricular() == null || pea.getComponenteCurricular().isBlank()) pea.setComponenteCurricular(existente.getComponenteCurricular());
+        if (pea.getSemestreAno() == null || pea.getSemestreAno().isBlank()) pea.setSemestreAno(existente.getSemestreAno());
+        if (pea.getDocente() == null || pea.getDocente().isBlank()) pea.setDocente(existente.getDocente());
 
         if (resultado.hasErrors()) {
             Pei pei = peiService.buscarPorId(existente.getPeiId());
@@ -149,9 +171,28 @@ public class PeaController {
             return VIEW_FORMULARIO;
         }
 
+        if (pea.getDataElaboracao() == null) pea.setDataElaboracao(java.time.LocalDate.now());
         peaService.atualizar(id, pea);
 
+        var usuarioOpt = vinculoAcompanhamentoService.obterUsuarioLogado();
+        if (usuarioOpt.isPresent() && ("DOCENTE".equalsIgnoreCase(usuarioOpt.get().getTipoVinculo()) || "COORDENADOR_CURSO".equalsIgnoreCase(usuarioOpt.get().getTipoVinculo()))) {
+            Pei peiV = peiService.buscarPorId(existente.getPeiId());
+            Aluno al = buscarAluno(peiV.getAlunoId());
+            notificacaoService.registrar("PEA_ENVIADO", "PEA preenchido pelo Docente",
+                "Prof. " + usuarioOpt.get().getNome() + " concluiu o preenchimento do PEA de " + existente.getComponenteCurricular() + " para " + al.getNome() + ".",
+                usuarioOpt.get().getNome(), "Docente", al.getId(), al.getNome(), "/peas/" + id + "/editar");
+            return "redirect:/inicio-docente";
+        }
+
         return "redirect:/peas";
+    }
+
+    private void carregarDocentesEDisciplinas(Model model) {
+        java.util.List<Usuario> docentes = usuarioRepository.findAll().stream()
+            .filter(u -> u.isAtivo() && ("DOCENTE".equalsIgnoreCase(u.getTipoVinculo()) || "COORDENADOR_CURSO".equalsIgnoreCase(u.getTipoVinculo())))
+            .toList();
+        model.addAttribute("docentesAtivos", docentes);
+        model.addAttribute("disciplinasCatalogo", disciplinaService.listarTodasOrdenadas());
     }
 
     private void prepararSelecaoPeis(Model model) {
@@ -163,11 +204,19 @@ public class PeaController {
 
         model.addAttribute("peis", peiService.listarTodos().stream().filter(p -> vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(p.getAlunoId())).toList());
         model.addAttribute("alunosPorPei", alunosPorPei);
+        carregarDocentesEDisciplinas(model);
     }
 
     private Aluno buscarAluno(String alunoId) {
         return alunoService.buscarPorId(alunoId)
                 .orElseThrow(() -> new AlunoNaoEncontradoException(
                         "Aluno não encontrado para o ID: " + alunoId));
+    }
+
+    private void marcarPerfilDocente(Model model) {
+        boolean ehDocente = vinculoAcompanhamentoService.obterUsuarioLogado()
+            .map(u -> "DOCENTE".equalsIgnoreCase(u.getTipoVinculo()) || "COORDENADOR_CURSO".equalsIgnoreCase(u.getTipoVinculo()))
+            .orElse(false);
+        model.addAttribute("ehDocente", ehDocente);
     }
 }

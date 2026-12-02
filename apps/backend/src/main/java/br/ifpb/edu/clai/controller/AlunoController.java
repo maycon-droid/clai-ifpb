@@ -163,8 +163,22 @@ public class AlunoController {
     }
 
     @GetMapping("/novo")
-    public String exibirFormularioNovoAluno(Model model) {
-        model.addAttribute("aluno", new Aluno());
+    public String exibirFormularioNovoAluno(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String curso,
+            @RequestParam(required = false) String observacao,
+            Model model) {
+        Aluno aluno = new Aluno();
+        if (nome != null && !nome.isBlank()) aluno.setNome(nome.trim());
+        if (curso != null && !curso.isBlank()) {
+            Aluno.DadosMatricula dm = new Aluno.DadosMatricula();
+            dm.setCurso(curso.trim());
+            aluno.setMatricula(dm);
+        }
+        if (observacao != null && !observacao.isBlank()) {
+            aluno.setMotivoBuscaClai(observacao.trim());
+        }
+        model.addAttribute("aluno", aluno);
         return "alunos/form";
     }
 
