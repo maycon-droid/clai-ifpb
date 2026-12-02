@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisar Relatório Institucional | CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/sidebar.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
+</head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <h1 th:text="${relatorio.titulo}">Revisar Relatório Institucional</h1>
+                <p th:text="${relatorio.focoInstitucional + ' · Edite os pareceres antes de gerar o PDF oficial.'}">Foco</p>
+            </div>
+            <a th:href="@{/inicio}" class="btn-voltar">Voltar</a>
+        </header>
+
+        <form th:action="@{/relatorios-periodo/emitir}" th:object="${relatorio}" method="post" target="_blank" class="form-card">
+            <input type="hidden" th:field="*{periodicidade}">
+            <input type="hidden" th:field="*{ano}">
+            <input type="hidden" th:field="*{mes}">
+            <input type="hidden" th:field="*{semestre}">
+            <input type="hidden" th:field="*{anonimizado}">
+
+            <div class="form-section">
+                <h2>Pareceres Analíticos e Justificativas (Editáveis)</h2>
+                <div class="form-group">
+                    <label>Resumo Executivo / Contexto do Período</label>
+                    <textarea th:field="*{resumoContexto}" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Ações Coletivas e Atividades Institucionais Realizadas</label>
+                    <textarea th:field="*{acoesInstitucionais}" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Articulação com Professores, Coordenações e Setores</label>
+                    <textarea th:field="*{articulacaoInstitucional}" rows="3"></textarea>
+                </div>
+                <div class="form-group" th:if="${relatorio.periodicidade != 'MENSAL'}">
+                    <label>Avaliação de Resultados e Evolução do Período</label>
+                    <textarea th:field="*{avaliacaoResultados}" rows="3"></textarea>
+                </div>
+                <div class="form-group" th:if="${relatorio.periodicidade != 'MENSAL'}">
+                    <label>Desafios, Dificuldades e Limitações Identificadas</label>
+                    <textarea th:field="*{desafiosLimitacoes}" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label th:text="${relatorio.periodicidade == 'ANUAL' ? 'Planejamento Estratégico para o Próximo Ano' : (relatorio.periodicidade == 'SEMESTRAL' ? 'Recomendações e Planejamento para o Próximo Semestre' : 'Planejamento e Prioridades para o Próximo Mês')}">Planejamento</label>
+                    <textarea th:field="*{planejamentoProximo}" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Considerações Finais</label>
+                    <textarea th:field="*{consideracoesFinais}" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/inicio}" class="btn-secondary">Cancelar</a>
+                <button type="submit" class="btn-primary">Emitir PDF Oficial e Salvar no Histórico</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

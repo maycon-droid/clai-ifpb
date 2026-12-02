@@ -188,8 +188,8 @@ public class RaiController {
     public String atualizar(
             @PathVariable String id,
             @Valid @ModelAttribute("rai") Rai rai,
-            @RequestParam(defaultValue = "avancar") String acaoFluxo,
             BindingResult resultado,
+            @RequestParam(defaultValue = "avancar") String acaoFluxo,
             Model model) {
 
         Rai existente = raiService.buscarPorId(id);
