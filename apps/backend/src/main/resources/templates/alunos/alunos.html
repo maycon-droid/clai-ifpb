@@ -3,68 +3,151 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Alunos</title>
-    <link
-      rel="stylesheet"
-      href="../../static/css/alunos.css"
-      th:href="@{/css/alunos.css}"
-    />
-        <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>Alunos | CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/alunos.css}" />
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
     <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
   </head>
-
   <body>
     <div class="app-layout">
       <div th:replace="~{fragments/sidebar :: sidebar}"></div>
       <main class="container">
         <section class="page-header">
-          <h1>Alunos cadastrados</h1>
-          <p>Gerencie e consulte os alunos registrados no sistema.</p>
+          <h1>Alunos</h1>
+          <p>Consulte e acompanhe os estudantes vinculados à CLAI.</p>
         </section>
 
-        <section class="resumo">
-          <p>Total de alunos</p>
-          <strong th:text="${#lists.size(alunos)}">24</strong>
+        <section class="resumo-grid">
+          <div class="resumo">
+            <p>Total de alunos</p>
+            <strong th:text="${#lists.size(alunos)}">0</strong>
+          </div>
+          <div class="resumo">
+            <p>Meus acompanhamentos</p>
+            <strong th:text="${qtdMinhaCarteira}">0</strong>
+          </div>
+          <div class="resumo">
+            <p>Em acompanhamento</p>
+            <strong th:text="${qtdAtivos}">0</strong>
+          </div>
+          <div class="resumo">
+            <p>Casos encerrados</p>
+            <strong th:text="${qtdEncerrados}">0</strong>
+          </div>
         </section>
 
         <section class="listagem">
           <div class="listagem-toolbar">
             <div class="busca">
-              <input
-                type="text"
-                id="busca"
-                placeholder="Buscar aluno pelo nome ou matrícula"
-              />
+              <input type="text" id="busca" placeholder="Buscar por aluno, matrícula, curso ou profissional responsável" aria-label="Buscar alunos" />
             </div>
-            <a th:if="${podeEditar}"th:href="@{/alunos/novo}"id="cadastrar-aluno-btn">
-            Cadastrar aluno
-            </a>
+            <a th:if="${podeEditar}" th:href="@{/alunos/novo}" class="btn-cadastrar">+ Cadastrar aluno</a>
           </div>
-          <ul class="alunos-lista">
-            <li class="aluno-item" th:each="aluno : ${alunos}">
-              <div class="aluno-info">
-                <h4 th:text="${aluno.nome}">Maria</h4>
-                <p>
-                  Matrícula:
-                  <span
-                    th:text="${aluno.matricula != null ? aluno.matricula.numeroMatricula : '-'}"
-                    >202610023</span
-                  >
-                </p>
+
+          <div class="filtros-rapidos">
+            <button type="button" class="filtro-chip ativo" data-filtro="TODOS">Todos</button>
+            <button type="button" class="filtro-chip" data-filtro="CARTEIRA">Meus acompanhamentos</button>
+            <button type="button" class="filtro-chip" data-filtro="ATIVOS">Em Acompanhamento</button>
+            <button type="button" class="filtro-chip" data-filtro="ENCERRADOS">Encerrados</button>
+          </div>
+
+          <ul class="alunos-lista" id="lista-cards-alunos">
+            <li class="aluno-item"
+                th:each="card : ${cardsAlunos}"
+                th:with="aluno=${card.aluno}"
+                th:classappend="${card.encerrado} ? ' caso-encerrado' : ''"
+                th:attr="data-vinculado=${card.vinculado},data-encerrado=${card.encerrado}">
+
+              <div class="aluno-card-topo">
+                <div class="aluno-identidade">
+                  <div class="aluno-avatar" th:text="${card.iniciais}">AL</div>
+                  <div style="min-width:0;">
+                    <h4 th:text="${aluno.nome}" th:title="${aluno.nome}">Nome do Estudante</h4>
+                    <p>
+                      <span th:text="${aluno.matricula != null ? aluno.matricula.numeroMatricula : '-'}">20261001</span>
+                      ·
+                      <span th:text="${aluno.matricula != null && aluno.matricula.curso != null ? aluno.matricula.curso : 'Curso não informado'}">Curso</span>
+                    </p>
+                  </div>
+                </div>
+                <span class="badge-etapa"
+                      th:style="|background:${card.etapaCorBg};color:${card.etapaCorTexto};|"
+                      th:text="${card.etapaLabel}">1 · Acolhimento</span>
               </div>
+
+              <div class="aluno-card-meta">
+                <div class="meta-linha">
+                  <span>
+                    <strong>Ref.:</strong>
+                    <span th:text="${aluno.profissionalReferencia != null && !aluno.profissionalReferencia.isBlank() ? aluno.profissionalReferencia : 'Não definido'}">Profissional</span>
+                    <span th:if="${card.qtdCoAcompanhantes > 0}"
+                          style="font-weight:700;color:#2563eb;"
+                          th:text="' (+' + ${card.qtdCoAcompanhantes} + ')'"></span>
+                  </span>
+                  <span class="badge-carteira sua" th:if="${card.vinculado}">Meus acompanhamentos</span>
+                  <span class="badge-carteira obs" th:unless="${card.vinculado}">Modo Observação</span>
+                </div>
+
+                <div th:if="${aluno.motivoBuscaClai != null && !aluno.motivoBuscaClai.isBlank()}"
+                     style="font-size:12.5px;color:#475569;">
+                  <strong>Demanda:</strong> <span th:text="${aluno.motivoBuscaClai}">Motivo</span>
+                </div>
+
+                <div class="docs-mini-chips" th:if="${!#lists.isEmpty(card.chipsDocs)}">
+                  <span class="doc-mini-chip" th:each="chip : ${card.chipsDocs}" th:text="${chip}">PEI</span>
+                </div>
+                <div th:if="${#lists.isEmpty(card.chipsDocs)}" style="font-size:12px;color:#94a3b8;">
+                  Nenhum documento pedagógico anexado ainda.
+                </div>
+              </div>
+
               <div class="aluno-acoes">
-                <a th:href="@{/alunos/{id}(id=${aluno.id})}"> Visualizar </a>
-                <a th:href="@{/historico/{id}(id=${aluno.id})}"> Histórico </a>
-                <a th:if="${podeEditar}"
-                  th:href="@{/alunos/{id}/editar(id=${aluno.id})}">
-                    Editar
-                </a>
+                <a class="btn-card-prontuario" th:href="@{/alunos/{id}(id=${aluno.id})}">Prontuário</a>
+                <a class="btn-card-secundario" th:href="@{/historico/{id}(id=${aluno.id})}">Histórico</a>
+                <a class="btn-card-secundario"
+                   th:if="${podeEditar and card.vinculado and !card.encerrado}"
+                   th:href="@{/alunos/{id}/editar(id=${aluno.id})}">Editar</a>
               </div>
             </li>
           </ul>
         </section>
       </main>
     </div>
-    <script th:src="@{/js/alunos.js}" defer></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const inputBusca = document.getElementById("busca");
+        const chips = document.querySelectorAll(".filtro-chip");
+        const itens = document.querySelectorAll("#lista-cards-alunos .aluno-item");
+        let filtroAtual = "TODOS";
+
+        function aplicarFiltros() {
+          const termo = (inputBusca ? inputBusca.value : "").toLowerCase().trim();
+          itens.forEach(item => {
+            const texto = item.textContent.toLowerCase();
+            const vinculado = item.dataset.vinculado === "true";
+            const encerrado = item.dataset.encerrado === "true";
+
+            let passaChip = true;
+            if (filtroAtual === "CARTEIRA") passaChip = vinculado;
+            else if (filtroAtual === "ATIVOS") passaChip = !encerrado;
+            else if (filtroAtual === "ENCERRADOS") passaChip = encerrado;
+
+            const passaTexto = !termo || texto.includes(termo);
+            item.style.display = (passaChip && passaTexto) ? "" : "none";
+          });
+        }
+
+        if (inputBusca) inputBusca.addEventListener("input", aplicarFiltros);
+        chips.forEach(chip => {
+          chip.addEventListener("click", function () {
+            chips.forEach(c => c.classList.remove("ativo"));
+            this.classList.add("ativo");
+            filtroAtual = this.dataset.filtro;
+            aplicarFiltros();
+          });
+        });
+      });
+    </script>
   </body>
 </html>

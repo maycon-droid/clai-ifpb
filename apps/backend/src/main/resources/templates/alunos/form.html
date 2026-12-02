@@ -126,7 +126,18 @@
               />
             </div>
 
-            
+            <div class="campo">
+              <label for="periodoLetivo">Período letivo:</label>
+              <input
+                type="text"
+                id="periodoLetivo"
+                th:field="*{matricula.periodoLetivo}"
+                placeholder="Ex.: 2026.2"
+                required
+              />
+            </div>
+
+
             <div class="campo">
               <label for="motivoBuscaClai">O que faz o estudante buscar a CLAI?</label>
               <select id="motivoBuscaClai" th:field="*{motivoBuscaClai}">
@@ -138,17 +149,6 @@
                 <option value="Acompanhamento de condição de saúde ou neurodivergência">Acompanhamento de condição de saúde ou neurodivergência</option>
                 <option value="Outro motivo">Outro motivo</option>
               </select>
-            </div>
-
-            <div class="campo">
-              <label for="periodoLetivo">Período letivo:</label>
-              <input
-                type="text"
-                id="periodoLetivo"
-                th:field="*{matricula.periodoLetivo}"
-                placeholder="Ex.: 2026.2"
-                required
-              />
             </div>
           </fieldset>
 
