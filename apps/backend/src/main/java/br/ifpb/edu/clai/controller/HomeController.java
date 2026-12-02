@@ -401,6 +401,12 @@ public class HomeController {
         return "redirect:/visao-geral";
     }
 
+    @PostMapping("/visao-geral/equipe/{id}/atribuir-coordenador")
+    public String atribuirCoordenadorEquipe(@PathVariable String id, @RequestParam String cursoCoordenado) {
+        usuarioService.aceitarSolicitacaoComCoordenacao(id, true, cursoCoordenado);
+        return "redirect:/visao-geral";
+    }
+
     @PostMapping("/visao-geral/equipe/{id}/remover-coordenador")
     public String removerCoordenadorEquipe(@PathVariable String id) {
         usuarioService.removerCoordenacao(id);

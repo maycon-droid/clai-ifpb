@@ -59,8 +59,9 @@ public class InicioController {
 
     @GetMapping("/")
     public String exibirInicio(Model model) {
-        LocalDate hoje = LocalDate.now();
-        int hora = LocalTime.now().getHour();
+        ZoneId zona = ZoneId.of("America/Sao_Paulo");
+        LocalDate hoje = LocalDate.now(zona);
+        int hora = LocalTime.now(zona).getHour();
         String saudacao = hora < 12 ? "Bom dia" : (hora < 18 ? "Boa tarde" : "Boa noite");
 
         Usuario usuarioAtual = vinculoService.obterUsuarioLogado().orElse(null);
@@ -197,7 +198,7 @@ public class InicioController {
             meusAtendimentosModal.add(linha);
 
             if (ag.getData() != null && st != StatusAgendamento.CANCELADO) {
-                if (!ag.getData().isBefore(hoje) && !ag.getData().isAfter(hoje.plusDays(7))) agendaDiaria.add(linha);
+                if (ag.getData().equals(hoje)) agendaDiaria.add(linha);
                 if (mapaSemana.containsKey(ag.getData())) mapaSemana.get(ag.getData()).add(linha);
             }
         }
@@ -225,7 +226,7 @@ public class InicioController {
             }
         }
         if (countPendentes > 0) {
-            pendencias.add(new PendenciaItem("Atendimento", countPendentes + " atendimento(s) aguardando finalização", "Pendente", "/atendimentos"));
+            pendencias.add(new PendenciaItem("Atendimento", countPendentes + " atendimento(s) aguardando finalização", "Pendente", "/agendamentos"));
         }
 
         // 5. Histórico Individual de Atividades
@@ -282,6 +283,10 @@ public class InicioController {
         model.addAttribute("agendaDiaria", agendaDiaria);
         model.addAttribute("historicoIndividual", historicoIndividual);
         model.addAttribute("solicitacoesPendentes", solicitacoesPendentes);
+        List<Usuario> docentesAtivos = todosUsuarios.stream()
+                .filter(u -> u.isAtivo() && ("DOCENTE".equalsIgnoreCase(u.getTipoVinculo()) || "COORDENADOR_CURSO".equalsIgnoreCase(u.getTipoVinculo())))
+                .toList();
+        model.addAttribute("docentesAtivos", docentesAtivos);
         model.addAttribute("equipeClai", equipeClai);
         return "inicio";
     }
@@ -298,6 +303,19 @@ public class InicioController {
             @RequestParam(required = false) String cursoCoordenado,
             @RequestParam(required = false) String profissionalReferenciaId) {
         usuarioService.aceitarSolicitacaoCompleta(id, definirCoordenador, cursoCoordenado, profissionalReferenciaId);
+        return "redirect:/";
+    }
+
+    
+    @PostMapping("/inicio/docentes/{id}/atribuir-coordenador")
+    public String atribuirCoordenadorInicio(@PathVariable String id, @RequestParam String cursoCoordenado) {
+        usuarioService.aceitarSolicitacaoComCoordenacao(id, true, cursoCoordenado);
+        return "redirect:/";
+    }
+
+    @PostMapping("/inicio/docentes/{id}/remover-coordenador")
+    public String removerCoordenadorInicio(@PathVariable String id) {
+        usuarioService.removerCoordenacao(id);
         return "redirect:/";
     }
 

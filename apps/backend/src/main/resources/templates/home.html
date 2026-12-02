@@ -1065,12 +1065,31 @@
           <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Docentes / Professores (<span th:text="${#lists.size(docentesRede)}">0</span>)</h3>
           <p th:if="${#lists.isEmpty(docentesRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum docente cadastrado.</p>
           <ul th:if="${!#lists.isEmpty(docentesRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
-            <li th:each="d : ${docentesRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <li th:each="d : ${docentesRede}" style="padding:0.65rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <div>
                 <strong th:text="${d.nome}">Docente</strong> · <small style="color:#475569;" th:text="${d.cargo}">Área</small>
-                <div th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></div>
+                <div style="margin-top:0.25rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
+                  <small th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></small>
+                </div>
               </div>
-              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
+              <form th:action="@{/visao-geral/equipe/{id}/atribuir-coordenador(id=${d.id})}" method="post" style="display:flex;gap:0.35rem;align-items:center;margin:0;flex-wrap:wrap;">
+                <select name="cursoCoordenado" required style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.75rem;">
+                  <option value="">Selecionar curso...</option>
+                  <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+                  <option value="Engenharia Civil">Engenharia Civil</option>
+                  <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                  <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+                  <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado</option>
+                  <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+                  <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado</option>
+                  <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+                  <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado</option>
+                  <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+                  <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente (PROEJA)</option>
+                </select>
+                <button type="submit" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0.28rem 0.65rem;font-size:0.75rem;font-weight:700;cursor:pointer;">Tornar Coordenador</button>
+              </form>
             </li>
           </ul>
         </div>
@@ -1203,5 +1222,6 @@
       });
     })();
   </script>
+<div th:replace="~{fragments/sininho-notificacoes :: modalSininho}"></div>
 </body>
 </html>
