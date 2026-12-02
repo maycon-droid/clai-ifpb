@@ -73,6 +73,25 @@ public class AlunoService {
         alunoExistente.setMatricula(dadosAtualizados.getMatricula());
         alunoExistente.setDadosResponsavel(dadosAtualizados.getDadosResponsavel());
         alunoExistente.setDataNascimento(dadosAtualizados.getDataNascimento());
+        if (dadosAtualizados.getMotivoBuscaClai() != null) {
+            alunoExistente.setMotivoBuscaClai(dadosAtualizados.getMotivoBuscaClai());
+        }
+        if (dadosAtualizados.getProfissionalReferencia() != null) {
+            alunoExistente.setProfissionalReferencia(dadosAtualizados.getProfissionalReferencia());
+        }
+        if (dadosAtualizados.getProfissionalReferenciaId() != null) {
+            alunoExistente.setProfissionalReferenciaId(dadosAtualizados.getProfissionalReferenciaId());
+        }
+        if (dadosAtualizados.getProfissionaisVinculadosIds() != null && !dadosAtualizados.getProfissionaisVinculadosIds().isEmpty()) {
+            alunoExistente.setProfissionaisVinculadosIds(dadosAtualizados.getProfissionaisVinculadosIds());
+        }
+        if (dadosAtualizados.getStatusAcompanhamento() != null) {
+            alunoExistente.setStatusAcompanhamento(dadosAtualizados.getStatusAcompanhamento());
+        }
+        alunoExistente.setMotivoEncerramento(dadosAtualizados.getMotivoEncerramento());
+        alunoExistente.setParecerEncerramento(dadosAtualizados.getParecerEncerramento());
+        alunoExistente.setDataEncerramento(dadosAtualizados.getDataEncerramento());
+        alunoExistente.setResponsavelEncerramento(dadosAtualizados.getResponsavelEncerramento());
 
         return alunoRepository.save(alunoExistente);
     }

@@ -424,6 +424,7 @@ public class UsuarioService {
             salvo.setTipoVinculo("COORDENADOR_CURSO");
             salvo.setPerfil(PerfilUsuario.EDICAO);
             if (cursoCoordenado != null && !cursoCoordenado.isBlank()) {
+                salvo.setCursoCoordenado(cursoCoordenado.trim());
                 salvo.setCargo("Coordenador(a) — " + cursoCoordenado.trim());
             } else {
                 salvo.setCargo("Coordenador(a) de Curso");
@@ -438,6 +439,7 @@ public class UsuarioService {
                 .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado."));
         if ("COORDENADOR_CURSO".equalsIgnoreCase(usuario.getTipoVinculo())) {
             usuario.setTipoVinculo("DOCENTE");
+            usuario.setCursoCoordenado(null);
             usuario.setPerfil(PerfilUsuario.CONSULTA);
             String cargoAtual = usuario.getCargo() != null ? usuario.getCargo() : "";
             if (cargoAtual.startsWith("Coordenador(a) — ")) {
