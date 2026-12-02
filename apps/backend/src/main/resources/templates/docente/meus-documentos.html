@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Documentos (PEA e RAI) | Portal Docente CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <style>
+        body { background: #f1f5f9; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; }
+        .doc-topbar { background: linear-gradient(135deg, #0b1b3a 0%, #1d4ed8 100%); color: #fff; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .doc-topbar a { color: #fff; text-decoration: none; font-weight: 700; font-size: 0.85rem; background: rgba(255,255,255,0.16); padding: 0.45rem 0.9rem; border-radius: 8px; }
+        .doc-wrap { max-width: 1020px; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+        .card-doc { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .btn-abrir { background: #1d4ed8; color: #fff; text-decoration: none; font-weight: 700; font-size: 0.82rem; padding: 0.5rem 0.95rem; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<header class="doc-topbar">
+    <div>
+        <strong>IFPB Cajazeiras · Meus Documentos Pedagógicos</strong>
+        <div style="font-size:0.78rem;opacity:0.88;" th:text="${'Docente: ' + docente.nome}">Docente</div>
+    </div>
+    <a th:href="@{/inicio-docente}">← Voltar ao Portal Docente</a>
+</header>
+
+<main class="doc-wrap">
+    <h2 style="color:#0f172a;margin-bottom:0.75rem;">Meus Planos de Ensino Adaptados (PEA)</h2>
+    <div th:if="${#lists.isEmpty(meusPeas)}" style="background:#fff;padding:1rem;border-radius:10px;color:#64748b;">Nenhum PEA vinculado ao seu perfil docente.</div>
+    <div class="card-doc" th:each="p : ${meusPeas}">
+        <div>
+            <strong style="color:#0f172a;" th:text="${p.componenteCurricular + ' (' + p.semestreAno + ')'}">Disciplina</strong>
+            <div style="font-size:0.82rem;color:#475569;"
+                 th:text="${'Estudante: ' + (alunosPorPei[p.peiId] != null ? alunosPorPei[p.peiId].nome : 'Estudante') + ' · Status: ' + ((p.objetivoGeral != null and !#strings.isEmpty(p.objetivoGeral)) ? 'Preenchido' : 'Pendente de preenchimento')}">Info</div>
+        </div>
+        <a class="btn-abrir" th:href="@{/docente/peas/{id}(id=${p.id})}">Abrir meu PEA →</a>
+    </div>
+
+    <h2 style="color:#0f172a;margin:1.5rem 0 0.75rem;">Meus Relatórios de Acompanhamento Individual (RAI)</h2>
+    <div th:if="${#lists.isEmpty(meusRais)}" style="background:#fff;padding:1rem;border-radius:10px;color:#64748b;">Nenhum RAI vinculado ao seu perfil docente.</div>
+    <div class="card-doc" th:each="r : ${meusRais}">
+        <div>
+            <strong style="color:#0f172a;"
+                    th:text="${(peasMap[r.peaId] != null ? peasMap[r.peaId].componenteCurricular : 'RAI') + ' — ' + r.estadoRotulo}">RAI</strong>
+            <div style="font-size:0.82rem;color:#475569;"
+                 th:text="${'Período: ' + (r.periodoAvaliado != null ? r.periodoAvaliado : 'Vigente')}">Info</div>
+        </div>
+        <a class="btn-abrir" th:href="@{/docente/rais/{id}(id=${r.id})}">Abrir meu RAI →</a>
+    </div>
+</main>
+</body>
+</html>

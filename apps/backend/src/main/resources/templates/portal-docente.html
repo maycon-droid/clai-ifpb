@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Docente — CLAI IFPB</title>
+  <link rel="stylesheet" th:href="@{/css/global.css}" />
+  <link rel="stylesheet" th:href="@{/css/inicio.css}" />
+  <style>
+    :root {
+      --clai-azul: #1d4ed8;
+      --clai-azul-escuro: #1e40af;
+      --clai-azul-suave: #eff6ff;
+      --clai-borda: #e2e8f0;
+      --clai-texto: #0f172a;
+      --clai-subtexto: #475569;
+    }
+    body { background: #f8fafc; margin: 0; font-family: system-ui, -apple-system, sans-serif; color: var(--clai-texto); }
+    .portal-doc-wrap { max-width: 1140px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+    .doc-topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+      background: #ffffff; border: 1px solid var(--clai-borda); border-top: 4px solid var(--clai-azul);
+      border-radius: 14px; padding: 1.15rem 1.4rem;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 1.25rem;
+    }
+    .doc-identidade { display: flex; align-items: center; gap: 0.9rem; }
+    .doc-avatar {
+      width: 48px; height: 48px; border-radius: 12px; background: var(--clai-azul-suave); color: var(--clai-azul);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.05rem; border: 2px solid #bfdbfe;
+    }
+    .doc-papeis { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .badge-papel-doc { font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--clai-azul-suave); color: var(--clai-azul-escuro); border: 1px solid #bfdbfe; }
+    .badge-papel-coord { font-size: 0.74rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .doc-acoes-topo { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
+    .btn-clai-pri { background: var(--clai-azul); color: #fff; border: none; border-radius: 9px; padding: 0.56rem 0.95rem; font-size: 0.83rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .btn-clai-pri:hover { background: var(--clai-azul-escuro); }
+    .btn-clai-sec { background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0.5rem 0.85rem; font-size: 0.81rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+    .btn-clai-sec:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-sair-doc { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; border-radius: 9px; padding: 0.5rem 0.85rem; font-size: 0.81rem; font-weight: 700; cursor: pointer; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; margin-bottom: 1.35rem; }
+    .stat-card { background: #ffffff; border: 1px solid var(--clai-borda); border-radius: 13px; padding: 1rem 1.15rem; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); }
+    .stat-card small { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-card strong { display: block; font-size: 1.55rem; color: var(--clai-texto); margin-top: 0.25rem; }
+    .filtro-barra { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .busca-input { flex: 1; min-width: 240px; padding: 0.6rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.86rem; background: #fff; }
+    .estudantes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+    .est-card { background: #ffffff; border: 1px solid var(--clai-borda); border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+    .est-topo { display: flex; align-items: center; gap: 0.75rem; }
+    .est-iniciais { width: 42px; height: 42px; border-radius: 10px; background: var(--clai-azul-suave); color: var(--clai-azul); border: 1px solid #bfdbfe; font-weight: 800; font-size: 0.9rem; display: grid; place-items: center; flex-shrink: 0; }
+    .est-badges { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.45rem; }
+    .pill-ok { font-size: 0.72rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 999px; background: #dcfce7; color: #166534; }
+    .pill-pend { font-size: 0.72rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 999px; background: #fef3c7; color: #92400e; }
+    .pill-info { font-size: 0.72rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 999px; background: #e0f2fe; color: #075985; }
+    .est-acoes { display: flex; gap: 0.45rem; flex-wrap: wrap; border-top: 1px solid #f1f5f9; padding-top: 0.75rem; }
+    .bloco-secao { background: #ffffff; border: 1px solid var(--clai-borda); border-radius: 14px; padding: 1.15rem; margin-bottom: 1.25rem; }
+    .bloco-secao h2 { margin: 0 0 0.75rem; font-size: 1rem; color: var(--clai-texto); }
+    .hist-lista { display: grid; gap: 0.55rem; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; padding: 0.65rem 0.85rem; border: 1px solid var(--clai-borda); border-radius: 10px; background: #f8fafc; flex-wrap: wrap; }
+    .campo-m { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.8rem; }
+    .campo-m label { font-size: 0.8rem; font-weight: 700; color: #334155; }
+    .campo-m input, .campo-m select, .campo-m textarea { width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 0.86rem; font-family: inherit; }
+    .btn-sino-doc {
+      position: relative; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+      width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; color: #1e293b;
+    }
+    .btn-sino-doc:hover { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .badge-sino-doc {
+      position: absolute; top: -5px; right: -5px; background: #dc2626; color: #fff;
+      font-size: 0.68rem; font-weight: 800; min-width: 18px; height: 18px; border-radius: 999px;
+      display: grid; place-items: center; padding: 0 4px; border: 2px solid #fff;
+    }
+    .est-acoes-wrap {
+      border-top: 1px solid #f1f5f9; padding-top: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .est-acao-principal {
+      width: 100%; justify-content: center; padding: 0.6rem 0.9rem; font-size: 0.84rem;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.18);
+    }
+    .est-acoes-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.42rem;
+    }
+    .btn-card-sub {
+      background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 0.44rem 0.6rem; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem;
+      text-align: center; transition: all 0.15s ease;
+    }
+    .btn-card-sub:hover { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .btn-card-coord { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .btn-card-coord:hover { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+  </style>
+</head>
+<body>
+  <div class="portal-doc-wrap">
+    <header class="doc-topbar">
+      <div class="doc-identidade">
+        <div class="doc-avatar" th:text="${docente.nome != null and !docente.nome.isBlank() ? #strings.substring(docente.nome,0,1).toUpperCase() : 'D'}">D</div>
+        <div>
+          <span style="font-size:0.74rem;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.04em;">Coordenação Local de Acessibilidade e Inclusão · CLAI</span>
+          <h1 style="margin:0.1rem 0 0;font-size:1.2rem;" th:text="${docente.nome}">Prof. Nome</h1>
+          <div class="doc-papeis">
+            <span class="badge-papel-doc">Docente · IFPB Cajazeiras</span>
+            <span class="badge-papel-coord" th:if="${ehCoordenador}" th:text="${'★ Coordenador(a) de Curso · ' + cursoCoordenado}">★ Coordenador(a)</span>
+            <span class="badge-papel-doc" style="background:#f1f5f9;color:#475569;border-color:#cbd5e1;"
+                  th:if="${minhasDisciplinas != null and !#lists.isEmpty(minhasDisciplinas)}"
+                  th:text="${'Disciplinas: ' + #strings.listJoin(minhasDisciplinas, ', ')}">Disciplinas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="doc-acoes-topo">
+        <button type="button" class="btn-sino-doc" data-modal-abrir="modal-notif-docente" title="Notificações da CLAI">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge-sino-doc" th:if="${qtdAlertasDocNaoLidas != null and qtdAlertasDocNaoLidas > 0}" th:text="${qtdAlertasDocNaoLidas}">0</span>
+        </button>
+        <button type="button" class="btn-clai-pri" data-modal-abrir="modal-sinalizar">+ Comunicar / Solicitar à CLAI</button>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+          <button type="submit" class="btn-sair-doc">Sair</button>
+        </form>
+      </div>
+    </header>
+
+    <div th:if="${mensagemSucesso}" style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:0.75rem 1rem;border-radius:10px;margin-bottom:1rem;font-size:0.86rem;font-weight:600;" th:text="${mensagemSucesso}">Sucesso</div>
+    <div th:if="${mensagemErro}" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:0.75rem 1rem;border-radius:10px;margin-bottom:1rem;font-size:0.86rem;font-weight:600;" th:text="${mensagemErro}">Erro</div>
+
+    <section class="stats-grid">
+      <div class="stat-card" th:if="${ehCoordenador}" style="border-color:#fde68a;background:#fffbeb;">
+        <small style="color:#92400e;" th:text="${'Estudantes Acompanhados · ' + cursoCoordenado}">Curso Coordenado</small>
+        <strong style="color:#b45309;" th:text="${totalCursoCoordenadoCount}">0</strong>
+        <span style="font-size:0.74rem;color:#78350f;" th:text="${peisAtivosCursoCount + ' com PEI ativo'}">0 com PEI</span>
+      </div>
+      <div class="stat-card">
+        <small th:text="${ehCoordenador ? 'Total Vinculado (Disciplinas + Curso)' : 'Estudantes Marcados em PEA / RAI'}">Estudantes</small>
+        <strong th:text="${totalEstudantes}">0</strong>
+      </div>
+      <div class="stat-card">
+        <small>PEAs Aguardando Preenchimento</small>
+        <strong style="color:#b45309;" th:text="${peasPendentesCount}">0</strong>
+      </div>
+      <div class="stat-card">
+        <small>Minhas Contribuições Registradas</small>
+        <strong style="color:#1d4ed8;" th:text="${#lists.size(historicoAtuacao)}">0</strong>
+      </div>
+    </section>
+
+    <div class="filtro-barra">
+      <input type="text" id="busca-estudante-doc" class="busca-input" placeholder="Buscar estudante por nome, curso ou matrícula..." oninput="filtrarCardsDoc()" />
+      <div class="toggle-agenda">
+        <button type="button" class="btn-tg-ag ativo" data-filtro-doc="TODOS">Todos Vinculados</button>
+        <button type="button" class="btn-tg-ag" data-filtro-doc="MEUS_PEAS">Minhas Disciplinas (PEA / RAI)</button>
+        <button type="button" class="btn-tg-ag" data-filtro-doc="PENDENTE_PEA">PEA Pendente</button>
+        <button type="button" th:if="${ehCoordenador}" class="btn-tg-ag" data-filtro-doc="MEU_CURSO">Curso Coordenado</button>
+      </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(estudantesCards)}" class="bloco-secao" style="text-align:center;color:#64748b;padding:2rem;">
+      Você ainda não foi marcado(a) pela equipe CLAI em nenhum PEA ou RAI. Caso precise solicitar apoio ou sinalizar um estudante, clique em <strong>"+ Comunicar / Solicitar à CLAI"</strong> acima.
+    </div>
+
+    <section class="estudantes-grid" id="grid-estudantes-doc">
+      <article class="est-card" th:each="est : ${estudantesCards}"
+               th:attr="data-busca=${#strings.toLowerCase(est.nome + ' ' + est.curso + ' ' + est.matricula)},
+                        data-pendente=${est.doCursoLecionado and !est.possuiMeuPea},
+                        data-curso-lec=${est.doCursoLecionado},
+                        data-curso-coord=${est.doCursoCoordenado}">
+        <div>
+          <div class="est-topo">
+            <div class="est-iniciais" th:text="${est.iniciais}">AB</div>
+            <div>
+              <strong style="font-size:0.96rem;display:block;" th:text="${est.nome}">Estudante</strong>
+              <small style="color:#64748b;font-size:0.78rem;" th:text="${est.curso + ' · Mat. ' + est.matricula}">Curso</small>
+            </div>
+          </div>
+
+          <div class="est-badges">
+            <span class="pill-ok" th:if="${est.possuiMeuPea}" th:text="${'✓ PEA Preenchido (' + est.meuPeaDisciplina + ')'}">PEA ok</span>
+            <span class="pill-pend" th:if="${est.doCursoLecionado and !est.possuiMeuPea}" th:text="${'PEA Aguardando Preenchimento' + (!est.meuPeaDisciplina.isBlank() ? ' · ' + est.meuPeaDisciplina : '')}">PEA Pendente</span>
+            <span class="pill-info" th:if="${est.possuiPei}">PEI Ativo</span>
+            <span class="pill-info" style="background:#fef3c7;color:#92400e;" th:if="${est.doCursoCoordenado and !est.doCursoLecionado}">Visão da Coordenação</span>
+          </div>
+        </div>
+
+        <div class="est-acoes-wrap">
+          <a class="btn-clai-pri est-acao-principal"
+             th:if="${est.doCursoLecionado and !est.meuPeaId.isBlank()}"
+             th:href="@{/docente/peas/{id}/editar(id=${est.meuPeaId})}"
+             th:text="${est.possuiMeuPea ? '✎ Editar PEA da Disciplina' : '✎ Preencher PEA da Disciplina'}">Preencher PEA</a>
+
+          <div class="est-acoes-grid">
+            <button type="button" class="btn-card-sub"
+                    th:attr="data-nome=${est.nome}, data-ref=${est.profissionalReferencia}, data-orient=${est.orientacoesPedagogicas}, data-aval=${est.avaliacaoAdaptada}"
+                    onclick="abrirModalOrientacoes(this)">📋 Orientações PEI</button>
+
+            <a class="btn-card-sub"
+               th:if="${est.doCursoLecionado and !est.meuPeaId.isBlank()}"
+               th:href="@{/docente/peas/{id}/editar(id=${est.meuPeaId})}">📄 Ver Doc PEA</a>
+
+            <a class="btn-card-sub"
+               th:if="${est.doCursoLecionado and !est.meuRaiId.isBlank()}"
+               th:href="@{/docente/rais/{id}/editar(id=${est.meuRaiId})}">📊 Preencher RAI</a>
+
+            <button type="button" class="btn-card-sub"
+                    th:if="${est.doCursoLecionado and !est.meuPeaId.isBlank() and est.meuRaiId.isBlank()}"
+                    th:attr="data-alunoid=${est.id}, data-nome=${est.nome}, data-peaid=${est.meuPeaId}"
+                    onclick="abrirModalRai(this)">📊 Registrar RAI</button>
+
+            <button type="button" class="btn-card-sub"
+                    th:attr="data-alunoid=${est.id}, data-nome=${est.nome}"
+                    onclick="abrirModalObs(this)">💬 + Observação</button>
+
+            <button type="button" class="btn-card-sub btn-card-coord"
+                    th:if="${ehCoordenador and est.doCursoCoordenado and est.possuiPei}"
+                    th:attr="data-alunoid=${est.id}, data-nome=${est.nome}"
+                    onclick="abrirModalConvocarPea(this)">👤 Solicitar PEA</button>
+
+            <button type="button" class="btn-card-sub btn-card-coord"
+                    th:if="${ehCoordenador and est.doCursoCoordenado}"
+                    th:attr="data-alunoid=${est.id}, data-nome=${est.nome}"
+                    onclick="abrirModalCoord(this)">★ Parecer Coord.</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="bloco-secao">
+      <h2>Histórico das Minhas Contribuições Pedagógicas</h2>
+      <div th:if="${#lists.isEmpty(historicoAtuacao)}" style="font-size:0.84rem;color:#64748b;">Nenhum documento ou observação enviada ainda.</div>
+      <div class="hist-lista">
+        <div class="hist-item" th:each="h : ${historicoAtuacao}">
+          <div>
+            <strong style="font-size:0.86rem;" th:text="${h.titulo}">PEA</strong>
+            <span style="font-size:0.72rem;padding:0.1rem 0.45rem;border-radius:999px;background:#e2e8f0;color:#334155;font-weight:700;margin-left:0.4rem;" th:text="${h.papelNaEpoca}">Docente</span>
+            <div style="font-size:0.78rem;color:#64748b;" th:text="${h.subtitulo}">Estudante</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.65rem;">
+            <small style="color:#64748b;" th:text="${h.data}">01/12/2026</small>
+            <a th:if="${h.linkDocumento != null}" th:href="@{${h.linkDocumento}}" style="font-size:0.76rem;font-weight:700;color:#1d4ed8;text-decoration:none;">Abrir doc →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  
+  <!-- MODAL NOTIFICAÇÕES DO DOCENTE -->
+  <div id="modal-notif-docente" class="modal-overlay" hidden>
+    <div class="modal-caixa" style="max-width:580px;">
+      <header class="modal-header"><h2>Notificações e Atividades (CLAI)</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <div th:if="${alertasParaDocente == null or #lists.isEmpty(alertasParaDocente)}" style="text-align:center;color:#64748b;padding:1.5rem 0;font-size:0.86rem;">
+          Nenhuma solicitação pendente da CLAI no momento.
+        </div>
+        <div th:each="n : ${alertasParaDocente}"
+             th:style="${n.lida ? 'background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.8rem;margin-bottom:0.65rem;' : 'background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #1d4ed8;border-radius:10px;padding:0.8rem;margin-bottom:0.65rem;'}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+            <strong style="font-size:0.84rem;color:#0f172a;" th:text="${n.titulo}">Título</strong>
+            <small style="font-size:0.72rem;color:#64748b;" th:text="${n.dataHora != null ? #temporals.format(n.dataHora,'dd/MM HH:mm') : ''}">Hoje</small>
+          </div>
+          <p style="margin:0 0 0.55rem;font-size:0.8rem;color:#334155;" th:text="${n.mensagem}">Mensagem</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <a th:if="${n.linkDestino != null}" th:href="@{${n.linkDestino}}" style="font-size:0.76rem;font-weight:700;color:#1d4ed8;text-decoration:none;">Abrir atividade →</a>
+            <div style="display:flex;gap:0.45rem;align-items:center;margin-left:auto;">
+              <form th:if="${!n.lida}" th:action="@{/notificacoes/{id}/ler(id=${n.id})}" method="post" style="margin:0;">
+                <button type="submit" style="background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:0.2rem 0.55rem;color:#334155;font-size:0.73rem;font-weight:600;cursor:pointer;">Marcar como lida</button>
+              </form>
+              <form th:if="${!n.concluida}" th:action="@{/notificacoes/{id}/concluir(id=${n.id})}" method="post" style="margin:0;">
+                <button type="submit" style="background:#dcfce7;border:1px solid #86efac;border-radius:6px;padding:0.2rem 0.6rem;color:#15803d;font-size:0.73rem;font-weight:700;cursor:pointer;">✓ Lida e concluída</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ORIENTAÇÕES PEI -->
+  <div id="modal-orientacoes" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2 id="m-ori-titulo">Orientações Pedagógicas do PEI</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <div class="modal-corpo">
+        <p style="font-size:0.8rem;color:#64748b;margin:0 0 0.7rem;">Profissional de Referência na CLAI: <strong id="m-ori-ref">Equipe CLAI</strong></p>
+        <div class="campo-m"><label>Estratégias e Orientações para Sala de Aula</label><div id="m-ori-texto" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:0.75rem;font-size:0.85rem;white-space:pre-line;"></div></div>
+        <div class="campo-m"><label>Adaptações Curriculares / Avaliativas</label><div id="m-ori-aval" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:0.75rem;font-size:0.85rem;white-space:pre-line;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RAI RÁPIDO -->
+  <div id="modal-rai" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2 id="m-rai-titulo">Registrar Relatório de Acompanhamento (RAI)</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <form th:action="@{/docente/rai/salvar}" method="post" class="modal-corpo">
+        <input type="hidden" name="alunoId" id="m-rai-alunoid" />
+        <input type="hidden" name="peaId" id="m-rai-peaid" />
+        <div class="campo-m"><label for="m-rai-av">Avanços Gerais do Estudante na Disciplina *</label><textarea name="avancosGerais" id="m-rai-av" rows="3" required></textarea></div>
+        <div class="campo-m"><label for="m-rai-dif">Dificuldades de Aprendizagem Observadas *</label><textarea name="dificuldadesAprendizagem" id="m-rai-dif" rows="3" required></textarea></div>
+        <div class="campo-m"><label for="m-rai-par">Parecer Avaliativo do Docente *</label><textarea name="parecer" id="m-rai-par" rows="3" required></textarea></div>
+        <button type="submit" class="btn-clai-pri" style="width:100%;padding:0.7rem;">Concluir RAI e Notificar CLAI</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL OBSERVAÇÃO -->
+  <div id="modal-obs" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2 id="m-obs-titulo">Enviar Observação Pedagógica</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <form th:action="@{/docente/observacao/salvar}" method="post" class="modal-corpo">
+        <input type="hidden" name="alunoId" id="m-obs-alunoid" />
+        <div class="campo-m"><label for="m-obs-ctx">Disciplina / Contexto da Aula *</label><input type="text" name="contexto" id="m-obs-ctx" placeholder="Ex.: Aula prática de Laboratório" required /></div>
+        <div class="campo-m"><label for="m-obs-rel">Relato Pedagógico *</label><textarea name="relato" id="m-obs-rel" rows="4" required></textarea></div>
+        <div class="campo-m"><label for="m-obs-comp">Aspectos Observados (opcional)</label><input type="text" name="comportamentosObservados" id="m-obs-comp" /></div>
+        <button type="submit" class="btn-clai-pri" style="width:100%;padding:0.7rem;">Enviar Observação para CLAI</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL COMUNICAR / SOLICITAR À CLAI -->
+  <div id="modal-sinalizar" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2>Comunicar / Solicitar Apoio à CLAI</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <form th:action="@{/docente/sinalizar}" method="post" class="modal-corpo">
+        <div class="campo-m">
+          <label>Tipo de Comunicação / Solicitação *</label>
+          <select name="tipoSolicitacao" required>
+            <option value="ACOLHIMENTO_ESTUDANTE">Sinalizar estudante para acolhimento pela CLAI</option>
+            <option value="APOIO_ACESSIBILIDADE">Solicitar intérprete de Libras, ledor ou material adaptado</option>
+            <option value="OCORRENCIA_SALA">Relatar dificuldade ou ocorrência pedagógica em sala</option>
+            <option value="REUNIAO_CLAI">Solicitar reunião / orientação pedagógica com a equipe CLAI</option>
+          </select>
+        </div>
+        <div class="campo-m"><label>Nome Completo do Estudante *</label><input type="text" name="nomeEstudante" required /></div>
+        <div class="campo-m">
+          <label>Curso (IFPB Cajazeiras) *</label>
+          <select name="cursoSelecionado" required>
+            <option value="">Selecione o curso...</option>
+            <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+            <option value="Engenharia Civil">Engenharia Civil</option>
+            <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+            <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+            <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado ao Ensino Médio</option>
+            <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+            <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado ao Ensino Médio</option>
+            <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+            <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado ao Ensino Médio</option>
+            <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+            <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)</option>
+          </select>
+        </div>
+        <div class="campo-m"><label>Turma / Período (opcional)</label><input type="text" name="periodoTurma" placeholder="Ex.: 3º Período / Turno Manhã" /></div>
+        <div class="campo-m"><label>Disciplina / Contexto *</label><input type="text" name="disciplinaContexto" required /></div>
+        <div class="campo-m"><label>Descrição Detalhada da Demanda *</label><textarea name="descricaoDemanda" rows="4" required></textarea></div>
+        <button type="submit" class="btn-clai-pri" style="width:100%;padding:0.7rem;">Enviar Solicitação para CLAI</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL COORDENADOR SOLICITAR PEA A DOCENTE -->
+  <div id="modal-convocar-pea" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2 id="m-conv-titulo">Solicitar PEA a Docente do Curso</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <form th:action="@{/docente/coordenacao/convocar-pea}" method="post" class="modal-corpo">
+        <input type="hidden" name="alunoId" id="m-conv-alunoid" />
+        <div class="campo-m">
+          <label>Docente do Curso *</label>
+          <select name="docenteNome" required>
+            <option value="">Selecione o(a) docente...</option>
+            <option th:each="dc : ${docentesCurso}" th:value="${dc.nome}" th:text="${dc.nome}">Docente</option>
+          </select>
+        </div>
+        <div class="campo-m"><label>Componente Curricular (Disciplina) *</label><input type="text" name="disciplina" placeholder="Ex.: Estrutura de Dados" required /></div>
+        <div class="campo-m"><label>Orientação da Coordenação (opcional)</label><textarea name="observacaoCoord" rows="3"></textarea></div>
+        <button type="submit" class="btn-clai-pri" style="width:100%;padding:0.7rem;">Vincular Docente e Notificar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PARECER COORDENAÇÃO -->
+  <div id="modal-coord" class="modal-overlay" hidden>
+    <div class="modal-caixa">
+      <header class="modal-header"><h2 id="m-coord-titulo">Parecer da Coordenação de Curso</h2><button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button></header>
+      <form th:action="@{/docente/coordenacao/parecer}" method="post" class="modal-corpo">
+        <input type="hidden" name="alunoId" id="m-coord-alunoid" />
+        <div class="campo-m"><label>Encaminhamento / Título da Ação *</label><input type="text" name="tituloAcao" required /></div>
+        <div class="campo-m"><label>Parecer Institucional da Coordenação *</label><textarea name="descricaoParecer" rows="4" required></textarea></div>
+        <button type="submit" class="btn-clai-pri" style="width:100%;padding:0.7rem;">Registrar Parecer e Notificar CLAI</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('[data-modal-abrir]').forEach(b => b.addEventListener('click', () => {
+      const m = document.getElementById(b.getAttribute('data-modal-abrir')); if (m) m.hidden = false;
+    }));
+    document.querySelectorAll('[data-modal-fechar]').forEach(b => b.addEventListener('click', () => b.closest('.modal-overlay').hidden = true));
+    document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.hidden = true; }));
+
+    function abrirModalOrientacoes(btn) {
+      document.getElementById('m-ori-titulo').textContent = 'Orientações PEI — ' + btn.dataset.nome;
+      document.getElementById('m-ori-ref').textContent = btn.dataset.ref;
+      document.getElementById('m-ori-texto').textContent = btn.dataset.orient;
+      document.getElementById('m-ori-aval').textContent = btn.dataset.aval;
+      document.getElementById('modal-orientacoes').hidden = false;
+    }
+    function abrirModalRai(btn) {
+      document.getElementById('m-rai-titulo').textContent = 'Registrar RAI — ' + btn.dataset.nome;
+      document.getElementById('m-rai-alunoid').value = btn.dataset.alunoid;
+      document.getElementById('m-rai-peaid').value = btn.dataset.peaid;
+      document.getElementById('modal-rai').hidden = false;
+    }
+    function abrirModalObs(btn) {
+      document.getElementById('m-obs-titulo').textContent = 'Observação — ' + btn.dataset.nome;
+      document.getElementById('m-obs-alunoid').value = btn.dataset.alunoid;
+      document.getElementById('modal-obs').hidden = false;
+    }
+    function abrirModalConvocarPea(btn) {
+      document.getElementById('m-conv-titulo').textContent = 'Solicitar PEA — ' + btn.dataset.nome;
+      document.getElementById('m-conv-alunoid').value = btn.dataset.alunoid;
+      document.getElementById('modal-convocar-pea').hidden = false;
+    }
+    function abrirModalCoord(btn) {
+      document.getElementById('m-coord-titulo').textContent = 'Parecer Coordenação — ' + btn.dataset.nome;
+      document.getElementById('m-coord-alunoid').value = btn.dataset.alunoid;
+      document.getElementById('modal-coord').hidden = false;
+    }
+    let modoFiltro = 'TODOS';
+    document.querySelectorAll('[data-filtro-doc]').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-filtro-doc]').forEach(b => b.classList.remove('ativo'));
+      btn.classList.add('ativo'); modoFiltro = btn.dataset.filtroDoc; filtrarCardsDoc();
+    }));
+    function filtrarCardsDoc() {
+      const q = (document.getElementById('busca-estudante-doc')?.value || '').toLowerCase();
+      document.querySelectorAll('#grid-estudantes-doc .est-card').forEach(card => {
+        const matchTexto = !q || (card.dataset.busca || '').includes(q);
+        const matchChip = modoFiltro === 'TODOS'
+          || (modoFiltro === 'MEUS_PEAS' && card.dataset.cursoLec === 'true')
+          || (modoFiltro === 'PENDENTE_PEA' && card.dataset.pendente === 'true')
+          || (modoFiltro === 'MEU_CURSO' && card.dataset.cursoCoord === 'true');
+        card.style.display = (matchTexto && matchChip) ? '' : 'none';
+      });
+    }
+    filtrarCardsDoc();
+  </script>
+
+  <!-- MODAL LISTA DE PEAS VINCULADOS AO DOCENTE -->
+  <div id="modal-lista-peas-doc" class="modal-overlay" hidden>
+    <div class="modal-caixa" style="max-width:600px;">
+      <header class="modal-header">
+        <h2>Meus Planos de Ensino Adaptados (PEA)</h2>
+        <button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+      <div class="modal-corpo">
+        <p style="font-size:0.84rem;color:#475569;margin-top:0;">Selecione o PEA abaixo para abrir na sua tela de edição:</p>
+        <div th:if="${meusPeasModal == null or #lists.isEmpty(meusPeasModal)}" style="padding:1rem;background:#f8fafc;border-radius:10px;color:#64748b;">
+          Nenhum PEA vinculado ao seu nome no momento.
+        </div>
+        <div style="display:grid;gap:0.65rem;" th:if="${meusPeasModal != null and !#lists.isEmpty(meusPeasModal)}">
+          <a th:each="item : ${meusPeasModal}"
+             th:href="@{/docente/peas/{id}/editar(id=${item['id']})}"
+             style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.85rem 1rem;border:1px solid #bfdbfe;background:#eff6ff;border-radius:11px;text-decoration:none;color:#0f172a;">
+            <div>
+              <strong style="display:block;font-size:0.92rem;color:#1e3a8a;" th:text="${item['disciplina'] + ' (' + item['semestre'] + ')'}">Disciplina</strong>
+              <span style="font-size:0.8rem;color:#334155;" th:text="${'Estudante: ' + item['aluno'] + ' · Status: ' + item['status']}">Aluno</span>
+            </div>
+            <span style="background:#1d4ed8;color:#fff;font-size:0.78rem;font-weight:700;padding:0.42rem 0.8rem;border-radius:8px;white-space:nowrap;">Editar PEA →</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LISTA DE RAIS VINCULADOS AO DOCENTE -->
+  <div id="modal-lista-rais-doc" class="modal-overlay" hidden>
+    <div class="modal-caixa" style="max-width:600px;">
+      <header class="modal-header">
+        <h2>Meus Relatórios de Acompanhamento (RAI)</h2>
+        <button type="button" class="modal-btn-voltar" data-modal-fechar>VOLTAR</button>
+      </header>
+      <div class="modal-corpo">
+        <p style="font-size:0.84rem;color:#475569;margin-top:0;">Selecione o RAI abaixo para abrir na sua tela de edição/revisão:</p>
+        <div th:if="${meusRaisModal == null or #lists.isEmpty(meusRaisModal)}" style="padding:1rem;background:#f8fafc;border-radius:10px;color:#64748b;">
+          Nenhum RAI vinculado ao seu nome no momento.
+        </div>
+        <div style="display:grid;gap:0.65rem;" th:if="${meusRaisModal != null and !#lists.isEmpty(meusRaisModal)}">
+          <a th:each="item : ${meusRaisModal}"
+             th:href="@{/docente/rais/{id}/editar(id=${item['id']})}"
+             style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.85rem 1rem;border:1px solid #bfdbfe;background:#eff6ff;border-radius:11px;text-decoration:none;color:#0f172a;">
+            <div>
+              <strong style="display:block;font-size:0.92rem;color:#1e3a8a;" th:text="${item['disciplina'] + ' — ' + item['periodo']}">RAI</strong>
+              <span style="font-size:0.8rem;color:#334155;" th:text="${'Estudante: ' + item['aluno'] + ' · ' + item['status']}">Aluno</span>
+            </div>
+            <span style="background:#1d4ed8;color:#fff;font-size:0.78rem;font-weight:700;padding:0.42rem 0.8rem;border-radius:8px;white-space:nowrap;">Abrir RAI →</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
