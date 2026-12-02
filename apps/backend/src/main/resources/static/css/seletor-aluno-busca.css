@@ -1,0 +1,28 @@
+.busca-aluno-wrapper { position: relative; }
+.busca-aluno-input {
+  width: 100%; padding: 0.72rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 10px;
+  font-size: 0.92rem; background: #fff; color: #0f172a; transition: border-color .15s, box-shadow .15s;
+}
+.busca-aluno-input:focus { outline: none; border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.14); }
+.busca-aluno-lista {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 60;
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(15,23,42,.12); max-height: 240px; overflow-y: auto; display: none;
+}
+.busca-aluno-lista.aberta { display: block; }
+.busca-aluno-item {
+  padding: 0.65rem 0.85rem; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+  display: flex; flex-direction: column; gap: 2px; transition: background .12s;
+}
+.busca-aluno-item:last-child { border-bottom: none; }
+.busca-aluno-item:hover { background: #f0fdf4; }
+.busca-aluno-item strong { font-size: 0.88rem; color: #0f172a; }
+.busca-aluno-item small { font-size: 0.76rem; color: #64748b; }
+.busca-aluno-chip {
+  margin-top: 0.5rem; padding: 0.55rem 0.8rem; border-radius: 9px;
+  background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+  font-size: 0.83rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+}
+.busca-aluno-chip button {
+  background: none; border: none; color: #15803d; font-weight: 700; cursor: pointer; font-size: 0.8rem; text-decoration: underline;
+}
