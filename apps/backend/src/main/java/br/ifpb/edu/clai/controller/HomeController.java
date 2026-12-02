@@ -60,6 +60,7 @@ public class HomeController {
     private final RelatorioObservacaoRepository relatorioObservacaoRepository;
     private final RelatorioPeriodoRepository relatorioPeriodoRepository;
     private final AtividadeRecenteRepository atividadeRecenteRepository;
+    private final br.ifpb.edu.clai.service.PresencaEquipeService presencaEquipeService;
 
     public HomeController(
             UsuarioRepository usuarioRepository,
@@ -74,7 +75,7 @@ public class HomeController {
             PlanoAcaoRepository planoAcaoRepository,
             RelatorioObservacaoRepository relatorioObservacaoRepository,
             AtividadeRecenteRepository atividadeRecenteRepository,
-            RelatorioPeriodoRepository relatorioPeriodoRepository) {
+            RelatorioPeriodoRepository relatorioPeriodoRepository, br.ifpb.edu.clai.service.PresencaEquipeService presencaEquipeService) {
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.alunoRepository = alunoRepository;
@@ -88,6 +89,7 @@ public class HomeController {
         this.relatorioObservacaoRepository = relatorioObservacaoRepository;
         this.atividadeRecenteRepository = atividadeRecenteRepository;
         this.relatorioPeriodoRepository = relatorioPeriodoRepository;
+        this.presencaEquipeService = presencaEquipeService;
     }
 
     @GetMapping("/visao-geral")
@@ -331,34 +333,43 @@ public class HomeController {
 
         model.addAttribute("relatoriosPeriodoGerados", relatorioPeriodoRepository.findTop20ByOrderByDataGeracaoDesc());
 
-        DateTimeFormatter fmtAcesso = DateTimeFormatter.ofPattern("dd/MM/yyyy 'às' HH:mm");
+        var loginsOnline = presencaEquipeService.loginsOnlineAgora();
         List<Usuario> todosUsuarios = usuarioRepository.findAll();
+
+        java.util.function.Function<Usuario, Map<String, String>> mapearMembro = u -> {
+            Map<String, String> item = new LinkedHashMap<>();
+            item.put("id", u.getId() != null ? u.getId() : "");
+            item.put("nome", u.getNome() != null ? u.getNome() : "Membro CLAI");
+            item.put("cargo", u.getCargo() != null && !u.getCargo().isBlank() ? u.getCargo() : "Equipe Técnica · CLAI");
+            item.put("email", u.getLogin() != null ? u.getLogin() : "");
+            Map<String, String> pres = presencaEquipeService.descreverPresenca(u, loginsOnline);
+            item.put("online", pres.get("online"));
+            item.put("status", pres.get("label"));
+            item.put("badgeBg", pres.get("bg"));
+            item.put("badgeColor", pres.get("color"));
+            item.put("borderColor", pres.get("border"));
+            item.put("ultimoAcesso", pres.get("ultimoAcesso"));
+            return item;
+        };
 
         var equipeClai = todosUsuarios.stream()
                 .filter(u -> u.isAtivo() && (u.getTipoVinculo() == null || "SERVIDOR_CLAI".equalsIgnoreCase(u.getTipoVinculo())))
-                .map(u -> {
-                    Map<String, String> item = new LinkedHashMap<>();
-                    item.put("nome", u.getNome() != null ? u.getNome() : "Servidor CLAI");
-                    item.put("cargo", u.getCargo() != null && !u.getCargo().isBlank() ? u.getCargo() : "Equipe Técnica · CLAI");
-                    item.put("email", u.getLogin() != null ? u.getLogin() : "");
-                    String status = u.getStatusPresenca() != null && !u.getStatusPresenca().isBlank()
-                            ? u.getStatusPresenca()
-                            : "ONLINE";
-                    item.put("status", status);
-                    item.put("ativo", "Ativo");
-                    item.put("ultimoAcesso", u.getUltimoAcesso() != null ? u.getUltimoAcesso().format(fmtAcesso) : "Sem registro ainda");
-                    return item;
-                })
+                .map(mapearMembro)
                 .toList();
 
-        List<Usuario> coordenadoresCurso = todosUsuarios.stream()
+        var coordenadoresCurso = todosUsuarios.stream()
                 .filter(u -> u.isAtivo() && "COORDENADOR_CURSO".equalsIgnoreCase(u.getTipoVinculo()))
+                .map(mapearMembro)
                 .toList();
-        List<Usuario> docentesRede = todosUsuarios.stream()
+
+        var docentesRede = todosUsuarios.stream()
                 .filter(u -> u.isAtivo() && "DOCENTE".equalsIgnoreCase(u.getTipoVinculo()))
+                .map(mapearMembro)
                 .toList();
-        List<Usuario> especialistasRede = todosUsuarios.stream()
+
+        var especialistasRede = todosUsuarios.stream()
                 .filter(u -> u.isAtivo() && "MEDICO_ESPECIALISTA".equalsIgnoreCase(u.getTipoVinculo()))
+                .map(mapearMembro)
                 .toList();
 
         List<Usuario> solicitacoesPendentes = todosUsuarios.stream()
@@ -378,8 +389,9 @@ public class HomeController {
     public String deferirAcessoModal(
             @PathVariable String id,
             @RequestParam(defaultValue = "false") boolean definirCoordenador,
-            @RequestParam(required = false) String cursoCoordenado) {
-        usuarioService.aceitarSolicitacaoComCoordenacao(id, definirCoordenador, cursoCoordenado);
+            @RequestParam(required = false) String cursoCoordenado,
+            @RequestParam(required = false) String profissionalReferenciaId) {
+        usuarioService.aceitarSolicitacaoCompleta(id, definirCoordenador, cursoCoordenado, profissionalReferenciaId);
         return "redirect:/visao-geral";
     }
 

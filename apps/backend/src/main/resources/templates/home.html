@@ -1016,13 +1016,13 @@
   </script>
 
   
-  <!-- SUBTELA MODAL: EQUIPE CLAI & REDE INSTITUCIONAL -->
+    <!-- SUBTELA MODAL: EQUIPE CLAI & REDE INSTITUCIONAL -->
   <div id="modal-equipe-clai" class="modal-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-equipe">
     <div class="modal-caixa">
       <header class="modal-header">
         <div>
           <h2 id="titulo-modal-equipe">Equipe CLAI e Rede Institucional</h2>
-          <p>Servidores da CLAI em destaque e colaboradores separados por categoria.</p>
+          <p>Presença em tempo real, status de atendimento e registro de último acesso.</p>
         </div>
         <button type="button" class="modal-fechar modal-btn-voltar" data-modal-fechar>VOLTAR</button>
       </header>
@@ -1031,13 +1031,13 @@
         <div>
           <h3 style="margin:0 0 0.55rem 0;font-size:0.96rem;color:#14532d;">Servidores CLAI</h3>
           <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.55rem;">
-            <li th:each="m : ${equipeClai}" style="padding:0.75rem 0.9rem;border:1px solid #cbd5e1;border-left:4px solid #15803d;border-radius:8px;background:#f8fafc;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+            <li th:each="m : ${equipeClai}" th:style="'padding:0.75rem 0.9rem;border:1px solid #cbd5e1;border-left:4px solid ' + ${m.borderColor} + ';border-radius:8px;background:#f8fafc;'">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
                 <strong th:text="${m.nome}">Servidor</strong>
-                <span style="font-size:0.75rem;font-weight:700;padding:0.15rem 0.55rem;border-radius:999px;background:#dcfce7;color:#166534;" th:text="${m.status}">ONLINE</span>
+                <span th:style="'font-size:0.74rem;font-weight:700;padding:0.18rem 0.6rem;border-radius:999px;background:' + ${m.badgeBg} + ';color:' + ${m.badgeColor} + ';'" th:text="${m.status}">● Online</span>
               </div>
-              <div style="font-size:0.84rem;color:#475569;margin-top:0.15rem;" th:text="${m.cargo}">Cargo</div>
-              <div style="font-size:0.76rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${m.ultimoAcesso}">—</strong></div>
+              <div style="font-size:0.84rem;color:#475569;margin-top:0.2rem;" th:text="${m.cargo}">Cargo</div>
+              <div th:if="${m.online != 'true'}" style="font-size:0.76rem;color:#64748b;margin-top:0.2rem;">Último acesso: <strong th:text="${m.ultimoAcesso}">—</strong></div>
             </li>
           </ul>
         </div>
@@ -1046,10 +1046,13 @@
           <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Coordenadores de Curso (<span th:text="${#lists.size(coordenadoresCurso)}">0</span>)</h3>
           <p th:if="${#lists.isEmpty(coordenadoresCurso)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum coordenador de curso definido.</p>
           <ul th:if="${!#lists.isEmpty(coordenadoresCurso)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.45rem;">
-            <li th:each="c : ${coordenadoresCurso}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <li th:each="c : ${coordenadoresCurso}" style="padding:0.65rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <div>
                 <strong th:text="${c.nome}">Coord</strong> · <small style="color:#475569;" th:text="${c.cargo}">Curso</small>
-                <span style="font-size:0.72rem;color:#64748b;margin-left:0.4rem;" th:text="${c.statusPresenca ?: 'AUSENTE'}">AUSENTE</span>
+                <div style="margin-top:0.25rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span th:style="'font-size:0.72rem;font-weight:700;padding:0.12rem 0.52rem;border-radius:999px;background:' + ${c.badgeBg} + ';color:' + ${c.badgeColor} + ';'" th:text="${c.status}">● Offline</span>
+                  <small th:if="${c.online != 'true'}" style="font-size:0.73rem;color:#64748b;">Último acesso: <strong th:text="${c.ultimoAcesso}">—</strong></small>
+                </div>
               </div>
               <form th:action="@{/visao-geral/equipe/{id}/remover-coordenador(id=${c.id})}" method="post" style="margin:0;">
                 <button type="submit" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:6px;padding:0.25rem 0.6rem;font-size:0.76rem;font-weight:600;cursor:pointer;">Remover coordenação</button>
@@ -1062,9 +1065,12 @@
           <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Docentes / Professores (<span th:text="${#lists.size(docentesRede)}">0</span>)</h3>
           <p th:if="${#lists.isEmpty(docentesRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum docente cadastrado.</p>
           <ul th:if="${!#lists.isEmpty(docentesRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
-            <li th:each="d : ${docentesRede}" style="padding:0.55rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-              <span><strong th:text="${d.nome}">Docente</strong> · <small style="color:#475569;" th:text="${d.cargo}">Área</small></span>
-              <span style="font-size:0.72rem;color:#64748b;" th:text="${d.statusPresenca ?: 'AUSENTE'}">AUSENTE</span>
+            <li th:each="d : ${docentesRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong th:text="${d.nome}">Docente</strong> · <small style="color:#475569;" th:text="${d.cargo}">Área</small>
+                <div th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></div>
+              </div>
+              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
             </li>
           </ul>
         </div>
@@ -1073,9 +1079,12 @@
           <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Médicos e Especialistas (<span th:text="${#lists.size(especialistasRede)}">0</span>)</h3>
           <p th:if="${#lists.isEmpty(especialistasRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum especialista cadastrado.</p>
           <ul th:if="${!#lists.isEmpty(especialistasRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
-            <li th:each="esp : ${especialistasRede}" style="padding:0.55rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
-              <span><strong th:text="${esp.nome}">Especialista</strong> · <small style="color:#475569;" th:text="${esp.cargo}">Especialidade</small></span>
-              <span style="font-size:0.72rem;color:#64748b;" th:text="${esp.statusPresenca ?: 'AUSENTE'}">AUSENTE</span>
+            <li th:each="esp : ${especialistasRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <div>
+                <strong th:text="${esp.nome}">Especialista</strong> · <small style="color:#475569;" th:text="${esp.cargo}">Especialidade</small>
+                <div th:if="${esp.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${esp.ultimoAcesso}">—</strong></div>
+              </div>
+              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${esp.badgeBg} + ';color:' + ${esp.badgeColor} + ';'" th:text="${esp.status}">● Offline</span>
             </li>
           </ul>
         </div>
@@ -1129,6 +1138,13 @@
                   <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado ao Ensino Médio</option>
                   <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
                   <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)</option>
+                </select>
+              </div>
+              <div th:if="${sol.tipoVinculo == 'ALUNO'}" style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;font-size:0.8rem;background:#fff;padding:0.35rem 0.55rem;border:1px solid #cbd5e1;border-radius:7px;">
+                <label style="font-weight:600;color:#0f172a;">Referência CLAI:</label>
+                <select name="profissionalReferenciaId" style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:5px;font-size:0.78rem;">
+                  <option value="">Definir depois na triagem</option>
+                  <option th:each="srv : ${equipeClai}" th:value="${srv.id}" th:text="${srv.nome}" th:selected="${usuarioLogado != null and srv.id == usuarioLogado.id}">Servidor</option>
                 </select>
               </div>
               <button type="submit" style="background:#15803d;color:#fff;border:none;border-radius:7px;padding:0.45rem 0.95rem;font-weight:600;cursor:pointer;">Deferir</button>
