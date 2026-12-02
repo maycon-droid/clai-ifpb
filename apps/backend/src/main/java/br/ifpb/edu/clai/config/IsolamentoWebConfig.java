@@ -7,14 +7,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class IsolamentoWebConfig implements WebMvcConfigurer {
 
-    private final IsolamentoDocenteInterceptor interceptor;
+    private final IsolamentoDocenteInterceptor docenteInterceptor;
+    private final IsolamentoAlunoInterceptor alunoInterceptor;
 
-    public IsolamentoWebConfig(IsolamentoDocenteInterceptor interceptor) {
-        this.interceptor = interceptor;
+    public IsolamentoWebConfig(IsolamentoDocenteInterceptor docenteInterceptor, IsolamentoAlunoInterceptor alunoInterceptor) {
+        this.docenteInterceptor = docenteInterceptor;
+        this.alunoInterceptor = alunoInterceptor;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(interceptor).addPathPatterns("/**");
+        registry.addInterceptor(docenteInterceptor).addPathPatterns("/**");
+        registry.addInterceptor(alunoInterceptor).addPathPatterns("/**");
     }
 }

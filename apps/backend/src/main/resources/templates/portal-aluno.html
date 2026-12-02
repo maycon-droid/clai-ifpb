@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Acompanhamento | Portal do Estudante CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <style>
+        body { background: #eef3fb; color: #0f172a; margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .aluno-header {
+            background: linear-gradient(135deg, #091833 0%, #1d4ed8 100%);
+            color: #ffffff;
+            padding: 1.25rem 1.75rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+        }
+        .aluno-header-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .aluno-wrap { max-width: 1120px; margin: 1.5rem auto; padding: 0 1.25rem 2.5rem; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.15rem; margin-bottom: 1.25rem; }
+        .card-clai {
+            background: #ffffff;
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 1.2rem 1.35rem;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        .card-clai h2 { margin: 0 0 0.4rem; font-size: 1.05rem; color: #0f2964; }
+        .btn-azul {
+            background: #1d4ed8; color: #ffffff; border: none; border-radius: 9px;
+            padding: 0.55rem 0.95rem; font-weight: 700; font-size: 0.84rem; cursor: pointer; text-decoration: none; display: inline-block;
+        }
+        .btn-azul-claro {
+            background: #eff6ff; color: #1d4ed8; border: 1px solid #93c5fd; border-radius: 9px;
+            padding: 0.45rem 0.8rem; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+        }
+        .atendimento-concluido { text-decoration: line-through; color: #64748b; }
+        .selo-concluido { background: #dcfce7; color: #166534; font-size: 0.72rem; font-weight: 700; padding: 0.16rem 0.55rem; border-radius: 999px; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 999; }
+        .modal-box { background: #fff; border-radius: 14px; max-width: 560px; width: 100%; padding: 1.35rem; box-shadow: 0 20px 45px rgba(15,23,42,0.25); }
+    </style>
+</head>
+<body>
+<header class="aluno-header" role="banner">
+    <div class="aluno-header-inner">
+        <div>
+            <span style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.06em;background:rgba(255,255,255,0.16);padding:0.2rem 0.65rem;border-radius:999px;">
+                IFPB Cajazeiras · Coordenação Local de Acessibilidade e Inclusão
+            </span>
+            <h1 style="margin:0.45rem 0 0.2rem;font-size:1.35rem;color:#fff;"
+                th:text="${aluno != null ? 'Olá, ' + aluno.nome : 'Olá, ' + usuario.nome}">Olá, Estudante</h1>
+            <div style="font-size:0.84rem;color:#dbeafe;" th:if="${aluno != null}">
+                <span th:text="${'Matrícula: ' + (aluno.matricula != null ? aluno.matricula.numeroMatricula : '—')}">Matrícula</span>
+                <span th:if="${pei != null and pei.dadosAcademicos != null and pei.dadosAcademicos.curso != null}"
+                      th:text="${' · Curso: ' + pei.dadosAcademicos.curso}"></span>
+                <span th:if="${aluno.profissionalReferencia != null}"
+                      th:text="${' · Referência CLAI: ' + aluno.profissionalReferencia}"></span>
+            </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+            <button type="button" class="btn-azul-claro" onclick="abrirModal('modal-notif-aluno')" aria-label="Notificações">
+                🔔 Avisos (<span th:text="${naoLidasCount}">0</span>)
+            </button>
+            <button type="button" class="btn-azul-claro" onclick="abrirModal('modal-apoio-aluno')">
+                + Falar com a CLAI
+            </button>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.3);border-radius:9px;padding:0.48rem 0.85rem;font-weight:700;cursor:pointer;">
+                    Sair
+                </button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<main class="aluno-wrap" role="main">
+    <div th:if="${mensagemSucesso}" style="background:#dcfce7;color:#166534;padding:0.8rem 1rem;border-radius:10px;margin-bottom:1rem;font-weight:700;"
+         th:text="${mensagemSucesso}"></div>
+
+    <div th:if="${semVinculoAluno}" class="card-clai" style="margin-bottom:1.25rem;">
+        <h2>Vínculo com o Prontuário em Andamento</h2>
+        <p style="color:#475569;margin:0.35rem 0 0.9rem;">
+            Seu usuário está autenticado, mas o prontuário estudantil ainda não foi vinculado ao seu e-mail/matrícula na CLAI. Você já pode enviar uma mensagem à equipe abaixo.
+        </p>
+        <button type="button" class="btn-azul" onclick="abrirModal('modal-apoio-aluno')">Solicitar Vinculação à CLAI</button>
+    </div>
+
+    <div class="grid-2" th:unless="${semVinculoAluno}">
+        <!-- AGENDA DE ATENDIMENTOS -->
+        <section class="card-clai" aria-label="Meus atendimentos na CLAI">
+            <h2>Meus Atendimentos na CLAI</h2>
+            <p style="font-size:0.82rem;color:#64748b;margin-top:0;">Acompanhe seus horários agendados e atendimentos concluídos.</p>
+
+            <div th:if="${#lists.isEmpty(atendimentos)}" style="font-size:0.85rem;color:#64748b;padding:0.5rem 0;">
+                Nenhum atendimento registrado até o momento.
+            </div>
+
+            <div th:each="ag : ${atendimentos}"
+                 style="border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem 0.9rem;margin-bottom:0.65rem;background:#f8fafc;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                    <strong style="font-size:0.88rem;"
+                            th:classappend="${ag.status != null and ag.status.name() == 'CONCLUIDO'} ? 'atendimento-concluido' : ''"
+                            th:text="${ag.data + ' · ' + ag.horaInicio + ' às ' + ag.horaFim + ' (' + ag.modalidade + ')'}">Data</strong>
+                    <span class="selo-concluido" th:if="${ag.status != null and ag.status.name() == 'CONCLUIDO'}">✓ Concluído</span>
+                    <span style="font-size:0.74rem;font-weight:700;color:#1d4ed8;"
+                          th:unless="${ag.status != null and ag.status.name() == 'CONCLUIDO'}"
+                          th:text="${ag.status != null ? ag.status.name() : 'AGENDADO'}">Status</span>
+                </div>
+                <div style="font-size:0.8rem;color:#475569;margin-top:0.25rem;"
+                     th:text="${'Profissional: ' + ag.profissionalResponsavel}">Profissional</div>
+                <div th:if="${ag.status == null or ag.status.name() == 'AGENDADO'}" style="margin-top:0.5rem;">
+                    <form th:action="@{/aluno/atendimentos/{id}/confirmar(id=${ag.id})}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-azul-claro">✓ Confirmar presença</button> <button type="button" class="btn-azul-claro" onclick="abrirModal('modal-apoio-aluno')">Reagendar / Justificar</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- MEU PEI (ADAPTAÇÕES APROVADAS) -->
+        <section class="card-clai" aria-label="Meu plano educacional individualizado">
+            <h2>Meu PEI — Adaptações e Apoios</h2>
+            <p style="font-size:0.82rem;color:#64748b;margin-top:0;">Resumo das adaptações pedagógicas e estratégias previstas para o seu acompanhamento.</p>
+
+            <div th:if="${pei == null}" style="font-size:0.85rem;color:#64748b;">
+                Seu PEI ainda está em elaboração ou não foi vinculado.
+            </div>
+
+            <div th:if="${pei != null}" style="font-size:0.85rem;color:#334155;display:grid;gap:0.55rem;">
+                <div th:if="${pei.necessidades != null and !#strings.isEmpty(pei.necessidades)}">
+                    <strong style="color:#0f2964;">Necessidades e recursos de apoio:</strong>
+                    <p style="margin:0.2rem 0 0;" th:text="${pei.necessidades}"></p>
+                </div>
+                <div th:if="${pei.capacidades != null and !#strings.isEmpty(pei.capacidades)}">
+                    <strong style="color:#0f2964;">Potencialidades identificadas:</strong>
+                    <p style="margin:0.2rem 0 0;" th:text="${pei.capacidades}"></p>
+                </div>
+                <button type="button" class="btn-azul-claro" style="justify-self:start;margin-top:0.3rem;"
+                        onclick="abrirModal('modal-pei-detalhe')">Ver detalhes completos do PEI</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="grid-2" th:unless="${semVinculoAluno}">
+        <!-- MEUS PEAs POR DISCIPLINA -->
+        <section class="card-clai" aria-label="Meus planos de ensino adaptados por disciplina">
+            <h2>Meus PEAs por Disciplina</h2>
+            <p style="font-size:0.82rem;color:#64748b;margin-top:0;">Adaptações curriculares definidas para cada componente do seu semestre.</p>
+            <div th:if="${#lists.isEmpty(peas)}" style="font-size:0.85rem;color:#64748b;">Nenhum PEA cadastrado até o momento.</div>
+            <div th:each="p : ${peas}" style="border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem 0.9rem;margin-bottom:0.65rem;">
+                <strong style="color:#0f2964;" th:text="${p.componenteCurricular + ' (' + p.semestreAno + ')'}">Disciplina</strong>
+                <div style="font-size:0.8rem;color:#475569;" th:text="${'Docente: ' + p.docente}">Docente</div>
+                <p style="font-size:0.82rem;color:#334155;margin:0.35rem 0 0;"
+                   th:text="${p.metodologia != null ? p.metodologia : 'Adaptações metodológicas em definição com o docente.'}"></p>
+            </div>
+        </section>
+
+        <!-- MEUS RAIs CONCLUÍDOS -->
+        <section class="card-clai" aria-label="Meus relatórios de acompanhamento concluídos">
+            <h2>Meus RAIs Concluídos</h2>
+            <p style="font-size:0.82rem;color:#64748b;margin-top:0;">Relatórios periódicos finalizados sobre seu desenvolvimento acadêmico.</p>
+            <div th:if="${#lists.isEmpty(raisConcluidos)}" style="font-size:0.85rem;color:#64748b;">
+                Nenhum RAI concluído disponível no momento.
+            </div>
+            <div th:each="r : ${raisConcluidos}" style="border:1px solid #dbeafe;background:#eff6ff;border-radius:10px;padding:0.75rem 0.9rem;margin-bottom:0.65rem;">
+                <strong style="color:#1e3a8a;"
+                        th:text="${(peaPorId[r.peaId] != null ? peaPorId[r.peaId].componenteCurricular : 'RAI') + (r.periodoAvaliado != null ? ' · ' + r.periodoAvaliado : '')}">RAI</strong>
+                <p style="font-size:0.82rem;color:#1e293b;margin:0.35rem 0 0;"
+                   th:text="${r.avancosGerais != null ? r.avancosGerais : 'Relatório concluído e arquivado no acompanhamento.'}"></p>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- MODAL NOTIFICAÇÕES DO ALUNO -->
+<div id="modal-notif-aluno" class="modal-bg" hidden>
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <h2 style="margin:0;font-size:1.05rem;color:#0f2964;">Avisos e Notificações</h2>
+            <button type="button" class="btn-azul-claro" onclick="fecharModal('modal-notif-aluno')">Fechar</button>
+        </div>
+        <div th:if="${#lists.isEmpty(notificacoesAluno)}" style="font-size:0.85rem;color:#64748b;">Nenhum aviso pendente.</div>
+        <div th:each="n : ${notificacoesAluno}" style="border:1px solid #e2e8f0;border-radius:10px;padding:0.7rem 0.85rem;margin-bottom:0.55rem;">
+            <strong style="font-size:0.86rem;color:#0f172a;" th:text="${n.titulo}">Título</strong>
+            <p style="font-size:0.8rem;color:#475569;margin:0.25rem 0 0.5rem;" th:text="${n.mensagem}">Mensagem</p>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <button type="button" class="btn-azul-claro" th:attr="data-id=${n.id}" onclick="marcarNotifAluno(this.dataset.id, false)">Marcar como lida</button>
+                <button type="button" class="btn-azul" th:attr="data-id=${n.id}" onclick="marcarNotifAluno(this.dataset.id, true)">✓ Lida e concluída</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SOLICITAR APOIO / FALAR COM A CLAI -->
+<div id="modal-apoio-aluno" class="modal-bg" hidden>
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <h2 style="margin:0;font-size:1.05rem;color:#0f2964;">Falar com a Equipe CLAI</h2>
+            <button type="button" class="btn-azul-claro" onclick="fecharModal('modal-apoio-aluno')">Fechar</button>
+        </div>
+        <form th:action="@{/aluno/solicitar-apoio}" method="post" style="display:grid;gap:0.75rem;">
+            <div>
+                <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem;">Assunto *</label>
+                <select name="assunto" required style="width:100%;padding:0.55rem;border:1px solid #cbd5e1;border-radius:8px;">
+                    <option value="Agendar atendimento">Agendar atendimento</option>
+                    <option value="Dificuldade em disciplina">Dificuldade em disciplina</option>
+                    <option value="Recurso de acessibilidade">Recurso de acessibilidade</option>
+                    <option value="Outro">Outro</option>
+                </select>
+            </div>
+            <div>
+                <label style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:0.25rem;">Mensagem *</label>
+                <textarea name="mensagem" rows="4" required placeholder="Descreva como a equipe CLAI pode ajudar você..."
+                          style="width:100%;padding:0.55rem;border:1px solid #cbd5e1;border-radius:8px;"></textarea>
+            </div>
+            <button type="submit" class="btn-azul">Enviar para a CLAI</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DETALHES DO PEI -->
+<div id="modal-pei-detalhe" class="modal-bg" hidden th:if="${pei != null}">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.8rem;">
+            <h2 style="margin:0;font-size:1.05rem;color:#0f2964;">Detalhes do Meu PEI</h2>
+            <button type="button" class="btn-azul-claro" onclick="fecharModal('modal-pei-detalhe')">Fechar</button>
+        </div>
+        <div style="font-size:0.84rem;color:#334155;display:grid;gap:0.5rem;">
+            <div th:if="${pei.necessidades}"><strong>Necessidades:</strong> <span th:text="${pei.necessidades}"></span></div>
+            <div th:if="${pei.interesses}"><strong>Interesses:</strong> <span th:text="${pei.interesses}"></span></div>
+            <div th:if="${pei.dificuldades}"><strong>Barreiras/Dificuldades:</strong> <span th:text="${pei.dificuldades}"></span></div>
+        </div>
+    </div>
+</div>
+
+<!-- VLIBRAS -->
+<div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+</div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>
+if (window.VLibras) new window.VLibras.Widget('https://vlibras.gov.br/app');
+function abrirModal(id) { const el = document.getElementById(id); if (el) el.hidden = false; }
+function fecharModal(id) { const el = document.getElementById(id); if (el) el.hidden = true; }
+function marcarNotifAluno(id, concluida) {
+    const token = document.querySelector('meta[name="_csrf"]')?.content;
+    const hdr = token ? {'X-CSRF-TOKEN': token} : {};
+    fetch('/notificacoes/' + id + '/lida?concluida=' + (concluida ? 'true' : 'false'), { method: 'POST', headers: hdr })
+        .then(() => window.location.reload());
+}
+</script>
+</body>
+</html>
