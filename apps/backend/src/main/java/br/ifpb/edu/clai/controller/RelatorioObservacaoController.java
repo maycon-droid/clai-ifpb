@@ -26,6 +26,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/relatorios-observacao")
 public class RelatorioObservacaoController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private static final String VIEW_LISTA = "relatorios-observacao/lista-relatorios-observacao";
     private static final String VIEW_DETALHES = "relatorios-observacao/detalhes-relatorio-observacao";
@@ -61,6 +62,7 @@ public class RelatorioObservacaoController {
     @GetMapping("/{id}")
     public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("relatorios-observacao", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         RelatorioObservacao relatorio = relatorioService.buscarPorId(id);
 
         model.addAttribute("relatorio", relatorio);
@@ -78,7 +80,7 @@ public class RelatorioObservacaoController {
         relatorio.setAlunoId(alunoId);
 
         model.addAttribute("relatorio", relatorio);
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
         return VIEW_FORMULARIO;
     }
 
@@ -89,7 +91,7 @@ public class RelatorioObservacaoController {
             Model model) {
 
         if (resultado.hasErrors()) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             return VIEW_FORMULARIO;
         }
 

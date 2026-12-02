@@ -32,13 +32,13 @@
           </div>
           <a th:href="@{/rais}" class="btn-voltar">Voltar para listagem</a>
 
-          <a
+          <th:block th:if="${podeEditar == null or podeEditar}"><a
             th:if="${podeEditar}"
             th:href="@{/rais/{id}/editar(id=${rai.id})}"
             class="btn-cadastrar"
           >
             Editar RAI
-          </a>
+          </a></th:block>
         </div>
 
         <section class="detalhe-secao">

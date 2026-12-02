@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/relatorios-atendimento")
 public class RelatorioAtendimentoController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private final RelatorioAtendimentoService relatorioService;
     private final AlunoService alunoService;
@@ -62,6 +63,7 @@ public class RelatorioAtendimentoController {
     public String visualizar(@PathVariable String id,
             @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("relatorios-atendimento", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         RelatorioAtendimento relatorio = relatorioService.buscarPorId(id);
 
         model.addAttribute("relatorio", relatorio);
@@ -74,7 +76,7 @@ public class RelatorioAtendimentoController {
     @GetMapping("/novo")
     public String exibirFormularioNovo(Model model) {
         model.addAttribute("relatorio", new RelatorioAtendimento());
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
 
         return "relatorios-atendimento/formulario";
     }
@@ -95,7 +97,7 @@ public class RelatorioAtendimentoController {
         model.addAttribute("cor", cor);
 
         if (resultado.hasErrors()) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             return "relatorios-atendimento/formulario";
         }
 
@@ -115,11 +117,24 @@ public class RelatorioAtendimentoController {
                 agendamentoService.salvar(agendamento);
             }
 
-            relatorioService.registrar(relatorio.getAlunoId(), relatorio);
+            RelatorioAtendimento salvoRel = relatorioService.registrar(relatorio.getAlunoId(), relatorio);
+            if (relatorio.getDataAtendimento() != null && relatorio.getAlunoId() != null) {
+                Agendamento realizadoCal = new Agendamento();
+                realizadoCal.setAlunoId(relatorio.getAlunoId());
+                realizadoCal.setProfissionalResponsavel(relatorio.getProfissionalResponsavel());
+                realizadoCal.setData(relatorio.getDataAtendimento());
+                realizadoCal.setHoraInicio(horaInicio != null ? horaInicio : LocalTime.of(8, 0));
+                realizadoCal.setHoraFim(horaFim != null ? horaFim : LocalTime.of(9, 0));
+                realizadoCal.setModalidade(relatorio.getModalidade() != null ? relatorio.getModalidade() : "PRESENCIAL");
+                realizadoCal.setStatus(br.ifpb.edu.clai.model.StatusAgendamento.REALIZADO);
+                realizadoCal.setRelatorioId(salvoRel.getId());
+                realizadoCal.setObservacoes("Atendimento registrado via relatório: " + (relatorio.getTitulo() != null ? relatorio.getTitulo() : ""));
+                try { agendamentoService.salvar(realizadoCal); } catch (Exception ignored) {}
+            }
             return "redirect:/relatorios-atendimento";
 
         } catch (AgendamentoInvalidoException exception) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             model.addAttribute("mensagemErro", exception.getMessage());
             return "relatorios-atendimento/formulario";
         }

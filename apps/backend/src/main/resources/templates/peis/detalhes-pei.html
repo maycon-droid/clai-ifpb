@@ -32,13 +32,13 @@
           </div>
           <a th:href="@{/peis}" class="btn-voltar">Voltar para listagem</a>
 
-          <a
+          <th:block th:if="${podeEditar == null or podeEditar}"><a
             th:if="${podeEditar}"
             th:href="@{/peis/{id}/editar(id=${pei.id})}"
             class="btn-cadastrar"
           >
             Editar PEI
-          </a>
+          </a></th:block>
         </div>
 
         <!-- IDENTIFICAÇÃO DO ALUNO -->

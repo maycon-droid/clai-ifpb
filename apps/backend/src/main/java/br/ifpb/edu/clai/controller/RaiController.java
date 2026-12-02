@@ -32,6 +32,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/rais")
 public class RaiController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private static final String VIEW_LISTA = "rais/lista-rais";
     private static final String VIEW_DETALHES = "rais/detalhes-rai";
@@ -86,6 +87,7 @@ public class RaiController {
     public String visualizar(@PathVariable String id,
             @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("rais", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         Rai rai = raiService.buscarPorId(id);
         Pea pea = peaService.buscarPorId(rai.getPeaId());
         Pei pei = peiService.buscarPorId(pea.getPeiId());

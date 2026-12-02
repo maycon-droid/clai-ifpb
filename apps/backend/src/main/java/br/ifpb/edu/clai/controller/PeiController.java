@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/peis")
 public class PeiController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private static final String VIEW_LISTA = "peis/lista-peis";
     private static final String VIEW_DETALHES = "peis/detalhes-pei";
@@ -64,6 +65,7 @@ public class PeiController {
     @GetMapping("/{id}")
     public String visualizar(@PathVariable String id, @RequestParam(name = "origem", required = false) String origem,
             Model model) {
+        vinculoAcompanhamentoService.resolverAlunoIdDoDocumento("peis", id).ifPresent(aid -> model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioLogadoTemVinculoComAlunoId(aid)));
         Pei pei = peiService.buscarPorId(id);
 
         model.addAttribute("pei", pei);
@@ -82,7 +84,7 @@ public class PeiController {
         inicializarAninhados(pei);
 
         model.addAttribute("pei", pei);
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
         return VIEW_FORMULARIO;
     }
 
@@ -94,7 +96,7 @@ public class PeiController {
 
         if (resultado.hasErrors()) {
             inicializarAninhados(pei);
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             return VIEW_FORMULARIO;
         }
 
