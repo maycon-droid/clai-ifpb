@@ -21,6 +21,7 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/agendamentos")
 public class AgendamentoController {
+    @org.springframework.beans.factory.annotation.Autowired private br.ifpb.edu.clai.service.VinculoAcompanhamentoService vinculoAcompanhamentoService;
 
     private final AgendamentoService agendamentoService;
     private final AlunoService alunoService;
@@ -36,7 +37,7 @@ public class AgendamentoController {
     @GetMapping("/novo")
     public String novo(Model model) {
         model.addAttribute("agendamento", new Agendamento());
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
 
         return "agendamentos/formulario";
     }
@@ -45,17 +46,28 @@ public class AgendamentoController {
     public String salvar(
             @Valid @ModelAttribute("agendamento") Agendamento agendamento,
             BindingResult resultado,
+            @RequestParam(defaultValue = "INDIVIDUAL") String tipoAtendimento,
+            @RequestParam(required = false) java.util.List<String> alunosGrupoIds,
             Model model) {
+        agendamento.setTipoAtendimento(tipoAtendimento);
+        if ("GRUPO".equalsIgnoreCase(tipoAtendimento) && alunosGrupoIds != null && !alunosGrupoIds.isEmpty()) {
+            agendamento.setAlunosIdsGrupo(alunosGrupoIds);
+            if (agendamento.getAlunoId() == null || agendamento.getAlunoId().isBlank()) {
+                agendamento.setAlunoId(alunosGrupoIds.get(0));
+            }
+        } else if (agendamento.getAlunoId() != null && !agendamento.getAlunoId().isBlank()) {
+            agendamento.setAlunosIdsGrupo(java.util.List.of(agendamento.getAlunoId()));
+        }
 
         if (resultado.hasErrors()) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             return "agendamentos/formulario";
         }
 
         try {
             agendamentoService.salvar(agendamento);
         } catch (AgendamentoInvalidoException exception) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             model.addAttribute("mensagemErro", exception.getMessage());
             return "agendamentos/formulario";
         }
@@ -72,9 +84,11 @@ public class AgendamentoController {
         Agendamento agendamento = agendamentoService.buscarPorId(id);
 
         model.addAttribute("agendamento", agendamento);
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
         model.addAttribute("aluno",
                 alunoService.buscarPorId(agendamento.getAlunoId()).orElse(null));
 
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
         return "agendamentos/detalhes";
     }
 
@@ -84,9 +98,13 @@ public class AgendamentoController {
             Model model) {
 
         Agendamento agendamento = agendamentoService.buscarPorId(id);
+        if (!vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento)) {
+            return "redirect:/agendamentos/" + id + "?erroPermissao=1";
+        }
 
         model.addAttribute("agendamento", agendamento);
-        model.addAttribute("alunos", alunoService.listarTodos());
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
+        model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
 
         return "agendamentos/formulario";
     }
@@ -101,14 +119,14 @@ public class AgendamentoController {
         agendamento.setId(id);
 
         if (resultado.hasErrors()) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             return "agendamentos/formulario";
         }
 
         try {
             agendamentoService.atualizar(id, agendamento);
         } catch (AgendamentoInvalidoException exception) {
-            model.addAttribute("alunos", alunoService.listarTodos());
+            model.addAttribute("alunos", vinculoAcompanhamentoService.listarAlunosVinculadosUsuarioLogado());
             model.addAttribute("mensagemErro", exception.getMessage());
             return "agendamentos/formulario";
         }
@@ -118,6 +136,13 @@ public class AgendamentoController {
 
     @PostMapping("/{id}/cancelar")
     public String cancelar(@PathVariable String id) {
+        Agendamento agendamento = agendamentoService.buscarPorId(id);
+        if (!vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento)) {
+            return "redirect:/agendamentos/" + id + "?erroPermissao=1";
+        }
+        if (!vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento)) {
+            return "redirect:/agendamentos/" + id + "?erroPermissao=1";
+        }
         agendamentoService.cancelar(id);
 
         return "redirect:/atendimentos";
@@ -129,6 +154,9 @@ public class AgendamentoController {
             Model model) {
 
         Agendamento agendamento = agendamentoService.buscarPorId(id);
+        if (!vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento)) {
+            return "redirect:/agendamentos/" + id + "?erroPermissao=1";
+        }
 
         RelatorioAtendimento relatorio = new RelatorioAtendimento();
         relatorio.setAlunoId(agendamento.getAlunoId());
@@ -138,7 +166,16 @@ public class AgendamentoController {
         relatorio.setModalidade(agendamento.getModalidade());
 
         model.addAttribute("agendamento", agendamento);
-        model.addAttribute("aluno", alunoService.buscarPorId(agendamento.getAlunoId()).orElse(null));
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
+        java.util.List<br.ifpb.edu.clai.model.Aluno> participantes = new java.util.ArrayList<>();
+        java.util.Set<String> idsPart = new java.util.LinkedHashSet<>();
+        if (agendamento.getAlunoId() != null) idsPart.add(agendamento.getAlunoId());
+        if (agendamento.getAlunosIdsGrupo() != null) idsPart.addAll(agendamento.getAlunosIdsGrupo());
+        for (String pid : idsPart) alunoService.buscarPorId(pid).ifPresent(participantes::add);
+        String nomesGrupo = participantes.stream().map(br.ifpb.edu.clai.model.Aluno::getNome).collect(java.util.stream.Collectors.joining(", "));
+        model.addAttribute("aluno", participantes.isEmpty() ? null : participantes.get(0));
+        model.addAttribute("participantesGrupo", participantes);
+        model.addAttribute("nomesParticipantesGrupo", nomesGrupo);
         model.addAttribute("relatorio", relatorio);
 
         return "agendamentos/finalizar";
@@ -156,6 +193,9 @@ public class AgendamentoController {
             Model model) {
 
         Agendamento agendamento = agendamentoService.buscarPorId(id);
+        if (!vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento)) {
+            return "redirect:/agendamentos/" + id + "?erroPermissao=1";
+        }
 
         model.addAttribute("adicionarAAgenda", adicionarAAgenda);
         model.addAttribute("horaInicio", horaInicio);
@@ -165,6 +205,7 @@ public class AgendamentoController {
 
         if (resultado.hasErrors()) {
             model.addAttribute("agendamento", agendamento);
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
             model.addAttribute("aluno",
                     alunoService.buscarPorId(agendamento.getAlunoId()).orElse(null));
             return "agendamentos/finalizar";
@@ -183,6 +224,7 @@ public class AgendamentoController {
 
         } catch (AgendamentoInvalidoException exception) {
             model.addAttribute("agendamento", agendamento);
+        model.addAttribute("podeEditar", vinculoAcompanhamentoService.usuarioPodeGerenciarAgendamento(agendamento));
             model.addAttribute("aluno",
                     alunoService.buscarPorId(agendamento.getAlunoId()).orElse(null));
             model.addAttribute("mensagemErro", exception.getMessage());

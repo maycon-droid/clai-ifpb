@@ -8,6 +8,7 @@
     <link rel="stylesheet" th:href="@{/css/sidebar.css}" />
     <link rel="stylesheet" th:href="@{/css/relatorios-atendimento.css}" />
     <link rel="stylesheet" th:href="@{/css/atendimentos.css}" />
+    <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
 </head>
 <body>
 <div class="app-layout">
@@ -156,5 +157,33 @@
   });
 </script>
 
+
+<script>
+  function alternarTipoAtendimento(tipo) {
+    const boxGrupo = document.getElementById("box-grupo-alunos");
+    const boxInd = document.getElementById("box-aluno-individual");
+    const selInd = document.getElementById("alunoId");
+    if (tipo === "GRUPO") {
+      if (boxGrupo) boxGrupo.style.display = "block";
+      if (boxInd) boxInd.style.display = "none";
+      if (selInd) selInd.removeAttribute("required");
+      sincronizarAlunoPrincipalGrupo();
+    } else {
+      if (boxGrupo) boxGrupo.style.display = "none";
+      if (boxInd) boxInd.style.display = "block";
+      if (selInd) selInd.setAttribute("required", "required");
+    }
+  }
+  function sincronizarAlunoPrincipalGrupo() {
+    const checks = document.querySelectorAll('input[name="alunosGrupoIds"]:checked');
+    const selInd = document.getElementById("alunoId");
+    if (checks.length > 0 && selInd) selInd.value = checks[0].value;
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    const selTipo = document.getElementById("tipoAtendimento");
+    if (selTipo) alternarTipoAtendimento(selTipo.value);
+  });
+</script>
+<script th:src="@{/js/seletor-aluno-busca.js}"></script>
 </body>
 </html>

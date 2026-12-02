@@ -19,7 +19,10 @@
             <p>Consulte as informações e gerencie este atendimento.</p>
         </section>
 
-        <article class="relatorio-detalhes">
+                <div th:if="${!podeEditar}" style="margin-bottom:1rem;padding:0.75rem 1rem;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#334155;font-size:0.86rem;">
+          <strong>Visualização apenas:</strong> este atendimento foi agendado por <span th:text="${agendamento.profissionalResponsavel}">outro servidor</span> e não pode ser alterado por você.
+        </div>
+<article class="relatorio-detalhes">
             <header class="relatorio-detalhes-cabecalho">
                 <div>
                     <span>Aluno</span>

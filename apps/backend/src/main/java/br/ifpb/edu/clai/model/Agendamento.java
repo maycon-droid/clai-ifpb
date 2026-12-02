@@ -1,6 +1,8 @@
 package br.ifpb.edu.clai.model;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.time.LocalTime;
 
 import org.springframework.data.annotation.Id;
@@ -60,4 +62,11 @@ public class Agendamento {
     private String observacoes;
 
     private String relatorioId;
+    private String tipoAtendimento = "INDIVIDUAL";
+    private List<String> alunosIdsGrupo = new ArrayList<>();
+
+    public String getTipoAtendimento() { return tipoAtendimento != null ? tipoAtendimento : "INDIVIDUAL"; }
+    public void setTipoAtendimento(String tipoAtendimento) { this.tipoAtendimento = tipoAtendimento; }
+    public List<String> getAlunosIdsGrupo() { if (alunosIdsGrupo == null) alunosIdsGrupo = new ArrayList<>(); return alunosIdsGrupo; }
+    public void setAlunosIdsGrupo(List<String> ids) { this.alunosIdsGrupo = ids != null ? new ArrayList<>(ids) : new ArrayList<>(); }
 }

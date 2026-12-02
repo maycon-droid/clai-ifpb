@@ -2,6 +2,7 @@ package br.ifpb.edu.clai.controller;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,13 +25,13 @@ import br.ifpb.edu.clai.service.AlunoService;
 @RequestMapping("/atendimentos")
 public class AtendimentoController {
 
+    private static final ZoneId ZONA_BRASIL = ZoneId.of("America/Sao_Paulo");
     private final AgendamentoService agendamentoService;
     private final AlunoService alunoService;
 
     public AtendimentoController(
             AgendamentoService agendamentoService,
             AlunoService alunoService) {
-
         this.agendamentoService = agendamentoService;
         this.alunoService = alunoService;
     }
@@ -40,43 +41,44 @@ public class AtendimentoController {
             @RequestParam(required = false) String mes,
             Model model) {
 
-        YearMonth periodo = obterPeriodo(mes);
+        LocalDate hoje = LocalDate.now(ZONA_BRASIL);
+        YearMonth periodo = obterPeriodo(mes, hoje);
+        List<Agendamento> agendaHoje = agendamentoService.listarPorData(hoje);
 
-        LocalDate hoje = LocalDate.now();
-        List<Agendamento> agendaHoje =
-                agendamentoService.listarPorData(hoje);
+        List<LocalDate> diasCalendario = gerarDiasCalendario(periodo);
+        LocalDate inicioGrade = diasCalendario.get(0);
+        LocalDate fimGrade = diasCalendario.get(diasCalendario.size() - 1);
 
-        LocalDate inicio = periodo.atDay(1);
-        LocalDate fim = periodo.atEndOfMonth();
-
-        List<Agendamento> agendamentos =
-                agendamentoService.listarPorPeriodo(inicio, fim);
+        // Busca toda a grade visível (inclui dias da virada de mês, ex: fim de novembro na grade de dezembro)
+        List<Agendamento> agendamentos = agendamentoService.listarPorPeriodo(inicioGrade, fimGrade);
 
         Map<String, String> nomesAlunos = new HashMap<>();
-
         for (Aluno aluno : alunoService.listarTodos()) {
             nomesAlunos.put(aluno.getId(), aluno.getNome());
         }
 
-        long totalAgendados = agendamentos.stream()
+        // Indicadores do mês selecionado (mantendo pendentes anteriores visíveis)
+        LocalDate inicioMes = periodo.atDay(1);
+        LocalDate fimMes = periodo.atEndOfMonth();
+        List<Agendamento> agendamentosMes = agendamentoService.listarPorPeriodo(inicioMes, fimMes);
+
+        long totalAgendados = agendamentosMes.stream()
                 .filter(a -> a.getStatus() == StatusAgendamento.AGENDADO)
-                .filter(a -> !a.getData().isBefore(LocalDate.now()))
+                .filter(a -> !a.getData().isBefore(hoje))
                 .count();
 
-        long totalRealizados = agendamentos.stream()
+        long totalRealizados = agendamentosMes.stream()
                 .filter(a -> a.getStatus() == StatusAgendamento.REALIZADO)
                 .count();
 
-        long totalPendentes = agendamentos.stream()
+        long totalPendentes = agendamentosMes.stream()
                 .filter(a -> a.getStatus() == StatusAgendamento.AGENDADO)
-                .filter(a -> a.getData().isBefore(LocalDate.now()))
+                .filter(a -> a.getData().isBefore(hoje))
                 .count();
 
-        long totalCancelados = agendamentos.stream()
+        long totalCancelados = agendamentosMes.stream()
                 .filter(a -> a.getStatus() == StatusAgendamento.CANCELADO)
                 .count();
-
-        List<LocalDate> diasCalendario = gerarDiasCalendario(periodo);
 
         model.addAttribute("agendamentos", agendamentos);
         model.addAttribute("agendaHoje", agendaHoje);
@@ -95,15 +97,14 @@ public class AtendimentoController {
         return "atendimentos/calendario";
     }
 
-    private YearMonth obterPeriodo(String mes) {
+    private YearMonth obterPeriodo(String mes, LocalDate hoje) {
         if (mes == null || mes.isBlank()) {
-            return YearMonth.now();
+            return YearMonth.from(hoje);
         }
-
         try {
             return YearMonth.parse(mes);
         } catch (DateTimeParseException exception) {
-            return YearMonth.now();
+            return YearMonth.from(hoje);
         }
     }
 
@@ -118,14 +119,9 @@ public class AtendimentoController {
                 7 - ultimoDia.getDayOfWeek().getValue());
 
         List<LocalDate> dias = new ArrayList<>();
-
-        for (LocalDate dia = inicioGrade;
-                !dia.isAfter(fimGrade);
-                dia = dia.plusDays(1)) {
-
+        for (LocalDate dia = inicioGrade; !dia.isAfter(fimGrade); dia = dia.plusDays(1)) {
             dias.add(dia);
         }
-
         return dias;
     }
 }
