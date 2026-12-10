@@ -7,24 +7,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class PortalVinculoPendenteController {
 
-    @GetMapping("/inicio-aluno")
-    public String inicioAluno(Model model) {
-        model.addAttribute("perfilTitulo", "Área do Estudante");
-        return "em-construcao-perfil";
-    }
-
-    @GetMapping("/inicio-docente")
-    public String inicioDocente(Model model) {
-        model.addAttribute("perfilTitulo", "Área do Docente");
-        return "em-construcao-perfil";
-    }
-
-    @GetMapping("/inicio-coordenador")
-    public String inicioCoordenador(Model model) {
-        model.addAttribute("perfilTitulo", "Área da Coordenação de Curso");
-        return "em-construcao-perfil";
-    }
-
     @GetMapping("/inicio-especialista")
     public String inicioEspecialista(Model model) {
         model.addAttribute("perfilTitulo", "Área do Médico / Especialista");

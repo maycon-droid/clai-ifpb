@@ -5,10 +5,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 import br.ifpb.edu.clai.model.RelatorioPeriodo;
 import br.ifpb.edu.clai.service.RelatorioPeriodoService;
@@ -23,6 +21,35 @@ public class RelatorioPeriodoController {
         this.service = service;
     }
 
+    @GetMapping("/revisar")
+    public String revisarAntesDeEmitir(
+            @RequestParam(defaultValue = "MENSAL") String periodicidade,
+            @RequestParam(defaultValue = "2026") int ano,
+            @RequestParam(required = false) Integer mes,
+            @RequestParam(required = false) Integer semestre,
+            @RequestParam(defaultValue = "false") boolean anonimizado,
+            Principal principal,
+            Model model) {
+        String usuario = principal != null ? principal.getName() : "Equipe Técnica CLAI";
+        RelatorioPeriodo rascunho = service.prepararRascunho(periodicidade, ano, mes, semestre, anonimizado, usuario);
+        model.addAttribute("relatorio", rascunho);
+        return "relatorios/revisar-relatorio-periodo";
+    }
+
+    @PostMapping("/emitir")
+    public ResponseEntity<byte[]> emitirRelatorioRevisado(
+            @ModelAttribute("relatorio") RelatorioPeriodo form,
+            Principal principal) {
+        String usuario = principal != null ? principal.getName() : "Equipe Técnica CLAI";
+        RelatorioPeriodo salvo = service.salvarEmissaoEditada(form, "PDF", usuario);
+        byte[] pdf = service.gerarPdf(salvo);
+        String filename = "relatorio-clai-" + salvo.getPeriodicidade().toLowerCase() + "-" + salvo.getAno() + ".pdf";
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
+    }
+
     @GetMapping("/pdf")
     public ResponseEntity<byte[]> gerarNovoPdf(
             @RequestParam(defaultValue = "MENSAL") String periodicidade,
@@ -31,9 +58,9 @@ public class RelatorioPeriodoController {
             @RequestParam(required = false) Integer semestre,
             @RequestParam(defaultValue = "false") boolean anonimizado,
             Principal principal) {
-        String usuario = principal != null ? principal.getName() : "Equipe CLAI";
+        String usuario = principal != null ? principal.getName() : "Equipe Técnica CLAI";
         RelatorioPeriodo salvo = service.registrarEmissao(periodicidade, ano, mes, semestre, anonimizado, "PDF", usuario);
-        byte[] pdf = service.gerarPdf(salvo.getPeriodicidade(), salvo.getAno(), salvo.getMes(), salvo.getSemestre(), salvo.isAnonimizado(), salvo.getGeradoPor());
+        byte[] pdf = service.gerarPdf(salvo);
         String filename = "relatorio-clai-" + salvo.getPeriodicidade().toLowerCase() + "-" + salvo.getAno() + ".pdf";
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
@@ -49,7 +76,7 @@ public class RelatorioPeriodoController {
             @RequestParam(required = false) Integer semestre,
             @RequestParam(defaultValue = "false") boolean anonimizado,
             Principal principal) {
-        String usuario = principal != null ? principal.getName() : "Equipe CLAI";
+        String usuario = principal != null ? principal.getName() : "Equipe Técnica CLAI";
         RelatorioPeriodo salvo = service.registrarEmissao(periodicidade, ano, mes, semestre, anonimizado, "SLIDES", usuario);
         byte[] pptx = service.gerarSlides(salvo.getPeriodicidade(), salvo.getAno(), salvo.getMes(), salvo.getSemestre(), salvo.isAnonimizado(), salvo.getGeradoPor());
         String filename = "apresentacao-clai-" + salvo.getPeriodicidade().toLowerCase() + "-" + salvo.getAno() + ".pptx";
@@ -62,7 +89,7 @@ public class RelatorioPeriodoController {
     @GetMapping("/{id}/pdf")
     public ResponseEntity<byte[]> baixarPdfExistente(@PathVariable String id) {
         RelatorioPeriodo salvo = service.buscarPorId(id);
-        byte[] pdf = service.gerarPdf(salvo.getPeriodicidade(), salvo.getAno(), salvo.getMes(), salvo.getSemestre(), salvo.isAnonimizado(), salvo.getGeradoPor());
+        byte[] pdf = service.gerarPdf(salvo);
         String filename = "relatorio-clai-" + salvo.getPeriodicidade().toLowerCase() + "-" + salvo.getAno() + ".pdf";
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")

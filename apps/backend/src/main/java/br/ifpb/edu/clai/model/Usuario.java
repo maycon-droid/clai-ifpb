@@ -6,6 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -57,5 +59,8 @@ public class Usuario {
     private String emailResponsavelAluno;
     private String motivoBuscaClai;
 
+    private List<String> disciplinas = new ArrayList<>();
+    private List<String> cursosLecionados = new ArrayList<>();
+    private String cursoCoordenado;
     private LocalDateTime ultimoAcesso;
 }

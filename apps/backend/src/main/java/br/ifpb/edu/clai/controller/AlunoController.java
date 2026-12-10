@@ -36,6 +36,7 @@ public class AlunoController {
     @Autowired private PlanoAcaoRepository planoAcaoRepository;
     @Autowired private RelatorioAtendimentoRepository relatorioAtendimentoRepository;
     @Autowired private RelatorioObservacaoRepository relatorioObservacaoRepository;
+    @Autowired private RelatorioEncerramentoService relatorioEncerramentoService;
 
     public AlunoController(AlunoService alunoService, VinculoAcompanhamentoService vinculoService, UsuarioRepository usuarioRepository) {
         this.alunoService = alunoService;
@@ -163,8 +164,22 @@ public class AlunoController {
     }
 
     @GetMapping("/novo")
-    public String exibirFormularioNovoAluno(Model model) {
-        model.addAttribute("aluno", new Aluno());
+    public String exibirFormularioNovoAluno(
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String curso,
+            @RequestParam(required = false) String observacao,
+            Model model) {
+        Aluno aluno = new Aluno();
+        if (nome != null && !nome.isBlank()) aluno.setNome(nome.trim());
+        if (curso != null && !curso.isBlank()) {
+            Aluno.DadosMatricula dm = new Aluno.DadosMatricula();
+            dm.setCurso(curso.trim());
+            aluno.setMatricula(dm);
+        }
+        if (observacao != null && !observacao.isBlank()) {
+            aluno.setMotivoBuscaClai(observacao.trim());
+        }
+        model.addAttribute("aluno", aluno);
         return "alunos/form";
     }
 
@@ -255,6 +270,16 @@ public class AlunoController {
         alunoService.atualizar(id, aluno);
         ra.addFlashAttribute("mensagemSucesso", "Acompanhamento encerrado com sucesso. O dossiê permanece disponível para consulta.");
         return "redirect:/alunos/" + id;
+    }
+
+    
+    @GetMapping("/{id}/relatorio-encerramento/pdf")
+    public ResponseEntity<byte[]> baixarRelatorioEncerramento(@PathVariable String id) {
+        byte[] pdf = relatorioEncerramentoService.gerarPdfEncerramento(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"relatorio-encerramento-" + id + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
     @PostMapping("/{id}/reabrir")

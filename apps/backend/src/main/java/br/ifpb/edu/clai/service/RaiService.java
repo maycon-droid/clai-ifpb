@@ -94,6 +94,14 @@ public class RaiService {
         existente.setFatoresExternos(dados.getFatoresExternos());
         existente.setHabilidadesDesenvolvidas(dados.getHabilidadesDesenvolvidas());
 
+        if (dados.getEstadoColaboracao() != null) existente.setEstadoColaboracao(dados.getEstadoColaboracao());
+        if (dados.getPeriodoAvaliado() != null) existente.setPeriodoAvaliado(dados.getPeriodoAvaliado());
+        if (dados.getSituacaoFatoresExternos() != null) existente.setSituacaoFatoresExternos(dados.getSituacaoFatoresExternos());
+        existente.setConsideracoesInstitucionaisClai(dados.getConsideracoesInstitucionaisClai());
+        existente.setMotivoDevolucaoAjustes(dados.getMotivoDevolucaoAjustes());
+        if (dados.getConferidoPorClai() != null) existente.setConferidoPorClai(dados.getConferidoPorClai());
+        if (dados.getDataConferenciaClai() != null) existente.setDataConferenciaClai(dados.getDataConferenciaClai());
+        if (dados.getHistoricoAlteracoes() != null) existente.setHistoricoAlteracoes(dados.getHistoricoAlteracoes());
         existente.setParecer(dados.getParecer());
         if (dados.getDataElaboracao() != null) {
             existente.setDataElaboracao(dados.getDataElaboracao());

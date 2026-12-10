@@ -15,9 +15,12 @@
     <main class="container">
       <div class="estacao-wrapper">
 
-        <header class="estacao-topo">
-          <h1>Início</h1>
-          <p>Central de Acompanhamento e Inclusão — CLAI</p>
+        <header class="estacao-topo" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+          <div>
+            <h1>Início</h1>
+            <p>Central de Acompanhamento e Inclusão — CLAI</p>
+          </div>
+          <div th:replace="~{fragments/sininho-notificacoes :: botaoSininho}"></div>
         </header>
 
         <!-- 1. BANNER NO MESMO ESTILO DA VISÃO GERAL -->
@@ -186,17 +189,14 @@
           <div class="card-branco">
             <div class="card-head-flex">
               <h2>📅 Minha Agenda</h2>
-              <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
-                <div class="toggle-agenda">
-                  <button type="button" class="btn-tg-ag ativo" data-modo-ag="diario">Diário</button>
-                  <button type="button" class="btn-tg-ag" data-modo-ag="semana">Semanal</button>
-                </div>
-                <a th:href="@{/atendamentos}" style="font-size:0.78rem;font-weight:700;color:#2563eb;text-decoration:none;">Ver agenda completa →</a>
+              <div class="toggle-agenda" style="margin-left:auto;">
+                <button type="button" class="btn-tg-ag ativo" data-modo-ag="diario">Diário</button>
+                <button type="button" class="btn-tg-ag" data-modo-ag="semana">Semanal</button>
               </div>
             </div>
 
             <div id="box-agenda-diario" class="lista-diaria-box">
-              <div th:if="${#lists.isEmpty(agendaDiaria)}" class="vazio-sm">Nenhum atendimento agendado para hoje ou próximos dias.</div>
+              <div th:if="${#lists.isEmpty(agendaDiaria)}" class="vazio-sm">Nenhum atendimento agendado para hoje.</div>
               <div th:each="ag : ${agendaDiaria}" class="item-diario-cor">
                 <div style="display:flex;align-items:center;gap:0.65rem;">
                   <span class="ponto-cor"></span>
@@ -220,8 +220,12 @@
                     <div th:each="ev : ${col.eventos}" class="sem-evento-item">
                       <span class="ponto-cor"></span>
                       <div style="min-width:0;">
-                        <strong style="display:block;font-size:0.72rem;color:#0f172a;" th:text="${ev.horaInicio}">09:00</strong>
-                        <span class="sem-evento-nome" th:text="${ev.nomeAluno}">Aluno</span>
+                        <strong style="display:block;font-size:0.72rem;color:#0f172a;"
+                                th:styleappend="${ev.status != null and (#strings.containsIgnoreCase(ev.status,'CONCLU') or #strings.containsIgnoreCase(ev.status,'REALIZ')) ? 'text-decoration:line-through;color:#15803d;' : ''}"
+                                th:text="${ev.horaInicio}">09:00</strong>
+                        <span class="sem-evento-nome"
+                              th:styleappend="${ev.status != null and (#strings.containsIgnoreCase(ev.status,'CONCLU') or #strings.containsIgnoreCase(ev.status,'REALIZ')) ? 'text-decoration:line-through;color:#15803d;' : ''}"
+                              th:text="${ev.nomeAluno}">Aluno</span>
                       </div>
                     </div>
                   </div>
@@ -243,11 +247,11 @@
               <span class="badge-red" th:text="${totalPendencias}">0</span>
             </div>
             <div th:if="${#lists.isEmpty(pendencias)}" class="vazio-sm" style="background:#fff;">Tudo em dia! Nenhuma pendência urgente.</div>
-            <a th:each="p : ${pendencias}" class="pend-row-v" th:href="@{${p.link}}">
+            <a th:each="p, st : ${pendencias}" th:if="${st.index &lt; 5}" class="pend-row-v" th:href="@{${p.link}}">
               <strong th:text="${p.titulo}">Pendência</strong>
               <span class="pill-tag-red" th:text="${p.tag}">Atrasado</span>
             </a>
-            <button type="button" th:if="${!#lists.isEmpty(pendencias)}" class="btn-red-full" style="width:100%;border:none;cursor:pointer;" data-modal-abrir="modal-alertas-inicio">Resolver agora →</button>
+            <button type="button" th:if="${!#lists.isEmpty(pendencias)}" class="btn-red-full" style="width:100%;border:none;cursor:pointer;" data-modal-abrir="modal-alertas-inicio" th:text="${totalPendencias &gt; 5 ? 'Ver todas as ' + totalPendencias + ' pendências →' : 'Resolver agora →'}">Resolver agora →</button>
           </div>
         </section>
 
@@ -302,6 +306,7 @@
   </div>
 
   <!-- MODAIS -->
+    <div th:replace="~{fragments/sininho-notificacoes :: modalSininho}"></div>
   <div id="modal-outros-docs" class="modal-overlay" hidden>
     <div class="modal-caixa">
       <header class="modal-header">
@@ -468,7 +473,20 @@
           ev.target.hidden = true;
         }
       });
-    })();
+    
+        document.querySelectorAll("[data-filtro-ag-modal]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const st = btn.getAttribute("data-filtro-ag-modal");
+            document.querySelectorAll("[data-filtro-ag-modal]").forEach(function (b) { b.classList.remove("ativo"); });
+            btn.classList.add("ativo");
+            document.querySelectorAll(".item-ag-modal").forEach(function (row) {
+              const rowSt = row.getAttribute("data-status-ag");
+              row.style.display = (st === "TODOS" || rowSt === st) ? "" : "none";
+            });
+          });
+        });
+
+      })();
   </script>
 </body>
 </html>

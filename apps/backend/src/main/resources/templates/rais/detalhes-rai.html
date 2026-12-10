@@ -13,7 +13,7 @@
 
   <body>
     <div class="app-layout">
-      <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+      <div th:unless="${ehDocente}" th:replace="~{fragments/sidebar :: sidebar}"></div>
 
       <main class="container">
         <section class="page-header">

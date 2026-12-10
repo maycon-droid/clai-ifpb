@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preencher PEA | Portal Docente CLAI</title>
+    <link rel="stylesheet" th:href="@{/css/global.css}">
+    <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
+    <style>
+        body { background: #f1f5f9; }
+        .doc-topbar { background: linear-gradient(135deg, #0b1b3a 0%, #1d4ed8 100%); color: #fff; padding: 0.9rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+        .doc-topbar a { color: #fff; text-decoration: none; font-weight: 700; font-size: 0.85rem; background: rgba(255,255,255,0.16); padding: 0.45rem 0.9rem; border-radius: 8px; }
+        .doc-wrap { max-width: 960px; margin: 1.5rem auto; padding: 0 1rem 2rem; }
+    </style>
+</head>
+<body>
+<header class="doc-topbar">
+    <div>
+        <strong>IFPB Cajazeiras · Portal Docente CLAI</strong>
+        <div style="font-size:0.78rem;opacity:0.88;" th:text="${'Docente: ' + docente.nome}">Docente</div>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+        <a th:href="@{/docente/documentos}">Meus Documentos</a>
+        <a th:href="@{/inicio-docente}">← Voltar ao Início Docente</a>
+    </div>
+</header>
+
+<main class="doc-wrap">
+    <header class="page-header" style="margin-bottom:1rem;">
+        <div>
+            <h1>Plano de Ensino Adaptado (PEA)</h1>
+            <p>Preencha o planejamento pedagógico adaptado para o estudante abaixo.</p>
+        </div>
+    </header>
+
+    <form id="formulario-estudo" th:action="@{/docente/peas/{id}/salvar(id=${pea.id})}" method="post">
+        <section class="form-section" style="background:#f8fafc;">
+            <div class="section-header">
+                <h2>1. Identificação do Estudante e Disciplina (Vinculado pela CLAI)</h2>
+            </div>
+            <div class="campo"><label>Estudante</label><input type="text" th:value="${aluno != null ? aluno.nome : 'Estudante'}" readonly></div>
+            <div class="campo"><label>Componente Curricular / Semestre</label><input type="text" th:value="${pea.componenteCurricular + ' (' + pea.semestreAno + ')'}" readonly></div>
+            <div class="campo"><label>Docente Responsável</label><input type="text" th:value="${pea.docente}" readonly></div>
+        </section>
+
+        <section class="form-section">
+            <div class="section-header">
+                <h2>2. Planejamento Pedagógico Adaptado</h2>
+                <p>Defina objetivos, conteúdos, metodologia e avaliação adaptados ao PEI do estudante.</p>
+            </div>
+            <div class="campo">
+                <label for="objetivoGeral">Objetivo Geral *</label>
+                <textarea id="objetivoGeral" name="objetivoGeral" required th:text="${pea.objetivoGeral}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="objetivosEspecificos">Objetivos Específicos *</label>
+                <textarea id="objetivosEspecificos" name="objetivosEspecificos" required th:text="${pea.objetivosEspecificos}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="conteudosProgramaticos">Conteúdos Programáticos *</label>
+                <textarea id="conteudosProgramaticos" name="conteudosProgramaticos" required th:text="${pea.conteudosProgramaticos}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="metodologia">Metodologia e Adaptações Pedagógicas *</label>
+                <textarea id="metodologia" name="metodologia" required th:text="${pea.metodologia}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="avaliacao">Instrumentos e Critérios de Avaliação *</label>
+                <textarea id="avaliacao" name="avaliacao" required th:text="${pea.avaliacao}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="bibliografiaBasica">Bibliografia Básica</label>
+                <textarea id="bibliografiaBasica" name="bibliografiaBasica" th:text="${pea.bibliografiaBasica}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="bibliografiaComplementar">Bibliografia Complementar</label>
+                <textarea id="bibliografiaComplementar" name="bibliografiaComplementar" th:text="${pea.bibliografiaComplementar}"></textarea>
+            </div>
+            <div class="campo">
+                <label for="assinaturaDocente">Assinatura do(a) Docente *</label>
+                <input type="text" id="assinaturaDocente" name="assinaturaDocente"
+                       th:value="${(pea.assinaturaDocente != null and !#strings.isEmpty(pea.assinaturaDocente)) ? pea.assinaturaDocente : docente.nome}" required>
+            </div>
+        </section>
+
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1rem;">
+            <a th:href="@{/inicio-docente}" class="btn-cancelar">Cancelar</a>
+            <button type="submit" class="btn-salvar">Salvar e Enviar PEA para a CLAI</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

@@ -338,20 +338,22 @@
           </div>
         </div>
 
-        <div class="rel-resumo-estrutura">
-          <strong>Estrutura padronizada (7 tópicos no PDF / 5 slides na apresentação):</strong>
-          <ul>
-            <li>1. Identificação institucional e período apurado</li>
-            <li>2. Indicadores-chave (KPIs) e comparativo de demanda</li>
-            <li>3. Perfil dos estudantes acompanhados por curso e situação documental</li>
-            <li>4. Motivos de procura e caracterização da demanda discente</li>
-            <li>5. Produção documental (Estudos de Caso, PEIs, PEAs, RAIs, Planos e Observações)</li>
-            <li>6. Atendimentos realizados, agendados, cancelados e modalidades</li>
-            <li>7. Agenda de continuidade, pendências prioritárias e considerações finais</li>
+        <div class="rel-resumo-estrutura" id="rel-estrutura-dinamica">
+          <strong id="rel-estrutura-titulo">Relatório Mensal — Natureza Operacional (5 seções analíticas):</strong>
+          <p id="rel-estrutura-desc" style="margin:0.35rem 0 0.5rem;font-size:0.83rem;color:#334155;">
+            Monitoramento tático dos atendimentos do mês, taxa de efetividade, produção documental e prioridades imediatas.
+          </p>
+          <ul id="rel-estrutura-lista">
+            <li>1. Identificação institucional, escopo e resumo executivo do mês</li>
+            <li>2. Painel de KPIs operacionais, taxa de comparecimento e cobertura por curso</li>
+            <li>3. Produção técnico-pedagógica do mês (EC, PEI, PEA, RAI, Planos e Observações)</li>
+            <li>4. Registro detalhado de atendimentos por data de ocorrência e modalidade</li>
+            <li>5. Pendências documentais imediatas, projeção e prioridades para o próximo mês</li>
           </ul>
         </div>
 
         <div class="rel-acoes-exportacao">
+          
           <button type="submit" formaction="/relatorios-periodo/pdf" class="btn-exportar-pdf">
             Gerar PDF Detalhado (.pdf)
           </button>
@@ -1005,12 +1007,61 @@
       const selPeriodicidade = document.getElementById('rel-periodicidade');
       const campoMes = document.getElementById('campo-rel-mes');
       const campoSemestre = document.getElementById('campo-rel-semestre');
+      const estTitulo = document.getElementById('rel-estrutura-titulo');
+      const estDesc = document.getElementById('rel-estrutura-desc');
+      const estLista = document.getElementById('rel-estrutura-lista');
+      const cfgEstrutura = {
+        MENSAL: {
+          titulo: 'Relatório Mensal — Natureza Operacional (5 seções analíticas):',
+          desc: 'Monitoramento tático das demandas do mês, taxa de efetividade dos atendimentos, produção documental e prioridades imediatas.',
+          itens: [
+            '1. Identificação institucional, escopo e resumo executivo do mês',
+            '2. Painel de KPIs operacionais, taxa de comparecimento e cobertura por curso',
+            '3. Produção técnico-pedagógica do mês (Estudos de Caso, PEIs, PEAs, RAIs, Planos e Observações)',
+            '4. Registro detalhado de atendimentos por data de ocorrência e modalidade',
+            '5. Pendências documentais imediatas, projeção e prioridades para o próximo mês'
+          ]
+        },
+        SEMESTRAL: {
+          titulo: 'Relatório Semestral — Natureza Analítica (7 seções + Evolução Mensal):',
+          desc: 'Consolidação avaliativa do semestre letivo com série histórica mês a mês, análise de cobertura curricular (PEI/PEA/RAI) e projeções.',
+          itens: [
+            '1. Identificação institucional, contexto do semestre letivo e leitura executiva',
+            '2. Painel de indicadores consolidados do semestre e análise de efetividade',
+            '3. Evolução mensal do semestre (série comparativa dos 6 meses de atendimentos e documentos)',
+            '4. Distribuição dos estudantes únicos por curso e percentual de cobertura de PEI',
+            '5. Produção documental acumulada e detalhamento dos atendimentos do semestre',
+            '6. Avaliação analítica de resultados, gargalos identificados e projeção de demanda',
+            '7. Recomendações pedagógicas, plano de ação semestral e considerações finais'
+          ]
+        },
+        ANUAL: {
+          titulo: 'Relatório Anual — Natureza Estratégica (8 seções + Comparativo 1º vs 2º Semestre):',
+          desc: 'Prestação de contas anual à Direção e Coordenação com balanço comparativo entre semestres, evolução de 12 meses e diretrizes institucionais.',
+          itens: [
+            '1. Identificação institucional, balanço anual e visão estratégica da CLAI',
+            '2. Painel anual de indicadores (estudantes únicos, novos ingressos, encerramentos e efetividade)',
+            '3. Comparativo estratégico entre 1º Semestre e 2º Semestre (variação de demanda e produção)',
+            '4. Série evolutiva completa dos 12 meses do ano (atendimentos e instrumentos emitidos)',
+            '5. Mapeamento institucional por curso e cobertura de planos educacionais (PEI)',
+            '6. Balanço anual da produção técnico-pedagógica e histórico de atendimentos',
+            '7. Avaliação de impacto institucional, desafios estruturais e projeções para o próximo ano',
+            '8. Recomendações à gestão do campus, planejamento estratégico e encerramento formal'
+          ]
+        }
+      };
       if (selPeriodicidade && campoMes && campoSemestre) {
-        selPeriodicidade.addEventListener('change', () => {
+        const syncModal = () => {
           const val = selPeriodicidade.value;
           campoMes.hidden = val !== 'MENSAL';
           campoSemestre.hidden = val !== 'SEMESTRAL';
-        });
+          const c = cfgEstrutura[val] || cfgEstrutura.MENSAL;
+          if (estTitulo) estTitulo.textContent = c.titulo;
+          if (estDesc) estDesc.textContent = c.desc;
+          if (estLista) estLista.innerHTML = c.itens.map(i => '<li>' + i + '</li>').join('');
+        };
+        selPeriodicidade.addEventListener('change', syncModal);
+        syncModal();
       }
     })();
   </script>
@@ -1065,12 +1116,31 @@
           <h3 style="margin:0 0 0.45rem 0;font-size:0.92rem;color:#0f172a;">Docentes / Professores (<span th:text="${#lists.size(docentesRede)}">0</span>)</h3>
           <p th:if="${#lists.isEmpty(docentesRede)}" style="margin:0;font-size:0.84rem;color:#64748b;">Nenhum docente cadastrado.</p>
           <ul th:if="${!#lists.isEmpty(docentesRede)}" style="list-style:none;padding:0;margin:0;display:grid;gap:0.4rem;">
-            <li th:each="d : ${docentesRede}" style="padding:0.6rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <li th:each="d : ${docentesRede}" style="padding:0.65rem 0.8rem;border:1px solid #e2e8f0;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <div>
                 <strong th:text="${d.nome}">Docente</strong> · <small style="color:#475569;" th:text="${d.cargo}">Área</small>
-                <div th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;margin-top:0.15rem;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></div>
+                <div style="margin-top:0.25rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                  <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
+                  <small th:if="${d.online != 'true'}" style="font-size:0.73rem;color:#64748b;">Último acesso: <strong th:text="${d.ultimoAcesso}">—</strong></small>
+                </div>
               </div>
-              <span th:style="'font-size:0.72rem;font-weight:700;padding:0.14rem 0.55rem;border-radius:999px;background:' + ${d.badgeBg} + ';color:' + ${d.badgeColor} + ';'" th:text="${d.status}">● Offline</span>
+              <form th:action="@{/visao-geral/equipe/{id}/atribuir-coordenador(id=${d.id})}" method="post" style="display:flex;gap:0.35rem;align-items:center;margin:0;flex-wrap:wrap;">
+                <select name="cursoCoordenado" required style="padding:0.25rem 0.45rem;border:1px solid #cbd5e1;border-radius:6px;font-size:0.75rem;">
+                  <option value="">Selecionar curso...</option>
+                  <option value="Análise e Desenvolvimento de Sistemas">Análise e Desenvolvimento de Sistemas</option>
+                  <option value="Engenharia Civil">Engenharia Civil</option>
+                  <option value="Engenharia de Controle e Automação">Engenharia de Controle e Automação</option>
+                  <option value="Licenciatura em Matemática">Licenciatura em Matemática</option>
+                  <option value="Técnico em Edificações Integrado ao Ensino Médio">Técnico em Edificações Integrado</option>
+                  <option value="Técnico em Edificações Subsequente">Técnico em Edificações Subsequente</option>
+                  <option value="Técnico em Eletromecânica Integrado ao Ensino Médio">Técnico em Eletromecânica Integrado</option>
+                  <option value="Técnico em Eletromecânica Subsequente">Técnico em Eletromecânica Subsequente</option>
+                  <option value="Técnico em Informática Integrado ao Ensino Médio">Técnico em Informática Integrado</option>
+                  <option value="Técnico em Informática Subsequente">Técnico em Informática Subsequente</option>
+                  <option value="Técnico em Meio Ambiente Integrado ao Ensino Médio (EJA/EPT – PROEJA)">Técnico em Meio Ambiente (PROEJA)</option>
+                </select>
+                <button type="submit" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:0.28rem 0.65rem;font-size:0.75rem;font-weight:700;cursor:pointer;">Tornar Coordenador</button>
+              </form>
             </li>
           </ul>
         </div>
@@ -1203,5 +1273,6 @@
       });
     })();
   </script>
+<div th:replace="~{fragments/sininho-notificacoes :: modalSininho}"></div>
 </body>
 </html>

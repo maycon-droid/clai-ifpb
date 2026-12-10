@@ -3,46 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title th:text="${pea.id == null ? 'Cadastrar PEA | CLAI' : 'Editar PEA | CLAI'}">PEA | CLAI</title>
-
     <link rel="stylesheet" th:href="@{/css/global.css}">
     <link rel="stylesheet" th:href="@{/css/sidebar.css}">
     <link rel="stylesheet" th:href="@{/css/formulario_estudo_de_caso.css}">
     <link rel="stylesheet" th:href="@{/css/seletor-aluno-busca.css}">
+    <style>
+        .secao-bloqueada {
+            opacity: 0.68;
+            background: #f8fafc !important;
+            border: 1px dashed #cbd5e1 !important;
+            position: relative;
+        }
+        .badge-bloqueio {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+            margin-top: 0.35rem;
+        }
+        .secao-bloqueada input, .secao-bloqueada select, .secao-bloqueada textarea {
+            background: #f1f5f9 !important;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
-
 <body>
-<div class="app-layout">
-    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+<div th:if="${ehDocente}" class="topbar-docente-exclusiva" style="background:linear-gradient(135deg,#0b1b3a,#1d4ed8);color:#fff;padding:0.85rem 1.4rem;display:flex;justify-content:space-between;align-items:center;">
+    <strong>IFPB Cajazeiras · Portal Docente CLAI — Edição de PEA</strong>
+    <a th:href="@{/inicio-docente}" style="color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,0.18);padding:0.4rem 0.85rem;border-radius:8px;">← Voltar ao Portal Docente</a>
+</div>
+<div class="app-layout" th:style="${ehDocente ? 'display:block;grid-template-columns:1fr;' : ''}">
+    <th:block th:if="${ehDocente == null or !ehDocente}"><div th:replace="~{fragments/sidebar :: sidebar}"></div></th:block>
 
-    <main class="container">
+    <main class="container" th:style="${ehDocente ? 'margin-left:auto;margin-right:auto;max-width:980px;width:100%;' : ''}">
         <header class="page-header">
             <div>
-                <h1 th:text="${pea.id == null ? 'Cadastrar Plano de Ensino Adaptado' : 'Editar Plano de Ensino Adaptado'}">
+                <h1 th:text="${ehDocente ? 'Preencher Plano de Ensino Adaptado (PEA)' : (pea.id == null ? 'Cadastrar Plano de Ensino Adaptado' : 'Editar Plano de Ensino Adaptado')}">
                     Plano de Ensino Adaptado
                 </h1>
-                <p>Planejamento pedagógico das adaptações curriculares do estudante.</p>
+                <p th:text="${ehDocente ? 'Preencha as seções pedagógicas (3, 4 e 5) e salve para notificar a equipe CLAI.' : 'Vincule o estudante e selecione a disciplina e o docente responsável.'}">
+                    Planejamento pedagógico das adaptações curriculares do estudante.
+                </p>
             </div>
-
-            <a th:href="@{/peas}" class="btn-voltar">Voltar</a>
+            <a th:href="${(ehDocente != null and ehDocente) ? '/inicio-docente' : '/peas'}" class="btn-voltar">Voltar</a>
         </header>
 
         <form id="formulario-estudo"
               th:object="${pea}"
-              th:action="${pea.id == null} ? @{/peas/salvar} : @{/peas/{id}/editar(id=${pea.id})}"
+              th:action="${formActionDocente != null} ? @{${formActionDocente}} : (${pea.id == null} ? @{/peas/salvar} : @{/peas/{id}/editar(id=${pea.id})})"
               method="post">
 
             <section class="form-section" th:if="${#fields.hasErrors('*')}">
-                <p class="mensagem-erro"
-                   th:each="erro : ${#fields.errors('*')}"
-                   th:text="${erro}"></p>
+                <p class="mensagem-erro" th:each="erro : ${#fields.errors('*')}" th:text="${erro}"></p>
             </section>
 
-            <section class="form-section">
+            <!-- SEÇÃO 1: CLAI (bloqueada para Docente) -->
+            <section class="form-section" th:classappend="${(ehDocente != null and ehDocente) ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>1. Identificação do estudante e do PEI</h2>
                     <p>Vincule este PEA ao Plano Educacional Individualizado correspondente.</p>
+                    <span class="badge-bloqueio" th:if="${ehDocente}">Definido pela equipe CLAI (somente leitura)</span>
                 </div>
 
                 <div class="campo" th:if="${pea.id == null}">
@@ -80,117 +104,184 @@
                 </div>
             </section>
 
-            <section class="form-section">
+            <!-- SEÇÃO 2: CLAI (bloqueada para Docente) -->
+            <section class="form-section" th:classappend="${(ehDocente != null and ehDocente) ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>2. Identificação do componente curricular</h2>
-                    <p>Informe os dados da disciplina que receberá adaptações.</p>
+                    <p>Selecione a disciplina e o docente vinculado que receberá a atribuição.</p>
+                    <span class="badge-bloqueio" th:if="${ehDocente}">Definido pela equipe CLAI (somente leitura)</span>
                 </div>
 
-                <div class="campo">
-                    <label for="componente-curricular">Componente Curricular *</label>
-                    <input type="text" id="componente-curricular"
-                           th:field="*{componenteCurricular}" maxlength="255" required>
+                <div class="campo" th:unless="${ehDocente}">
+                    <label for="componente-curricular">Componente Curricular (Disciplina) *</label>
+                    <select id="componente-curricular" th:field="*{componenteCurricular}"
+                            onchange="filtrarDocentesPorDisciplina(this.value)" required>
+                        <option value="">Selecione a disciplina...</option>
+                        <option th:each="disc : ${disciplinasCatalogo}"
+                                th:value="${disc.nome}"
+                                th:text="${disc.nome}">Disciplina</option>
+                    </select>
+                </div>
+
+                <div class="campo" th:if="${ehDocente}">
+                    <label>Componente Curricular (Disciplina)</label>
+                    <input type="text" th:field="*{componenteCurricular}" readonly>
                 </div>
 
                 <div class="campo">
                     <label for="semestre-ano">Semestre/Ano *</label>
-                    <input type="text" id="semestre-ano"
-                           th:field="*{semestreAno}" maxlength="50"
-                           placeholder="Ex.: 2026.2" required>
+                    <input type="text" id="semestre-ano" th:field="*{semestreAno}" maxlength="50"
+                           placeholder="Ex.: 2026.2" th:readonly="${ehDocente != null and ehDocente}" required>
                 </div>
 
-                <div class="campo">
+                <div class="campo" th:unless="${ehDocente}">
                     <label for="docente">Docente responsável *</label>
-                    <input type="text" id="docente"
-                           th:field="*{docente}" maxlength="255" required>
+                    <select id="docente" th:field="*{docente}" required>
+                        <option value="">Selecione primeiro a disciplina...</option>
+                        <option th:each="doc : ${docentesAtivos}"
+                                th:value="${doc.nome}"
+                                th:attr="data-disciplinas=${doc.disciplinas != null ? #strings.listJoin(doc.disciplinas, '|') : ''}"
+                                th:text="${doc.nome}">
+                            Docente
+                        </option>
+                    </select>
+                    <small id="aviso-filtro-docente" style="display:block;margin-top:0.25rem;font-size:0.76rem;color:#475569;"></small>
+                </div>
+
+                <div class="campo" th:if="${ehDocente}">
+                    <label>Docente responsável</label>
+                    <input type="text" th:field="*{docente}" readonly>
                 </div>
             </section>
 
-            <section class="form-section">
+            <!-- SEÇÃO 3: DOCENTE (bloqueada para CLAI) -->
+            <section class="form-section" th:classappend="${(ehDocente == null or !ehDocente) ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>3. Planejamento pedagógico</h2>
                     <p>Descreva os objetivos e os conteúdos previstos para o componente curricular.</p>
+                    <span class="badge-bloqueio" th:unless="${ehDocente}">Preenchimento exclusivo do Docente responsável</span>
                 </div>
 
                 <div class="campo">
-                    <label for="objetivo-geral">Objetivo Geral do Componente Curricular *</label>
-                    <textarea id="objetivo-geral" th:field="*{objetivoGeral}"
-                              maxlength="5000" required></textarea>
+                    <label for="objetivo-geral">Objetivo Geral do Componente Curricular <span th:if="${ehDocente}">*</span></label>
+                    <textarea id="objetivo-geral" th:field="*{objetivoGeral}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}"></textarea>
                 </div>
 
                 <div class="campo">
-                    <label for="objetivos-especificos">Objetivos Específicos *</label>
-                    <textarea id="objetivos-especificos" th:field="*{objetivosEspecificos}"
-                              maxlength="5000" required></textarea>
+                    <label for="objetivos-especificos">Objetivos Específicos <span th:if="${ehDocente}">*</span></label>
+                    <textarea id="objetivos-especificos" th:field="*{objetivosEspecificos}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}"></textarea>
                 </div>
 
                 <div class="campo">
-                    <label for="conteudos-programaticos">Conteúdos Programáticos *</label>
-                    <textarea id="conteudos-programaticos" th:field="*{conteudosProgramaticos}"
-                              maxlength="5000" required></textarea>
+                    <label for="conteudos-programaticos">Conteúdos Programáticos <span th:if="${ehDocente}">*</span></label>
+                    <textarea id="conteudos-programaticos" th:field="*{conteudosProgramaticos}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}"></textarea>
                 </div>
             </section>
 
-            <section class="form-section">
+            <!-- SEÇÃO 4: DOCENTE (bloqueada para CLAI) -->
+            <section class="form-section" th:classappend="${(ehDocente == null or !ehDocente) ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>4. Estratégias de ensino e avaliação</h2>
                     <p>Registre como o planejamento será desenvolvido e acompanhado.</p>
+                    <span class="badge-bloqueio" th:unless="${ehDocente}">Preenchimento exclusivo do Docente responsável</span>
                 </div>
 
                 <div class="campo">
-                    <label for="metodologia">Metodologia *</label>
-                    <textarea id="metodologia" th:field="*{metodologia}"
-                              maxlength="5000" required></textarea>
+                    <label for="metodologia">Metodologia <span th:if="${ehDocente}">*</span></label>
+                    <textarea id="metodologia" th:field="*{metodologia}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}"></textarea>
                 </div>
 
                 <div class="campo">
-                    <label for="avaliacao">Avaliação *</label>
-                    <textarea id="avaliacao" th:field="*{avaliacao}"
-                              maxlength="5000" required></textarea>
+                    <label for="avaliacao">Avaliação <span th:if="${ehDocente}">*</span></label>
+                    <textarea id="avaliacao" th:field="*{avaliacao}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}"></textarea>
                 </div>
             </section>
 
-            <section class="form-section">
+            <!-- SEÇÃO 5: DOCENTE (bloqueada para CLAI) -->
+            <section class="form-section" th:classappend="${(ehDocente == null or !ehDocente) ? 'secao-bloqueada' : ''}">
                 <div class="section-header">
                     <h2>5. Referências e assinatura</h2>
                     <p>Informe as referências utilizadas e a identificação do docente.</p>
+                    <span class="badge-bloqueio" th:unless="${ehDocente}">Preenchimento exclusivo do Docente responsável</span>
                 </div>
 
                 <div class="campo">
-                    <label for="data-elaboracao">Data de elaboração *</label>
-                    <input type="date" id="data-elaboracao"
-                           th:field="*{dataElaboracao}" required>
+                    <label for="data-elaboracao">Data de elaboração <span th:if="${ehDocente}">*</span></label>
+                    <input type="date" id="data-elaboracao" th:field="*{dataElaboracao}"
+                           th:disabled="${ehDocente == null or !ehDocente}" th:required="${ehDocente != null and ehDocente}">
                 </div>
 
                 <div class="campo">
                     <label for="bibliografia-basica">Bibliografia Básica</label>
-                    <textarea id="bibliografia-basica" th:field="*{bibliografiaBasica}"
-                              maxlength="5000"></textarea>
+                    <textarea id="bibliografia-basica" th:field="*{bibliografiaBasica}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}"></textarea>
                 </div>
 
                 <div class="campo">
                     <label for="bibliografia-complementar">Bibliografia Complementar</label>
-                    <textarea id="bibliografia-complementar" th:field="*{bibliografiaComplementar}"
-                              maxlength="5000"></textarea>
+                    <textarea id="bibliografia-complementar" th:field="*{bibliografiaComplementar}" maxlength="5000"
+                              th:disabled="${ehDocente == null or !ehDocente}"></textarea>
                 </div>
 
                 <div class="campo">
                     <label for="assinatura-docente">Assinatura do(a) Docente</label>
-                    <input type="text" id="assinatura-docente"
-                           th:field="*{assinaturaDocente}" maxlength="255">
+                    <input type="text" id="assinatura-docente" th:field="*{assinaturaDocente}" maxlength="255"
+                           th:disabled="${ehDocente == null or !ehDocente}">
                 </div>
             </section>
 
             <div class="form-actions">
-                <a th:href="@{/peas}" class="btn-cancelar">Cancelar</a>
+                <a th:href="${(ehDocente != null and ehDocente) ? '/inicio-docente' : '/peas'}" class="btn-cancelar">Cancelar</a>
                 <button type="submit" class="btn-salvar"
-                        th:text="${pea.id == null ? 'Salvar PEA' : 'Atualizar PEA'}">
+                        th:text="${ehDocente ? 'Concluir PEA e Notificar CLAI' : (pea.id == null ? 'Abrir PEA e Notificar Docente' : 'Atualizar PEA')}">
                     Salvar PEA
                 </button>
             </div>
         </form>
     </main>
 </div>
+
+<script>
+function filtrarDocentesPorDisciplina(disciplinaSelecionada) {
+    const sel = document.getElementById('docente');
+    const aviso = document.getElementById('aviso-filtro-docente');
+    if (!sel) return;
+    const termo = (disciplinaSelecionada || '').trim().toLowerCase();
+    let encontrados = 0;
+
+    Array.from(sel.options).forEach((opt, idx) => {
+        if (idx === 0) return;
+        const lista = (opt.getAttribute('data-disciplinas') || '')
+            .split('|')
+            .map(s => s.trim().toLowerCase())
+            .filter(Boolean);
+        const match = termo !== '' && lista.includes(termo);
+        opt.hidden = !match;
+        if (!match && sel.value === opt.value) {
+            sel.value = '';
+        }
+        if (match) encontrados++;
+    });
+
+    if (!termo) {
+        aviso.textContent = 'Escolha uma disciplina acima para listar os docentes vinculados.';
+    } else if (encontrados > 0) {
+        aviso.textContent = encontrados + ' docente(s) vinculado(s) a ' + disciplinaSelecionada + '.';
+    } else {
+        aviso.textContent = 'Nenhum docente cadastrado com vínculo nesta disciplina.';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const inp = document.getElementById('componente-curricular');
+    if (inp) filtrarDocentesPorDisciplina(inp.value);
+});
+</script>
 <script th:src="@{/js/seletor-aluno-busca.js}"></script>
 </body>
 </html>
